@@ -96,6 +96,22 @@ struct JourneyPlayback: Equatable {
     let games: [Games]
     let isPlayerFemale: Bool
     var luckiestFind: LuckiestFind? = nil
+    var dayNumbers: [Int?] = []
+    var startDate: Date? = nil
+    var targetCount = 0
+    var caughtTargetCount = 0
+    var phaseCount = 0
+    var includesPhases = true
+
+    var totalDays: Int? {
+        return dayNumbers.compactMap { $0 }.max()
+    }
+
+    var averageEncounters: Int? {
+        let counted = companions.filter { $0.encounters > 0 }
+        guard !counted.isEmpty else { return nil }
+        return Int((Double(counted.reduce(0) { $0 + $1.encounters }) / Double(counted.count)).rounded())
+    }
 
     var totalEncounters: Int {
         return companions.reduce(0) { $0 + $1.encounters }

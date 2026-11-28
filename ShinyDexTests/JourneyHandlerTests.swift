@@ -28,9 +28,11 @@ final class JourneyHandlerTests: XCTestCase {
         return CatchID(rawValue: caught.id)
     }
 
-    private func getPlayback(_ id: JourneyID, store: KeyValueStore = InMemoryKeyValueStore()) -> JourneyPlayback? {
-        return GetJourneyPlaybackHandler(journeyRepository: journeys, catchRepository: catches, pokemonRepository: pokemon, keyValueStore: store)
-            .handle(GetJourneyPlaybackQuery(journeyId: id))
+    private func getPlayback(_ id: JourneyID, store: KeyValueStore = InMemoryKeyValueStore(), includesPhases: Bool = true) -> JourneyPlayback? {
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(identifier: "UTC")!
+        return GetJourneyPlaybackHandler(journeyRepository: journeys, catchRepository: catches, pokemonRepository: pokemon, keyValueStore: store, calendar: utc)
+            .handle(GetJourneyPlaybackQuery(journeyId: id, includesPhases: includesPhases))
     }
 
     private func getDetails(_ id: JourneyID) -> JourneyDetails? {
@@ -199,5 +201,55 @@ final class JourneyHandlerTests: XCTestCase {
         XCTAssertEqual(playback.totalEncounters, 12_040)
         XCTAssertEqual(playback.luckiestFind?.catchId, lucky)
         XCTAssertEqual(playback.luckiestFind?.chanceOfFindingSooner ?? 0, Double.getProbability(encounters: 40, odds: 8192), accuracy: 0.0001)
+    }
+
+    func test_playback_countsTheDaysSinceTheJourneyBegan_andTalliesPhasesAndProgress() throws {
+        let id = CreateJourneyHandler(journeyRepository: journeys).handle(CreateJourneyCommand(name: "Sinnoh", pokemonNumbers: [0, 1, 3]))
+        let entries = getDetails(id)!.entries
+        let update = UpdateJourneyHandler(journeyRepository: journeys)
+        let first = logCatch(0, in: .Platinum, on: 1, encounters: 1000)
+        let phase = logCatch(3, in: .Platinum, on: 2, encounters: 0)
+        let second = logCatch(1, in: .Platinum, on: 10, encounters: 3000)
+        update.handle(UpdateJourneyCommand(journeyId: id, change: .link(entry: entries[0].id, catchId: first)))
+        update.handle(UpdateJourneyCommand(journeyId: id, change: .link(entry: entries[1].id, catchId: second)))
+        update.handle(UpdateJourneyCommand(journeyId: id, change: .addPhase(entry: entries[1].id, catchId: phase)))
+
+        let playback = try XCTUnwrap(getPlayback(id))
+
+        XCTAssertEqual(playback.companions.map { $0.id }, [first, phase, second])
+        XCTAssertEqual(playback.dayNumbers, [1, 2, 10])
+        XCTAssertEqual(playback.totalDays, 10)
+        XCTAssertEqual(playback.startDate, Date(timeIntervalSince1970: 86_400))
+        XCTAssertEqual(playback.phaseCount, 1)
+        XCTAssertEqual(playback.targetCount, 3)
+        XCTAssertEqual(playback.caughtTargetCount, 2)
+        XCTAssertEqual(playback.averageEncounters, 2000, "Shinies without encounters logged don't drag the average down")
+    }
+
+    func test_playback_canLeaveOutPhases() throws {
+        let id = CreateJourneyHandler(journeyRepository: journeys).handle(CreateJourneyCommand(name: "Sinnoh", pokemonNumbers: [0, 1]))
+        let entries = getDetails(id)!.entries
+        let update = UpdateJourneyHandler(journeyRepository: journeys)
+        let target = logCatch(0, in: .Platinum, on: 1, encounters: 1000)
+        let phase = logCatch(3, in: .Platinum, on: 2, encounters: 10)
+        update.handle(UpdateJourneyCommand(journeyId: id, change: .link(entry: entries[0].id, catchId: target)))
+        update.handle(UpdateJourneyCommand(journeyId: id, change: .addPhase(entry: entries[1].id, catchId: phase)))
+
+        let targetsOnly = try XCTUnwrap(getPlayback(id, includesPhases: false))
+
+        XCTAssertEqual(targetsOnly.companions.map { $0.id }, [target])
+        XCTAssertEqual(targetsOnly.phaseCount, 0)
+        XCTAssertFalse(targetsOnly.includesPhases)
+        XCTAssertEqual(targetsOnly.luckiestFind?.catchId, target, "A lucky phase can't be the luckiest find when phases are left out")
+        XCTAssertEqual(getPlayback(id)?.companions.count, 2)
+    }
+
+    func test_playback_isUnavailableWithoutPhases_whenOnlyPhasesCanPlay() {
+        let id = CreateJourneyHandler(journeyRepository: journeys).handle(CreateJourneyCommand(name: "Sinnoh", pokemonNumbers: [0]))
+        let entry = getDetails(id)!.entries[0]
+        UpdateJourneyHandler(journeyRepository: journeys).handle(UpdateJourneyCommand(journeyId: id, change: .addPhase(entry: entry.id, catchId: logCatch(3, in: .Platinum, on: 1))))
+
+        XCTAssertNotNil(getPlayback(id))
+        XCTAssertNil(getPlayback(id, includesPhases: false))
     }
 }

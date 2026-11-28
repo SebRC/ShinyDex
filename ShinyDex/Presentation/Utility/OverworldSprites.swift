@@ -19,6 +19,28 @@ struct OverworldSheet {
         let width = 1 / CGFloat(frameCount)
         return CGRect(x: CGFloat(frame) * width, y: 0, width: width, height: 1)
     }
+
+    func makeFrameImage(ofFrame frame: Int) -> UIImage? {
+        let side = image.height
+        return image.cropping(to: CGRect(x: frame * side, y: 0, width: side, height: side)).map { UIImage(cgImage: $0) }
+    }
+
+    func findHeadTop(ofFrame frame: Int, width: Int, minimumCoverage: Int) -> CGPoint {
+        let side = image.height
+        let fallback = CGPoint(x: CGFloat(side) / 2, y: 0)
+        guard let cropped = image.cropping(to: CGRect(x: frame * side, y: 0, width: side, height: side)),
+              let context = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return fallback }
+        context.draw(cropped, in: CGRect(x: 0, y: 0, width: side, height: side))
+        guard let data = context.data?.assumingMemoryBound(to: UInt8.self) else { return fallback }
+        let isOpaque = { (row: Int, column: Int) in data[row * side * 4 + column * 4 + 3] > 0 }
+        let columns = (0..<side).filter { column in (0..<side).contains { isOpaque($0, column) } }
+        guard let left = columns.first, let right = columns.last else { return fallback }
+        let center = (left + right) / 2
+        let window = max(center - width / 2, 0)...min(center + width / 2, side - 1)
+        let row = (0..<side).first { row in window.filter { isOpaque(row, $0) }.count >= minimumCoverage } ?? 0
+        return CGPoint(x: CGFloat(left + right + 1) / 2, y: CGFloat(row))
+    }
 }
 
 enum OverworldSprites {
@@ -39,6 +61,215 @@ enum OverworldSprites {
         let ballRaisingFrames = [5, 6]
         guard sheet.frameCount > ballRaisingFrames.last! else { return sheet }
         return OverworldSheet(image: image, stepFrames: sheet.stepFrames, forwardFrame: sheet.forwardFrame, ballRaisingFrames: ballRaisingFrames)
+    }
+
+    enum Weather: CaseIterable {
+        case clear
+        case snow
+        case leaves
+        case rain
+        case fireflies
+
+        var title: String {
+            switch self {
+            case .clear: return "Clear"
+            case .snow: return "Snow"
+            case .leaves: return "Falling Leaves"
+            case .rain: return "Rain"
+            case .fireflies: return "Fireflies"
+            }
+        }
+    }
+
+    enum Scenery: CaseIterable {
+        case forest
+        case ecruteak
+        case snow
+        case route
+        case meadow
+        case lakeside
+        case bridge
+        case beach
+        case cave
+        case none
+
+        var title: String {
+            switch self {
+            case .forest: return "Forest"
+            case .ecruteak: return "Ecruteak"
+            case .snow: return "Snow"
+            case .route: return "Route"
+            case .meadow: return "Meadow"
+            case .lakeside: return "Lakeside"
+            case .bridge: return "Bridge"
+            case .beach: return "Beach"
+            case .cave: return "Cave"
+            case .none: return "None"
+            }
+        }
+
+        fileprivate func makeArt() -> SceneryArt {
+            let image = { (name: String) in UIImage(named: name) }
+            let images = { (names: [String]) in names.compactMap { UIImage(named: $0) } }
+            let grass = image("scenery-route-ground")
+            let pondWater = image("scenery-lake-water")
+            var art = SceneryArt()
+            switch self {
+            case .forest:
+                art.trees = images(["tree-forest"])
+                art.treesAreDense = true
+                art.backdrop = image("scenery-forest-ground")
+                art.backdropRows = 1
+                art.backdropScatter = images(["scenery-forest-sprigs"])
+                art.backdropScatterChance = 4
+                art.path = image("scenery-forest-road")
+                art.pathTopEdge = image("scenery-edge-forest-top")
+                art.pathBottomEdge = image("scenery-edge-forest-bottom")
+                art.belowPath = image("scenery-forest-ground")
+                art.belowPathRows = 1
+                art.weather = .fireflies
+            case .none, .ecruteak:
+                art.backdrop = grass
+                art.backdropRows = 1
+                art.belowPath = grass
+                art.belowPathRows = 1
+                if self == .ecruteak {
+                    art.trees = images(["tree-ecruteak-gold", "tree-ecruteak-gold", "tree-ecruteak-red"])
+                    art.path = image("scenery-road-ecruteak")
+                    art.pathTopEdge = image("scenery-edge-ecruteak-top")
+                    art.pathBottomEdge = image("scenery-edge-ecruteak-bottom")
+                    art.weather = .leaves
+                }
+                else {
+                    art.path = image("scenery-road-dirt")
+                    art.pathTopEdge = image("scenery-edge-dirt-top")
+                    art.pathBottomEdge = image("scenery-edge-dirt-bottom")
+                }
+            case .snow:
+                art.trees = images(["tree-platinum-snowy", "tree-platinum-snowcovered"])
+                art.backdrop = image("scenery-snow-ground")
+                art.backdropRows = 2
+                art.path = image("scenery-snow-ground")
+                art.belowPath = image("scenery-snow-ground")
+                art.belowPathRows = 1
+                art.pathEdgeProps = images(["scenery-snow-clump", "scenery-snow-clump-small"])
+                art.weather = .snow
+            case .route:
+                art.trees = images(["tree-heartgoldsoulsilver"])
+                art.backdrop = image("scenery-route-tallgrass")
+                art.backdropRows = 3
+                art.backdropTop = image("scenery-route-tallgrass-top")
+                art.path = image("scenery-road-dirt")
+                art.pathTopEdge = image("scenery-edge-dirt-top")
+                art.pathBottomEdge = image("scenery-edge-dirt-bottom")
+                art.belowPath = grass
+                art.belowPathRows = 1
+            case .meadow:
+                art.trees = images(["tree-heartgoldsoulsilver"])
+                art.backdrop = grass
+                art.backdropRows = 3
+                art.backdropScatter = images(["scenery-meadow-flower-orange", "scenery-meadow-flower-white", "scenery-meadow-flower-orange", "scenery-meadow-flower-white", "scenery-grass-sprigs"])
+                art.backdropScatterChance = 2
+                art.path = image("scenery-road-dirt")
+                art.pathTopEdge = image("scenery-edge-dirt-top")
+                art.pathBottomEdge = image("scenery-edge-dirt-bottom")
+                art.belowPath = grass
+                art.belowPathRows = 1
+            case .lakeside:
+                art.backdrop = image("scenery-lake-deep")
+                art.backdropRows = 3
+                art.backdropParallax = 0.6
+                art.backdropDrift = 3
+                art.backdropSparkle = image("scenery-lake-deep-sparkle")
+                art.backdropScatter = images(["scenery-lake-lilies"])
+                art.backdropScatterChance = 6
+                art.backdropBottomEdge = image("scenery-lake-shoreline")
+                art.path = grass
+                art.pathEdgeProps = images(["scenery-grass-sprigs"])
+                art.belowPath = grass
+                art.belowPathRows = 1
+            case .bridge:
+                art.backdrop = pondWater
+                art.backdropRows = 3
+                art.backdropParallax = 0.6
+                art.backdropDrift = 3
+                art.backdropSparkle = image("scenery-lake-sparkle")
+                art.backdropScatter = images(["scenery-bridge-rock"])
+                art.backdropScatterChance = 12
+                art.backdropScatterDrifts = false
+                art.path = image("scenery-bridge-logs")
+                art.pathTopEdge = image("scenery-edge-logs-top")
+                art.pathBottomEdge = image("scenery-edge-logs-bottom")
+                art.belowPath = pondWater
+                art.belowPathRows = 2
+                art.belowPathFlows = true
+            case .beach:
+                art.backdrop = image("scenery-beach-sea")
+                art.backdropRows = 2
+                art.backdropBottomEdge = image("scenery-edge-shore")
+                art.backdropParallax = 0.6
+                art.backdropDrift = 6
+                art.backdropSparkle = image("scenery-beach-sparkle")
+                art.backdropProps = images(["scenery-beach-rock"])
+                art.path = image("scenery-beach-sand")
+                art.pathEdgeProps = images(["scenery-beach-grass"])
+                art.belowPath = image("scenery-beach-sand")
+                art.belowPathRows = 1
+            case .cave:
+                art.backdrop = image("scenery-cave-wall")
+                art.backdropRows = 3
+                art.backdropTop = image("scenery-cave-wall-top")
+                art.backdropProps = images(["scenery-cave-shrub", "scenery-cave-shrub", "scenery-cave-shrub", "scenery-cave-rock"])
+                art.shadesBackdropBase = true
+                art.path = image("scenery-cave-floor")
+                art.pathTopEdge = image("scenery-edge-cave-top")
+                art.pathBottomEdge = image("scenery-edge-cave-bottom")
+                art.belowPath = image("scenery-cave-water")
+                art.belowPathRows = 2
+            }
+            return art
+        }
+    }
+
+    struct SceneryArt {
+        var trees = [UIImage]()
+        var treesAreDense = false
+        var backdrop: UIImage? = nil
+        var backdropRows = 0
+        var backdropTop: UIImage? = nil
+        var backdropParallax: CGFloat = 1
+        var backdropDrift: CGFloat = 0
+        var backdropSparkle: UIImage? = nil
+        var backdropProps = [UIImage]()
+        var backdropScatter = [UIImage]()
+        var backdropScatterChance = 1
+        var backdropScatterDrifts = true
+        var fadesBackdropTop = false
+        var shadesBackdropBase = false
+        var backdropBottomRow: UIImage? = nil
+        var backdropBottomEdge: UIImage? = nil
+        var path: UIImage? = nil
+        var pathTopEdge: UIImage? = nil
+        var pathBottomEdge: UIImage? = nil
+        var pathEdgeProps = [UIImage]()
+        var belowPath: UIImage? = nil
+        var belowPathRows = 0
+        var belowPathFlows = false
+        var weather = Weather.clear
+    }
+
+    static func findSceneries(for game: Games) -> [Scenery] {
+        switch findPlayerStyle(of: game) {
+        case "heartgoldsoulsilver": return [.forest, .ecruteak, .route, .meadow, .lakeside, .bridge, .beach, .cave, .none]
+        case "diamondpearl", "platinum": return [.snow, .route, .meadow, .lakeside, .bridge, .beach, .cave, .none]
+        case "rubysapphire", "emerald", "fireredleafgreen": return [.forest, .route, .meadow, .lakeside, .bridge, .beach, .cave, .ecruteak, .snow, .none]
+        default: return []
+        }
+    }
+
+    static func makeSceneryArt(game: Games, scenery: Scenery) -> SceneryArt {
+        guard findSceneries(for: game).contains(scenery) else { return SceneryArt() }
+        return scenery.makeArt()
     }
 
     fileprivate static func findPlayerStyle(of game: Games) -> String? {

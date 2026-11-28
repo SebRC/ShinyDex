@@ -7,14 +7,25 @@ final class JourneyPlaybackVC: UIViewController {
     fileprivate var game: Games
     fileprivate var scene: JourneyPlaybackView?
     fileprivate var hasAppeared = false
+    fileprivate var scenery = OverworldSprites.Scenery.none
+    fileprivate var showsCrown = true
+    fileprivate var weather: OverworldSprites.Weather?
+    fileprivate let hasPhases: Bool
+    fileprivate let canShowTargetsOnly: Bool
+    fileprivate var exporter: PlaybackExporter?
     fileprivate lazy var shareButton: UIBarButtonItem = {
-        let button = UIBarButtonItem(image: UIImage(systemName: "square.and.arrow.up"), style: .plain, target: self, action: #selector(sharePressed))
-        button.accessibilityLabel = "Share image"
+        let button = UIBarButtonItem(image: UIImage(systemName: "square.and.arrow.up"), menu: makeShareMenu())
+        button.accessibilityLabel = "Share"
         return button
     }()
-    fileprivate lazy var optionsButton: UIBarButtonItem = {
-        let button = UIBarButtonItem(image: UIImage(systemName: "ellipsis.circle"), menu: makeOptionsMenu())
-        button.accessibilityLabel = "Playback options"
+    fileprivate lazy var settingsButton: UIBarButtonItem = {
+        let button = UIBarButtonItem(image: UIImage(systemName: "slider.horizontal.3"), style: .plain, target: self, action: #selector(settingsPressed))
+        button.accessibilityLabel = "Playback settings"
+        return button
+    }()
+    fileprivate lazy var replayButton: UIBarButtonItem = {
+        let button = UIBarButtonItem(image: UIImage(systemName: "arrow.counterclockwise"), style: .plain, target: self, action: #selector(replayPressed))
+        button.accessibilityLabel = "Replay"
         return button
     }()
 
@@ -24,6 +35,9 @@ final class JourneyPlaybackVC: UIViewController {
         self.journeyId = journeyId
         self.playback = playback
         self.game = game
+        hasPhases = playback.phaseCount > 0
+        scenery = OverworldSprites.findSceneries(for: game).first ?? .none
+        canShowTargetsOnly = container.getJourneyPlayback.handle(GetJourneyPlaybackQuery(journeyId: journeyId, includesPhases: false)) != nil
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -38,7 +52,7 @@ final class JourneyPlaybackVC: UIViewController {
         let closeButton = UIBarButtonItem(image: UIImage(systemName: "xmark"), style: .plain, target: self, action: #selector(closePressed))
         closeButton.accessibilityLabel = "Close"
         navigationItem.leftBarButtonItem = closeButton
-        navigationItem.rightBarButtonItems = [optionsButton, shareButton]
+        navigationItem.rightBarButtonItems = [settingsButton, shareButton, replayButton]
         view.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(scenePressed)))
         buildScene()
     }
@@ -53,15 +67,7 @@ final class JourneyPlaybackVC: UIViewController {
     fileprivate func buildScene() {
         scene?.removeFromSuperview()
         shareButton.isEnabled = false
-        guard let playerSheet = OverworldSprites.makePlayerSheet(game: game, isFemale: playback.isPlayerFemale) else { return }
-        let companions = playback.companions.compactMap { caught -> JourneyPlaybackView.Companion? in
-            guard let sheet = OverworldSprites.makeCompanionSheet(number: caught.number, formId: caught.formId, gender: caught.gender) else { return nil }
-            return JourneyPlaybackView.Companion(sheet: sheet, caption: [caught.speciesTitle, caught.formattedCaughtDate].compactMap { $0 }.joined(separator: " · "),
-                                                 encounters: caught.encounters)
-        }
-        let shinyCount = companions.count == 1 ? "1 shiny" : "\(companions.count) shinies"
-        let scene = JourneyPlaybackView(title: playback.journeyName, subtitle: "\(shinyCount) · \(game.displayName)", player: playerSheet, companions: companions,
-                                        recap: makeRecap())
+        guard let scene = makeSceneView() else { return }
         scene.onFinished = { [weak self] in
             self?.shareButton.isEnabled = true
         }
@@ -75,11 +81,44 @@ final class JourneyPlaybackVC: UIViewController {
         self.scene = scene
     }
 
+    fileprivate func makeSceneView() -> JourneyPlaybackView? {
+        guard let playerSheet = OverworldSprites.makePlayerSheet(game: game, isFemale: playback.isPlayerFemale) else { return nil }
+        let days = playback.dayNumbers.count == playback.companions.count ? playback.dayNumbers : playback.companions.map { _ in nil }
+        let companions = zip(playback.companions, days).compactMap { caught, day -> JourneyPlaybackView.Companion? in
+            guard let sheet = OverworldSprites.makeCompanionSheet(number: caught.number, formId: caught.formId, gender: caught.gender) else { return nil }
+            let encounters = caught.encounters > 0 ? (caught.encounters == 1 ? "1 encounter" : "\(caught.encounters.grouped) encounters") : nil
+            return JourneyPlaybackView.Companion(sheet: sheet, caption: [caught.speciesTitle, caught.formattedCaughtDate, encounters].compactMap { $0 }.joined(separator: " · "),
+                                                 encounters: caught.encounters, day: day, ball: UIImage(named: caught.caughtBall),
+                                                 isLuckiest: showsCrown && caught.id == playback.luckiestFind?.catchId)
+        }
+        let shinyCount = companions.count == 1 ? "1 shiny" : "\(companions.count) shinies"
+        let duration = playback.totalDays.map { $0 == 1 ? "1 day" : "\($0.grouped) days" }
+        let subtitle = [shinyCount, game.displayName, duration].compactMap { $0 }.joined(separator: " · ")
+        return JourneyPlaybackView(title: playback.journeyName, subtitle: subtitle, player: playerSheet, companions: companions, recap: makeRecap(),
+                                   startDate: playback.startDate, scenery: OverworldSprites.makeSceneryArt(game: game, scenery: scenery), weather: weather)
+    }
+
     fileprivate func makeRecap() -> String? {
+        let lines = [makeLuckiestLine(), makeTallyLine(), makeProgressLine()].compactMap { $0 }
+        return lines.isEmpty ? nil : lines.joined(separator: "\n")
+    }
+
+    fileprivate func makeLuckiestLine() -> String? {
         guard let luckiest = playback.luckiestFind, let caught = playback.companions.first(where: { $0.id == luckiest.catchId }) else { return nil }
-        let encounters = caught.encounters == 1 ? "1 encounter" : "\(caught.encounters.grouped) encounters"
         let luckierThan = CatchLuckText.formatPercent(100 - luckiest.chanceOfFindingSooner)
-        return "Luckiest find: \(caught.nickname ?? caught.speciesTitle) after \(encounters), luckier than \(luckierThan) of hunts"
+        return "Luckiest find: \(caught.nickname ?? caught.speciesTitle), luckier than \(luckierThan)"
+    }
+
+    fileprivate func makeTallyLine() -> String? {
+        let phases = playback.phaseCount == 0 ? nil : (playback.phaseCount == 1 ? "1 phase along the way" : "\(playback.phaseCount) phases along the way")
+        let average = playback.averageEncounters.map { "\($0.grouped) encounters per shiny" }
+        let parts = [phases, average].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    fileprivate func makeProgressLine() -> String? {
+        guard playback.targetCount > playback.caughtTargetCount else { return nil }
+        return "\(playback.caughtTargetCount) of \(playback.targetCount) caught so far"
     }
 
     fileprivate func startScene() {
@@ -95,29 +134,47 @@ final class JourneyPlaybackVC: UIViewController {
         startScene()
     }
 
-    fileprivate func makeOptionsMenu() -> UIMenu {
-        let replayAction = UIAction(title: "Replay", image: UIImage(systemName: "arrow.counterclockwise")) { [weak self] _ in self?.replay() }
-        let playerMenu = UIMenu(title: "Player", options: .displayInline, children: [false, true].map { isFemale in
-            UIAction(title: isFemale ? "Girl" : "Boy", state: playback.isPlayerFemale == isFemale ? .on : .off) { [weak self] _ in self?.choosePlayer(isFemale: isFemale) }
-        })
-        let gameMenu = UIMenu(title: "Game", options: .displayInline, children: playback.games.map { choice in
-            UIAction(title: choice.displayName, state: choice == game ? .on : .off) { [weak self] _ in self?.chooseGame(choice) }
-        })
-        return UIMenu(children: [replayAction, playerMenu] + (playback.games.count > 1 ? [gameMenu] : []))
+    @objc fileprivate func settingsPressed() {
+        let settings = PlaybackSettings(game: game, isPlayerFemale: playback.isPlayerFemale, includesPhases: playback.includesPhases, scenery: scenery,
+                                        weather: weather, showsCrown: showsCrown)
+        let options = PlaybackSettingsOptions(games: playback.games, canChoosePhases: hasPhases, canShowTargetsOnly: canShowTargetsOnly,
+                                              canShowCrown: playback.luckiestFind != nil)
+        let settingsVC = PlaybackSettingsVC(settings: settings, options: options)
+        settingsVC.onFinish = { [weak self] updated in
+            guard updated != settings else { return }
+            self?.apply(updated)
+        }
+        let navigation = ShinyNavigationController(rootViewController: settingsVC)
+        navigation.sheetPresentationController?.prefersGrabberVisible = true
+        present(navigation, animated: true)
     }
 
-    fileprivate func choosePlayer(isFemale: Bool) {
-        container.choosePlaybackPlayer.handle(ChoosePlaybackPlayerCommand(isFemale: isFemale))
-        if let updated = container.getJourneyPlayback.handle(GetJourneyPlaybackQuery(journeyId: journeyId)) {
-            playback = updated
-        }
-        optionsButton.menu = makeOptionsMenu()
+    @objc fileprivate func replayPressed() {
         replay()
     }
 
-    fileprivate func chooseGame(_ choice: Games) {
-        game = choice
-        optionsButton.menu = makeOptionsMenu()
+    fileprivate func apply(_ settings: PlaybackSettings) {
+        if settings.isPlayerFemale != playback.isPlayerFemale {
+            container.choosePlaybackPlayer.handle(ChoosePlaybackPlayerCommand(isFemale: settings.isPlayerFemale))
+        }
+        game = settings.game
+        scenery = settings.scenery
+        weather = settings.weather
+        showsCrown = settings.showsCrown
+        reloadPlayback(includingPhases: settings.includesPhases)
+    }
+
+    fileprivate func reloadPlayback(includingPhases includesPhases: Bool) {
+        if let updated = container.getJourneyPlayback.handle(GetJourneyPlaybackQuery(journeyId: journeyId, includesPhases: includesPhases)) {
+            playback = updated
+        }
+        if !playback.games.contains(game), let first = playback.games.first {
+            game = first
+            let sceneries = OverworldSprites.findSceneries(for: first)
+            if !sceneries.contains(scenery) {
+                scenery = sceneries.first ?? .none
+            }
+        }
         replay()
     }
 
@@ -129,10 +186,54 @@ final class JourneyPlaybackVC: UIViewController {
         dismiss(animated: true)
     }
 
-    @objc fileprivate func sharePressed() {
+    // MARK: Sharing
+
+    fileprivate func makeShareMenu() -> UIMenu {
+        return UIMenu(children: [
+            UIAction(title: "Image", image: UIImage(systemName: "photo")) { [weak self] _ in self?.shareImage() },
+            UIAction(title: "Video", image: UIImage(systemName: "film")) { [weak self] _ in self?.export(.video) },
+            UIAction(title: "GIF", image: UIImage(systemName: "photo.stack")) { [weak self] _ in self?.export(.gif) }
+        ])
+    }
+
+    fileprivate func shareImage() {
         guard let scene = scene else { return }
-        let shareSheet = UIActivityViewController(activityItems: [scene.renderImage()], applicationActivities: nil)
+        presentShareSheet(with: scene.renderImage())
+    }
+
+    fileprivate func export(_ format: PlaybackExporter.Format) {
+        guard exporter == nil, let visible = scene, let recording = makeSceneView() else { return }
+        recording.frame = visible.bounds
+        let progressAlert = UIAlertController(title: format == .video ? "Making video" : "Making GIF", message: "0%", preferredStyle: .alert)
+        present(progressAlert, animated: true)
+        let exporter = PlaybackExporter(scene: recording, format: format, fileName: playback.journeyName, onProgress: { progress in
+            progressAlert.message = "\(Int((progress * 100).rounded()))%"
+        }, onFinish: { [weak self] url in
+            self?.exporter = nil
+            progressAlert.dismiss(animated: true) {
+                guard let self = self else { return }
+                guard let url = url else {
+                    self.presentExportFailure()
+                    return
+                }
+                self.presentShareSheet(with: url)
+            }
+        })
+        self.exporter = exporter
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            exporter.start()
+        }
+    }
+
+    fileprivate func presentShareSheet(with item: Any) {
+        let shareSheet = UIActivityViewController(activityItems: [item], applicationActivities: nil)
         shareSheet.popoverPresentationController?.barButtonItem = shareButton
         present(shareSheet, animated: true)
+    }
+
+    fileprivate func presentExportFailure() {
+        let alert = UIAlertController(title: "Couldn't make the file", message: "Try again in a moment.", preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        present(alert, animated: true)
     }
 }

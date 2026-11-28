@@ -126,6 +126,7 @@
 		B19800000000000000000004 /* Spacing.swift in Sources */ = {isa = PBXBuildFile; fileRef = B19800000000000000000003 /* Spacing.swift */; };
 		B19800000000000000000002 /* Typography.swift in Sources */ = {isa = PBXBuildFile; fileRef = B19800000000000000000001 /* Typography.swift */; };
 		B1960000000000000000000A /* MilestoneCelebration.swift in Sources */ = {isa = PBXBuildFile; fileRef = B19600000000000000000009 /* MilestoneCelebration.swift */; };
+		B28800000000000000000A02 /* PlaybackExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28800000000000000000A01 /* PlaybackExporter.swift */; };
 		B19600000000000000000008 /* EncounterMilestoneTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B19600000000000000000007 /* EncounterMilestoneTests.swift */; };
 		B19600000000000000000006 /* MilestoneText.swift in Sources */ = {isa = PBXBuildFile; fileRef = B19600000000000000000005 /* MilestoneText.swift */; };
 		B19600000000000000000004 /* ReachedMilestone.swift in Sources */ = {isa = PBXBuildFile; fileRef = B19600000000000000000003 /* ReachedMilestone.swift */; };
@@ -149,6 +150,7 @@
 		B18900000000000000000008 /* YearInReviewVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B18900000000000000000007 /* YearInReviewVC.swift */; };
 		B28300000000000000000D02 /* YearComparisonVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28300000000000000000D01 /* YearComparisonVC.swift */; };
 		B2690000000000000000000A /* JourneyPlaybackVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B26900000000000000000009 /* JourneyPlaybackVC.swift */; };
+		B28800000000000000000C02 /* PlaybackSettingsVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28800000000000000000C01 /* PlaybackSettingsVC.swift */; };
 		B18900000000000000000006 /* YearInReviewCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = B18900000000000000000005 /* YearInReviewCards.swift */; };
 		B18900000000000000000004 /* YearInReviewCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B18900000000000000000003 /* YearInReviewCardView.swift */; };
 		B18900000000000000000002 /* GetYearInReview.swift in Sources */ = {isa = PBXBuildFile; fileRef = B18900000000000000000001 /* GetYearInReview.swift */; };
@@ -171,6 +173,7 @@
 		8BD1A9ED86CEDAEF08A5936A /* JourneyEntryCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 261E158B33F5C909EFA452BB /* JourneyEntryCell.swift */; };
 		15AF1205340032F8CEC88D2B /* JourneyHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F379D332AACECAE817D2C1D2 /* JourneyHeaderView.swift */; };
 		B26900000000000000000008 /* JourneyPlaybackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B26900000000000000000007 /* JourneyPlaybackView.swift */; };
+		B28800000000000000000B02 /* PlaybackPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28800000000000000000B01 /* PlaybackPreview.swift */; };
 		85DCEF784C08C4F4553019D4 /* PhaseCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 846C54DC045682F012780CE0 /* PhaseCell.swift */; };
 		1FFCDD849247F70D725F3423 /* TimelineCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16B01F4F455B934233CCF700 /* TimelineCell.swift */; };
 		1D7EFCF34FEFE2B8EFD457C9 /* CatchHeroCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = D91F8F567DA65E32E9D9FD97 /* CatchHeroCell.swift */; };
@@ -615,6 +618,7 @@
 		B19800000000000000000003 /* Spacing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Spacing.swift; sourceTree = "<group>"; };
 		B19800000000000000000001 /* Typography.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Typography.swift; sourceTree = "<group>"; };
 		B19600000000000000000009 /* MilestoneCelebration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MilestoneCelebration.swift; sourceTree = "<group>"; };
+		B28800000000000000000A01 /* PlaybackExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackExporter.swift; sourceTree = "<group>"; };
 		B19600000000000000000007 /* EncounterMilestoneTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EncounterMilestoneTests.swift; sourceTree = "<group>"; };
 		B19600000000000000000005 /* MilestoneText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MilestoneText.swift; sourceTree = "<group>"; };
 		B19600000000000000000003 /* ReachedMilestone.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReachedMilestone.swift; sourceTree = "<group>"; };
@@ -638,6 +642,7 @@
 		B18900000000000000000007 /* YearInReviewVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearInReviewVC.swift; sourceTree = "<group>"; };
 		B28300000000000000000D01 /* YearComparisonVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearComparisonVC.swift; sourceTree = "<group>"; };
 		B26900000000000000000009 /* JourneyPlaybackVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyPlaybackVC.swift; sourceTree = "<group>"; };
+		B28800000000000000000C01 /* PlaybackSettingsVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackSettingsVC.swift; sourceTree = "<group>"; };
 		B18900000000000000000005 /* YearInReviewCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearInReviewCards.swift; sourceTree = "<group>"; };
 		B18900000000000000000003 /* YearInReviewCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearInReviewCardView.swift; sourceTree = "<group>"; };
 		B18900000000000000000001 /* GetYearInReview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetYearInReview.swift; sourceTree = "<group>"; };
@@ -660,6 +665,7 @@
 		261E158B33F5C909EFA452BB /* JourneyEntryCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyEntryCell.swift; sourceTree = "<group>"; };
 		F379D332AACECAE817D2C1D2 /* JourneyHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyHeaderView.swift; sourceTree = "<group>"; };
 		B26900000000000000000007 /* JourneyPlaybackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyPlaybackView.swift; sourceTree = "<group>"; };
+		B28800000000000000000B01 /* PlaybackPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackPreview.swift; sourceTree = "<group>"; };
 		846C54DC045682F012780CE0 /* PhaseCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhaseCell.swift; sourceTree = "<group>"; };
 		16B01F4F455B934233CCF700 /* TimelineCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineCell.swift; sourceTree = "<group>"; };
 		D91F8F567DA65E32E9D9FD97 /* CatchHeroCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatchHeroCell.swift; sourceTree = "<group>"; };
@@ -1169,6 +1175,7 @@
 				261E158B33F5C909EFA452BB /* JourneyEntryCell.swift */,
 				F379D332AACECAE817D2C1D2 /* JourneyHeaderView.swift */,
 				B26900000000000000000007 /* JourneyPlaybackView.swift */,
+				B28800000000000000000B01 /* PlaybackPreview.swift */,
 				846C54DC045682F012780CE0 /* PhaseCell.swift */,
 				16B01F4F455B934233CCF700 /* TimelineCell.swift */,
 			);
@@ -1790,6 +1797,7 @@
 				B21200000000000000001406 /* AchievementAnnouncer.swift */,
 				B19900000000000000000005 /* ButtonStyles.swift */,
 				B19600000000000000000009 /* MilestoneCelebration.swift */,
+				B28800000000000000000A01 /* PlaybackExporter.swift */,
 				B19600000000000000000005 /* MilestoneText.swift */,
 				B19100000000000000000001 /* HuntLuckText.swift */,
 				B28100000000000000000101 /* CatchLuckText.swift */,
@@ -1863,6 +1871,7 @@
 				B18900000000000000000007 /* YearInReviewVC.swift */,
 				B28300000000000000000D01 /* YearComparisonVC.swift */,
 				B26900000000000000000009 /* JourneyPlaybackVC.swift */,
+				B28800000000000000000C01 /* PlaybackSettingsVC.swift */,
 				0DD551700000000000000006 /* OddsSimulatorVC.swift */,
 				B1B60A000000000000000017 /* BingoBoardVC.swift */,
 				B10C0A000000000000005806 /* CatchStatsVC.swift */,
@@ -2334,6 +2343,7 @@
 				B19800000000000000000004 /* Spacing.swift in Sources */,
 				B19800000000000000000002 /* Typography.swift in Sources */,
 				B1960000000000000000000A /* MilestoneCelebration.swift in Sources */,
+				B28800000000000000000A02 /* PlaybackExporter.swift in Sources */,
 				B19600000000000000000006 /* MilestoneText.swift in Sources */,
 				B19600000000000000000004 /* ReachedMilestone.swift in Sources */,
 				B19600000000000000000002 /* EncounterMilestone.swift in Sources */,
@@ -2351,6 +2361,7 @@
 				B18900000000000000000008 /* YearInReviewVC.swift in Sources */,
 				B28300000000000000000D02 /* YearComparisonVC.swift in Sources */,
 				B2690000000000000000000A /* JourneyPlaybackVC.swift in Sources */,
+				B28800000000000000000C02 /* PlaybackSettingsVC.swift in Sources */,
 				B18900000000000000000006 /* YearInReviewCards.swift in Sources */,
 				B18900000000000000000004 /* YearInReviewCardView.swift in Sources */,
 				B18900000000000000000002 /* GetYearInReview.swift in Sources */,
@@ -2444,6 +2455,7 @@
 				8BD1A9ED86CEDAEF08A5936A /* JourneyEntryCell.swift in Sources */,
 				15AF1205340032F8CEC88D2B /* JourneyHeaderView.swift in Sources */,
 				B26900000000000000000008 /* JourneyPlaybackView.swift in Sources */,
+				B28800000000000000000B02 /* PlaybackPreview.swift in Sources */,
 				85DCEF784C08C4F4553019D4 /* PhaseCell.swift in Sources */,
 				1FFCDD849247F70D725F3423 /* TimelineCell.swift in Sources */,
 				1D7EFCF34FEFE2B8EFD457C9 /* CatchHeroCell.swift in Sources */,
