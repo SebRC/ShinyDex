@@ -30,14 +30,22 @@ final class JourneyPlaybackVC: UIViewController {
     }()
 
     init?(container: AppContainer, journeyId: JourneyID) {
-        guard let playback = container.getJourneyPlayback.handle(GetJourneyPlaybackQuery(journeyId: journeyId)), let game = playback.games.first else { return nil }
+        guard let fullPlayback = container.getJourneyPlayback.handle(GetJourneyPlaybackQuery(journeyId: journeyId)) else { return nil }
+        let saved = container.getJourneyPlaybackSettings.handle(GetJourneyPlaybackSettingsQuery(journeyId: journeyId))
+        let targetsOnlyPlayback = container.getJourneyPlayback.handle(GetJourneyPlaybackQuery(journeyId: journeyId, includesPhases: false))
+        let playback = saved.includesPhases ? fullPlayback : targetsOnlyPlayback ?? fullPlayback
+        guard let defaultGame = playback.games.first else { return nil }
+        let game = saved.game.flatMap { playback.games.contains($0) ? $0 : nil } ?? defaultGame
+        let sceneries = OverworldSprites.findSceneries(for: game)
         self.container = container
         self.journeyId = journeyId
         self.playback = playback
         self.game = game
-        hasPhases = playback.phaseCount > 0
-        scenery = OverworldSprites.findSceneries(for: game).first ?? .none
-        canShowTargetsOnly = container.getJourneyPlayback.handle(GetJourneyPlaybackQuery(journeyId: journeyId, includesPhases: false)) != nil
+        hasPhases = fullPlayback.phaseCount > 0
+        scenery = saved.scenery.flatMap(OverworldSprites.Scenery.init(rawValue:)).flatMap { sceneries.contains($0) ? $0 : nil } ?? sceneries.first ?? .none
+        weather = saved.weather.flatMap(OverworldSprites.Weather.init(rawValue:))
+        showsCrown = saved.showsCrown
+        canShowTargetsOnly = targetsOnlyPlayback != nil
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -162,6 +170,13 @@ final class JourneyPlaybackVC: UIViewController {
         weather = settings.weather
         showsCrown = settings.showsCrown
         reloadPlayback(includingPhases: settings.includesPhases)
+        saveSettings()
+    }
+
+    fileprivate func saveSettings() {
+        let settings = JourneyPlaybackSettings(game: game, scenery: scenery.rawValue, weather: weather?.rawValue, showsCrown: showsCrown,
+                                               includesPhases: playback.includesPhases)
+        container.saveJourneyPlaybackSettings.handle(SaveJourneyPlaybackSettingsCommand(journeyId: journeyId, settings: settings))
     }
 
     fileprivate func reloadPlayback(includingPhases includesPhases: Bool) {

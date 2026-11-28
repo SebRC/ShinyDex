@@ -5,4 +5,6 @@ protocol KeyValueStore {
     func set(_ value: Bool, forKey key: String)
     func getDate(forKey key: String) -> Date?
     func set(_ date: Date?, forKey key: String)
+    func getString(forKey key: String) -> String?
+    func setString(_ string: String?, forKey key: String)
 }

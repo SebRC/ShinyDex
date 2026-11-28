@@ -63,7 +63,7 @@ enum OverworldSprites {
         return OverworldSheet(image: image, stepFrames: sheet.stepFrames, forwardFrame: sheet.forwardFrame, ballRaisingFrames: ballRaisingFrames)
     }
 
-    enum Weather: CaseIterable {
+    enum Weather: String, CaseIterable {
         case clear
         case snow
         case leaves
@@ -81,7 +81,7 @@ enum OverworldSprites {
         }
     }
 
-    enum Scenery: CaseIterable {
+    enum Scenery: String, CaseIterable {
         case forest
         case ecruteak
         case snow
@@ -260,7 +260,7 @@ enum OverworldSprites {
 
     static func findSceneries(for game: Games) -> [Scenery] {
         switch findPlayerStyle(of: game) {
-        case "heartgoldsoulsilver": return [.forest, .ecruteak, .route, .meadow, .lakeside, .bridge, .beach, .cave, .none]
+        case "heartgoldsoulsilver": return [.forest, .ecruteak, .snow, .route, .meadow, .lakeside, .bridge, .beach, .cave, .none]
         case "diamondpearl", "platinum": return [.snow, .route, .meadow, .lakeside, .bridge, .beach, .cave, .none]
         case "rubysapphire", "emerald", "fireredleafgreen": return [.forest, .route, .meadow, .lakeside, .bridge, .beach, .cave, .ecruteak, .snow, .none]
         default: return []

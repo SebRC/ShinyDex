@@ -166,6 +166,8 @@ final class AppContainer {
     var chooseHuntSuggestionMode: ChooseHuntSuggestionModeHandler { ChooseHuntSuggestionModeHandler(keyValueStore: keyValueStore) }
     var getJourneyPlayback: GetJourneyPlaybackHandler { GetJourneyPlaybackHandler(journeyRepository: journeyRepository, catchRepository: catchRepository, pokemonRepository: pokemonRepository, keyValueStore: keyValueStore, forms: forms) }
     var choosePlaybackPlayer: ChoosePlaybackPlayerHandler { ChoosePlaybackPlayerHandler(keyValueStore: keyValueStore) }
+    var getJourneyPlaybackSettings: GetJourneyPlaybackSettingsHandler { GetJourneyPlaybackSettingsHandler(keyValueStore: keyValueStore) }
+    var saveJourneyPlaybackSettings: SaveJourneyPlaybackSettingsHandler { SaveJourneyPlaybackSettingsHandler(keyValueStore: keyValueStore) }
     var getLinkableCatches: GetLinkableCatchesHandler { GetLinkableCatchesHandler(journeyRepository: journeyRepository, catchRepository: catchRepository, pokemonRepository: pokemonRepository, evolutions: evolutions, forms: forms) }
     var createJourney: CreateJourneyHandler { CreateJourneyHandler(journeyRepository: journeyRepository) }
     var updateJourney: UpdateJourneyHandler { UpdateJourneyHandler(journeyRepository: journeyRepository) }

@@ -118,6 +118,38 @@ struct JourneyPlayback: Equatable {
     }
 }
 
+struct JourneyPlaybackSettings: Equatable {
+    var game: Games? = nil
+    var scenery: String? = nil
+    var weather: String? = nil
+    var showsCrown = true
+    var includesPhases = true
+}
+
 enum JourneyPlaybackKeys {
     static let isPlayerFemale = "journeyPlaybackIsPlayerFemale"
+
+    static func makeGameKey(for journeyId: JourneyID) -> String {
+        return makeKey("game", for: journeyId)
+    }
+
+    static func makeSceneryKey(for journeyId: JourneyID) -> String {
+        return makeKey("scenery", for: journeyId)
+    }
+
+    static func makeWeatherKey(for journeyId: JourneyID) -> String {
+        return makeKey("weather", for: journeyId)
+    }
+
+    static func makeHidesCrownKey(for journeyId: JourneyID) -> String {
+        return makeKey("hidesCrown", for: journeyId)
+    }
+
+    static func makeExcludesPhasesKey(for journeyId: JourneyID) -> String {
+        return makeKey("excludesPhases", for: journeyId)
+    }
+
+    private static func makeKey(_ setting: String, for journeyId: JourneyID) -> String {
+        return "journeyPlayback.\(journeyId.rawValue.uuidString).\(setting)"
+    }
 }

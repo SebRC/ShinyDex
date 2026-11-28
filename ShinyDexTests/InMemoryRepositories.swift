@@ -240,6 +240,7 @@ final class InMemoryDailyEncountersRepository: DailyEncountersRepository {
 final class InMemoryKeyValueStore: KeyValueStore {
     private(set) var values = [String: Bool]()
     private(set) var dates = [String: Date]()
+    private(set) var strings = [String: String]()
 
     func getBool(forKey key: String) -> Bool {
         return values[key] ?? false
@@ -255,6 +256,14 @@ final class InMemoryKeyValueStore: KeyValueStore {
 
     func set(_ date: Date?, forKey key: String) {
         dates[key] = date
+    }
+
+    func getString(forKey key: String) -> String? {
+        return strings[key]
+    }
+
+    func setString(_ string: String?, forKey key: String) {
+        strings[key] = string
     }
 }
 
