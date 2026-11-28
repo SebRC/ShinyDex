@@ -22,4 +22,12 @@ final class UserDefaultsStore: KeyValueStore {
     func set(_ date: Date?, forKey key: String) {
         userDefaults.set(date, forKey: key)
     }
+
+    func getString(forKey key: String) -> String? {
+        return userDefaults.string(forKey: key)
+    }
+
+    func setString(_ string: String?, forKey key: String) {
+        userDefaults.set(string, forKey: key)
+    }
 }

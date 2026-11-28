@@ -185,6 +185,37 @@ final class JourneyHandlerTests: XCTestCase {
         XCTAssertEqual(getPlayback(id, store: store)?.isPlayerFemale, true)
     }
 
+    func test_playbackSettings_startAtTheDefaults() {
+        let id = JourneyID(rawValue: UUID())
+
+        XCTAssertEqual(GetJourneyPlaybackSettingsHandler(keyValueStore: InMemoryKeyValueStore()).handle(GetJourneyPlaybackSettingsQuery(journeyId: id)),
+                       JourneyPlaybackSettings())
+    }
+
+    func test_playbackSettings_areRememberedPerJourney() {
+        let store = InMemoryKeyValueStore()
+        let lakeJourney = JourneyID(rawValue: UUID())
+        let otherJourney = JourneyID(rawValue: UUID())
+        let lakeSettings = JourneyPlaybackSettings(game: .SoulSilver, scenery: "lakeside", weather: "rain", showsCrown: false, includesPhases: false)
+
+        SaveJourneyPlaybackSettingsHandler(keyValueStore: store).handle(SaveJourneyPlaybackSettingsCommand(journeyId: lakeJourney, settings: lakeSettings))
+        let getSettings = GetJourneyPlaybackSettingsHandler(keyValueStore: store)
+
+        XCTAssertEqual(getSettings.handle(GetJourneyPlaybackSettingsQuery(journeyId: lakeJourney)), lakeSettings)
+        XCTAssertEqual(getSettings.handle(GetJourneyPlaybackSettingsQuery(journeyId: otherJourney)), JourneyPlaybackSettings())
+    }
+
+    func test_playbackSettings_canGoBackToTheSceneryWeather() {
+        let store = InMemoryKeyValueStore()
+        let id = JourneyID(rawValue: UUID())
+        let save = SaveJourneyPlaybackSettingsHandler(keyValueStore: store)
+
+        save.handle(SaveJourneyPlaybackSettingsCommand(journeyId: id, settings: JourneyPlaybackSettings(weather: "snow")))
+        save.handle(SaveJourneyPlaybackSettingsCommand(journeyId: id, settings: JourneyPlaybackSettings(weather: nil)))
+
+        XCTAssertNil(GetJourneyPlaybackSettingsHandler(keyValueStore: store).handle(GetJourneyPlaybackSettingsQuery(journeyId: id)).weather)
+    }
+
     func test_playback_totalsTheEncounters_andPicksTheLuckiestFind() throws {
         let id = CreateJourneyHandler(journeyRepository: journeys).handle(CreateJourneyCommand(name: "Johto", pokemonNumbers: [0, 1, 3]))
         let entries = getDetails(id)!.entries

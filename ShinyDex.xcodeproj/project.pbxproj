@@ -173,6 +173,10 @@
 		8BD1A9ED86CEDAEF08A5936A /* JourneyEntryCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 261E158B33F5C909EFA452BB /* JourneyEntryCell.swift */; };
 		15AF1205340032F8CEC88D2B /* JourneyHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F379D332AACECAE817D2C1D2 /* JourneyHeaderView.swift */; };
 		B26900000000000000000008 /* JourneyPlaybackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B26900000000000000000007 /* JourneyPlaybackView.swift */; };
+		B2890000000000000000C402 /* PlaybackWeatherView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2890000000000000000C401 /* PlaybackWeatherView.swift */; };
+		B2890000000000000000C302 /* PlaybackGroundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2890000000000000000C301 /* PlaybackGroundView.swift */; };
+		B2890000000000000000C202 /* PlaybackSparkleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2890000000000000000C201 /* PlaybackSparkleView.swift */; };
+		B2890000000000000000C102 /* PlaybackCrownView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2890000000000000000C101 /* PlaybackCrownView.swift */; };
 		B28800000000000000000B02 /* PlaybackPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28800000000000000000B01 /* PlaybackPreview.swift */; };
 		85DCEF784C08C4F4553019D4 /* PhaseCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 846C54DC045682F012780CE0 /* PhaseCell.swift */; };
 		1FFCDD849247F70D725F3423 /* TimelineCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16B01F4F455B934233CCF700 /* TimelineCell.swift */; };
@@ -383,6 +387,8 @@
 		D2DF3F434E546EECC3B4A017 /* AddPokemonToHunt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67C670E9309CAC503189BA5B /* AddPokemonToHunt.swift */; };
 		D2FC3417B991DCD8A25A8814 /* GetJourneyDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = 021ACBC44BBD8E25EC0FF10D /* GetJourneyDetails.swift */; };
 		B26900000000000000000004 /* ChoosePlaybackPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B26900000000000000000003 /* ChoosePlaybackPlayer.swift */; };
+		B28900000000000000000B02 /* SaveJourneyPlaybackSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28900000000000000000B01 /* SaveJourneyPlaybackSettings.swift */; };
+		B28900000000000000000A02 /* GetJourneyPlaybackSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28900000000000000000A01 /* GetJourneyPlaybackSettings.swift */; };
 		B28600000000000000000F02 /* ChooseHuntSuggestionMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28600000000000000000F01 /* ChooseHuntSuggestionMode.swift */; };
 		B26900000000000000000002 /* GetJourneyPlayback.swift in Sources */ = {isa = PBXBuildFile; fileRef = B26900000000000000000001 /* GetJourneyPlayback.swift */; };
 		D44BDF7E9EE178FACC36181D /* CreateHunt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5721DCF8C2D96A9E57E5FF25 /* CreateHunt.swift */; };
@@ -665,6 +671,10 @@
 		261E158B33F5C909EFA452BB /* JourneyEntryCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyEntryCell.swift; sourceTree = "<group>"; };
 		F379D332AACECAE817D2C1D2 /* JourneyHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyHeaderView.swift; sourceTree = "<group>"; };
 		B26900000000000000000007 /* JourneyPlaybackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyPlaybackView.swift; sourceTree = "<group>"; };
+		B2890000000000000000C401 /* PlaybackWeatherView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackWeatherView.swift; sourceTree = "<group>"; };
+		B2890000000000000000C301 /* PlaybackGroundView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackGroundView.swift; sourceTree = "<group>"; };
+		B2890000000000000000C201 /* PlaybackSparkleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackSparkleView.swift; sourceTree = "<group>"; };
+		B2890000000000000000C101 /* PlaybackCrownView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackCrownView.swift; sourceTree = "<group>"; };
 		B28800000000000000000B01 /* PlaybackPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackPreview.swift; sourceTree = "<group>"; };
 		846C54DC045682F012780CE0 /* PhaseCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhaseCell.swift; sourceTree = "<group>"; };
 		16B01F4F455B934233CCF700 /* TimelineCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineCell.swift; sourceTree = "<group>"; };
@@ -672,6 +682,8 @@
 		D9CAFDF673597290762643C1 /* CatchStatsCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatchStatsCell.swift; sourceTree = "<group>"; };
 		021ACBC44BBD8E25EC0FF10D /* GetJourneyDetails.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GetJourneyDetails.swift; sourceTree = "<group>"; };
 		B26900000000000000000003 /* ChoosePlaybackPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChoosePlaybackPlayer.swift; sourceTree = "<group>"; };
+		B28900000000000000000B01 /* SaveJourneyPlaybackSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveJourneyPlaybackSettings.swift; sourceTree = "<group>"; };
+		B28900000000000000000A01 /* GetJourneyPlaybackSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetJourneyPlaybackSettings.swift; sourceTree = "<group>"; };
 		B28600000000000000000F01 /* ChooseHuntSuggestionMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChooseHuntSuggestionMode.swift; sourceTree = "<group>"; };
 		B26900000000000000000001 /* GetJourneyPlayback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetJourneyPlayback.swift; sourceTree = "<group>"; };
 		0C9C370A546E449E3F5222BE /* HuntHandlerTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HuntHandlerTests.swift; sourceTree = "<group>"; };
@@ -1175,6 +1187,10 @@
 				261E158B33F5C909EFA452BB /* JourneyEntryCell.swift */,
 				F379D332AACECAE817D2C1D2 /* JourneyHeaderView.swift */,
 				B26900000000000000000007 /* JourneyPlaybackView.swift */,
+				B2890000000000000000C401 /* PlaybackWeatherView.swift */,
+				B2890000000000000000C301 /* PlaybackGroundView.swift */,
+				B2890000000000000000C201 /* PlaybackSparkleView.swift */,
+				B2890000000000000000C101 /* PlaybackCrownView.swift */,
 				B28800000000000000000B01 /* PlaybackPreview.swift */,
 				846C54DC045682F012780CE0 /* PhaseCell.swift */,
 				16B01F4F455B934233CCF700 /* TimelineCell.swift */,
@@ -1777,6 +1793,8 @@
 				8FFD756C635C42E39026A4B9 /* DeleteJourney.swift */,
 				021ACBC44BBD8E25EC0FF10D /* GetJourneyDetails.swift */,
 				B26900000000000000000003 /* ChoosePlaybackPlayer.swift */,
+				B28900000000000000000B01 /* SaveJourneyPlaybackSettings.swift */,
+				B28900000000000000000A01 /* GetJourneyPlaybackSettings.swift */,
 				B28600000000000000000F01 /* ChooseHuntSuggestionMode.swift */,
 				B26900000000000000000001 /* GetJourneyPlayback.swift */,
 				F0A15E292B13864E83EB0B74 /* GetJourneys.swift */,
@@ -2455,6 +2473,10 @@
 				8BD1A9ED86CEDAEF08A5936A /* JourneyEntryCell.swift in Sources */,
 				15AF1205340032F8CEC88D2B /* JourneyHeaderView.swift in Sources */,
 				B26900000000000000000008 /* JourneyPlaybackView.swift in Sources */,
+				B2890000000000000000C402 /* PlaybackWeatherView.swift in Sources */,
+				B2890000000000000000C302 /* PlaybackGroundView.swift in Sources */,
+				B2890000000000000000C202 /* PlaybackSparkleView.swift in Sources */,
+				B2890000000000000000C102 /* PlaybackCrownView.swift in Sources */,
 				B28800000000000000000B02 /* PlaybackPreview.swift in Sources */,
 				85DCEF784C08C4F4553019D4 /* PhaseCell.swift in Sources */,
 				1FFCDD849247F70D725F3423 /* TimelineCell.swift in Sources */,
@@ -2607,6 +2629,8 @@
 				9BD49C1FACE17BE1EE92FD24 /* DeleteJourney.swift in Sources */,
 				D2FC3417B991DCD8A25A8814 /* GetJourneyDetails.swift in Sources */,
 				B26900000000000000000004 /* ChoosePlaybackPlayer.swift in Sources */,
+				B28900000000000000000B02 /* SaveJourneyPlaybackSettings.swift in Sources */,
+				B28900000000000000000A02 /* GetJourneyPlaybackSettings.swift in Sources */,
 				B28600000000000000000F02 /* ChooseHuntSuggestionMode.swift in Sources */,
 				B26900000000000000000002 /* GetJourneyPlayback.swift in Sources */,
 				DD359C93076656E99FD6D131 /* GetJourneys.swift in Sources */,
