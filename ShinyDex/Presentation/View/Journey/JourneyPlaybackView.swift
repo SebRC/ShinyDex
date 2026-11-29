@@ -231,6 +231,8 @@ final class JourneyPlaybackView: UIView, RecordablePlayback {
         let captionHeight = captionLabel.font.lineHeight.rounded(.up)
         let textWidth = bounds.width - Spacing.screenMargin * 2
         captionLabel.frame = CGRect(x: Spacing.screenMargin, y: ground.pathBottom + Spacing.large, width: textWidth, height: captionHeight)
+        ground.artTop = subtitleLabel.frame.maxY + Spacing.extraSmall
+        ground.artBottom = captionLabel.frame.minY - Spacing.extraSmall
         let recapHeight = (recapLabel.font.lineHeight * CGFloat(JourneyPlaybackView.recapLineCount)).rounded(.up)
         recapLabel.frame = CGRect(x: Spacing.screenMargin, y: captionLabel.frame.minY, width: textWidth, height: recapHeight)
         let counterCaptionHeight = counterCaptionLabel.font.lineHeight.rounded(.up)
