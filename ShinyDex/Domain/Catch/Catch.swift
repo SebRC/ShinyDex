@@ -31,10 +31,17 @@ class Catch {
     var level: Int? {
         didSet { level = Catch.normalizeLevel(level) }
     }
-    var phaseCatchIds = [UUID]()
+    var phases = [CatchPhase]()
+    var legacyPhaseCatchIds = [UUID]()
+    var legacyLinkedPhaseCatchIds = [UUID]()
+
+    var phaseCatchIds: [UUID] {
+        return phases.map { $0.catchId }
+    }
 
     init(id: UUID, number: Int, caughtBall: String, game: Games, huntMethod: HuntMethod, encounters: Int, isShinyCharmActive: Bool, caughtDate: Date?, isFailed: Bool, evs: EffortValues, evolvedFrom: Int?,
-         nickname: String? = nil, gender: Gender? = nil, nature: Nature? = nil, ivs: IndividualValues = IndividualValues(), formId: String? = nil, encounterTotalAtFind: Int? = nil, ability: String? = nil, moves: [Int] = [], level: Int? = nil, phaseCatchIds: [UUID] = []) {
+         nickname: String? = nil, gender: Gender? = nil, nature: Nature? = nil, ivs: IndividualValues = IndividualValues(), formId: String? = nil, encounterTotalAtFind: Int? = nil, ability: String? = nil, moves: [Int] = [], level: Int? = nil, phases: [CatchPhase] = [],
+         legacyPhaseCatchIds: [UUID] = [], legacyLinkedPhaseCatchIds: [UUID] = []) {
         self.id = id
         self.number = number
         self.caughtBall = caughtBall
@@ -55,7 +62,38 @@ class Catch {
         self.ability = ability
         self.moves = Catch.normalizeMoves(moves)
         self.level = Catch.normalizeLevel(level)
-        self.phaseCatchIds = phaseCatchIds
+        self.phases = phases
+        self.legacyPhaseCatchIds = legacyPhaseCatchIds
+        self.legacyLinkedPhaseCatchIds = legacyLinkedPhaseCatchIds
+    }
+
+    var hasLegacyPhases: Bool {
+        return !legacyPhaseCatchIds.isEmpty
+    }
+
+    func convertLegacyPhases(using catchesById: [UUID: Catch]) {
+        guard hasLegacyPhases else { return }
+        let linked = Set(legacyLinkedPhaseCatchIds)
+        let foundDuringHunt = CatchRules.sortedByKnownDateFirst(legacyPhaseCatchIds.compactMap { catchesById[$0] })
+            .filter { !linked.contains($0.id) && wasFoundDuringHunt($0) }
+        var mark = 0
+        var marks = [UUID: Int]()
+        for phase in foundDuringHunt {
+            mark += phase.encounters
+            marks[phase.id] = mark
+        }
+        phases += legacyPhaseCatchIds.filter { id in !phases.contains { $0.catchId == id } }.map { CatchPhase(catchId: $0, foundAt: marks[$0]) }
+        legacyPhaseCatchIds = []
+        legacyLinkedPhaseCatchIds = []
+    }
+
+    func findPhase(_ catchId: UUID) -> CatchPhase? {
+        return phases.first { $0.catchId == catchId }
+    }
+
+    private func wasFoundDuringHunt(_ phase: Catch) -> Bool {
+        guard let phaseFind = phase.encounterTotalAtFind, let catchFind = encounterTotalAtFind else { return true }
+        return catchFind - phaseFind < encounters
     }
 
     init(number: Int, caughtBall: String, game: Games, huntMethod: HuntMethod, encounters: Int, isShinyCharmActive: Bool, caughtDate: Date?, isFailed: Bool = false) {

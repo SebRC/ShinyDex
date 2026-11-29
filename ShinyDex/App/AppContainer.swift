@@ -111,6 +111,8 @@ final class AppContainer {
     var logPhase: LogPhaseHandler { LogPhaseHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, ledgerRepository: encounterLedgerRepository, forms: forms, genders: genders, abilities: abilities) }
     var unlinkPhase: UnlinkPhaseHandler { UnlinkPhaseHandler(pokemonRepository: pokemonRepository) }
     var getPhases: GetPhasesHandler { GetPhasesHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, forms: forms, genders: genders) }
+    var getCatchPlayback: GetCatchPlaybackHandler { GetCatchPlaybackHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, keyValueStore: keyValueStore, evolutions: evolutions, forms: forms, genders: genders) }
+    var saveCatchPlaybackSettings: SaveCatchPlaybackSettingsHandler { SaveCatchPlaybackSettingsHandler(keyValueStore: keyValueStore) }
     var changeCatchPhases: ChangeCatchPhasesHandler { ChangeCatchPhasesHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository) }
     var getPhaseCandidates: GetPhaseCandidatesHandler { GetPhaseCandidatesHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, forms: forms, genders: genders) }
     var removeLatestCatch: RemoveLatestCatchHandler { RemoveLatestCatchHandler(catchRepository: catchRepository, deleteCatch: deleteCatch) }

@@ -7,6 +7,7 @@ struct PlaybackSettings: Equatable {
     var scenery: OverworldSprites.Scenery
     var weather: OverworldSprites.Weather?
     var showsCrown: Bool
+    var style: CatchPlaybackStyle? = nil
 }
 
 struct PlaybackSettingsOptions {
@@ -81,6 +82,9 @@ final class PlaybackSettingsVC: UIViewController {
     fileprivate func rebuildSections() {
         stack.arrangedSubviews.forEach { $0.removeFromSuperview() }
         let sceneries = OverworldSprites.findSceneries(for: settings.game)
+        if let style = settings.style {
+            addSection("Style", content: makeStyleControl(selecting: style))
+        }
         if options.canChoosePhases {
             addSection("Shinies", content: makePhasesControl())
         }
@@ -150,6 +154,17 @@ final class PlaybackSettingsVC: UIViewController {
         let available = builtWidth - Spacing.screenMargin * 2 - Spacing.medium * CGFloat(columns - 1)
         let width = (available / CGFloat(columns)).rounded(.down)
         return CGSize(width: width, height: (width * PlaybackOptionTile.imageAspectRatio).rounded())
+    }
+
+    fileprivate func makeStyleControl(selecting style: CatchPlaybackStyle) -> UIView {
+        let styles = CatchPlaybackStyle.allCases
+        let control = UISegmentedControl(items: styles.map { $0.title })
+        control.selectedSegmentIndex = styles.firstIndex(of: style) ?? 0
+        control.addAction(UIAction { [weak self, weak control] _ in
+            guard let control = control, styles.indices.contains(control.selectedSegmentIndex) else { return }
+            self?.update { $0.style = styles[control.selectedSegmentIndex] }
+        }, for: .valueChanged)
+        return control
     }
 
     fileprivate func makePhasesControl() -> UIView {

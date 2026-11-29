@@ -46,7 +46,20 @@ final class GetCatchDetailsHandler {
             ability: makeAbility(of: caught),
             moves: makeMoves(of: caught),
             gender: CatchGender(value: genders.resolve(caught.gender, for: caught.number), choices: genders.findPossibleGenders(of: caught.number)),
-            phaseCount: caught.phaseCatchIds.filter { catchRepository.get(id: $0) != nil }.count)
+            phaseCount: caught.phaseCatchIds.filter { catchRepository.get(id: $0) != nil }.count,
+            earlierStages: caught.isFailed ? [] : findEarlierStages(of: caught.number).compactMap { number in
+                mapper.namesByNumber[number].map { NamedPokemon(number: number, name: $0) }
+            })
+    }
+
+    private func findEarlierStages(of number: Int) -> [Int] {
+        var stages = [Int]()
+        var current = number
+        while let parent = evolutions.getParent(of: current), parent != number, !stages.contains(parent) {
+            stages.insert(parent, at: 0)
+            current = parent
+        }
+        return stages
     }
 
     private func makeMoves(of caught: Catch) -> [MoveChoice] {

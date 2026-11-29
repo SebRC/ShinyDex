@@ -25,9 +25,9 @@ final class ChangeCatchPhasesHandler {
         case .link(let phaseId):
             let isLinkable = PhaseLinks(catches: catchRepository.getAll(), pokemon: pokemonRepository.getAll()).canLink(phaseId.rawValue, to: target.id)
             guard isLinkable, catchRepository.get(id: phaseId.rawValue) != nil else { return }
-            target.phaseCatchIds.append(phaseId.rawValue)
+            target.phases.append(CatchPhase(catchId: phaseId.rawValue, foundAt: nil))
         case .unlink(let phaseId):
-            target.phaseCatchIds.removeAll { $0 == phaseId.rawValue }
+            target.phases.removeAll { $0.catchId == phaseId.rawValue }
         }
         catchRepository.update(target)
         catchRepository.save()

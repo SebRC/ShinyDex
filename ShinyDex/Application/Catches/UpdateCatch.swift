@@ -21,6 +21,7 @@ struct UpdateCatchCommand {
         case ability(String?)
         case moves([Int])
         case level(Int?)
+        case caughtAs(Int?)
     }
 
     let catchId: CatchID
@@ -65,6 +66,7 @@ final class UpdateCatchHandler {
         case .ability(let ability): caught.ability = abilities.resolve(ability, of: caught.number, formId: caught.formId, in: caught.game)
         case .moves(let moves): caught.moves = moves
         case .level(let level): caught.level = level
+        case .caughtAs(let number): caught.evolvedFrom = number == caught.number ? nil : number
         }
         catchRepository.update(caught)
         guard catchRepository.save() else { throw CatchUpdateError.saveFailed }

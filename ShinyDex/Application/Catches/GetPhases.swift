@@ -12,13 +12,13 @@ struct GetPhasesQuery {
 struct PhaseList: Equatable {
     struct Phase: Equatable {
         let caught: CatchSummary
-        let foundAt: Int
+        let foundAt: Int?
         let encounters: Int
     }
 
     let targetName: String
     let phases: [Phase]
-    let encountersAfterPhases: Int
+    let tallyEncounters: Int
     let isHunt: Bool
 }
 
@@ -46,17 +46,16 @@ final class GetPhasesHandler {
                 guard let caught = catchRepository.get(id: phase.catchId), let summary = mapper.makeSummary(of: caught) else { return nil }
                 return PhaseList.Phase(caught: summary, foundAt: phase.encounters, encounters: max(phase.encounters - previousMark, 0))
             }
-            return PhaseList(targetName: hunted.name, phases: phases, encountersAfterPhases: max(hunted.encounters - (hunted.phases.last?.encounters ?? 0), 0), isHunt: true)
+            return PhaseList(targetName: hunted.name, phases: phases, tallyEncounters: max(hunted.encounters - (hunted.phases.last?.encounters ?? 0), 0), isHunt: true)
         case .caught(let catchId):
             guard let target = catchRepository.get(id: catchId.rawValue), let targetName = mapper.namesByNumber[target.number] else { return nil }
-            var foundAt = 0
             let phaseCatches = CatchRules.sortedByKnownDateFirst(target.phaseCatchIds.compactMap { catchRepository.get(id: $0) })
             let phases = phaseCatches.compactMap { caught -> PhaseList.Phase? in
                 guard let summary = mapper.makeSummary(of: caught) else { return nil }
-                foundAt += caught.encounters
-                return PhaseList.Phase(caught: summary, foundAt: foundAt, encounters: caught.encounters)
+                return PhaseList.Phase(caught: summary, foundAt: target.findPhase(caught.id)?.foundAt, encounters: caught.encounters)
             }
-            return PhaseList(targetName: targetName, phases: phases, encountersAfterPhases: max(target.encounters - foundAt, 0), isHunt: false)
+            let separateEncounters = phaseCatches.filter { target.findPhase($0.id)?.isCountedInTarget == false }.reduce(0) { $0 + $1.encounters }
+            return PhaseList(targetName: targetName, phases: phases, tallyEncounters: target.encounters + separateEncounters, isHunt: false)
         }
     }
 }

@@ -3,6 +3,12 @@ import ImageIO
 import UIKit
 import UniformTypeIdentifiers
 
+protocol RecordablePlayback: UIView {
+    var recordingDuration: CFTimeInterval { get }
+    func prepareForRecording()
+    func render(at time: CFTimeInterval, in context: CGContext)
+}
+
 final class PlaybackExporter {
     enum Format {
         case video
@@ -32,7 +38,7 @@ final class PlaybackExporter {
 
     fileprivate static let framesPerBatch = 4
 
-    fileprivate let scene: JourneyPlaybackView
+    fileprivate let scene: RecordablePlayback
     fileprivate let format: Format
     fileprivate let pixelSize: CGSize
     fileprivate let frameCount: Int
@@ -45,7 +51,7 @@ final class PlaybackExporter {
     fileprivate var gifDestination: CGImageDestination?
     fileprivate var nextFrame = 0
 
-    init(scene: JourneyPlaybackView, format: Format, fileName: String, onProgress: @escaping (Double) -> Void, onFinish: @escaping (URL?) -> Void) {
+    init(scene: RecordablePlayback, format: Format, fileName: String, onProgress: @escaping (Double) -> Void, onFinish: @escaping (URL?) -> Void) {
         self.scene = scene
         self.format = format
         self.onProgress = onProgress

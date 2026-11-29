@@ -96,7 +96,7 @@ final class JourneyPlaybackVC: UIViewController {
             guard let sheet = OverworldSprites.makeCompanionSheet(number: caught.number, formId: caught.formId, gender: caught.gender) else { return nil }
             let encounters = caught.encounters > 0 ? (caught.encounters == 1 ? "1 encounter" : "\(caught.encounters.grouped) encounters") : nil
             return JourneyPlaybackView.Companion(sheet: sheet, caption: [caught.speciesTitle, caught.formattedCaughtDate, encounters].compactMap { $0 }.joined(separator: " · "),
-                                                 encounters: caught.encounters, day: day, ball: UIImage(named: caught.caughtBall),
+                                                 encounters: caught.encounters, day: day, ball: CatchPlaybackView.makeBallImage(named: caught.caughtBall),
                                                  isLuckiest: showsCrown && caught.id == playback.luckiestFind?.catchId)
         }
         let shinyCount = companions.count == 1 ? "1 shiny" : "\(companions.count) shinies"

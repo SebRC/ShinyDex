@@ -63,7 +63,8 @@ final class BackupHandlerTests: XCTestCase {
         caught.ivs = IndividualValues(encoded: "31,,31,0,31,31")
         caught.formId = "east"
         caught.encounterTotalAtFind = 900
-        caught.phaseCatchIds = [UUID(uuidString: "6B2D4A10-0000-4000-8000-000000000003")!]
+        caught.phases = [CatchPhase(catchId: UUID(uuidString: "6B2D4A10-0000-4000-8000-000000000003")!, foundAt: 120),
+                         CatchPhase(catchId: UUID(uuidString: "6B2D4A10-0000-4000-8000-000000000004")!, foundAt: nil)]
         return caught
     }
 
@@ -145,7 +146,7 @@ final class BackupHandlerTests: XCTestCase {
         XCTAssertEqual(caught.ivs, seeded.caught.ivs)
         XCTAssertEqual(caught.formId, "east")
         XCTAssertEqual(caught.encounterTotalAtFind, 900)
-        XCTAssertEqual(caught.phaseCatchIds, seeded.caught.phaseCatchIds)
+        XCTAssertEqual(caught.phases, seeded.caught.phases)
         XCTAssertTrue(try XCTUnwrap(backup.catches.first { $0.id != seeded.caught.id }).isFailed)
 
         let hunt = try XCTUnwrap(backup.hunts.first)

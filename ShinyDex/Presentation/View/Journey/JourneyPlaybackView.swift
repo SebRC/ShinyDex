@@ -1,6 +1,6 @@
 import UIKit
 
-final class JourneyPlaybackView: UIView {
+final class JourneyPlaybackView: UIView, RecordablePlayback {
     struct Companion {
         let sheet: OverworldSheet
         let caption: String
@@ -51,7 +51,7 @@ final class JourneyPlaybackView: UIView {
         static let pathAboveBackLane: CGFloat = 10
         static let pathBelowFrontLane: CGFloat = 6
         static let counterPopScale: CGFloat = 0.3
-        static let ballSizeInPixels: CGFloat = 12
+        static let ballSizeInPixels = CGFloat(CatchPlaybackView.ballSideInPixels)
         static let ballArcHeight: CGFloat = 36
         static let ballSpins: CGFloat = 1.5
         static let poppedStartScale: CGFloat = 0.2

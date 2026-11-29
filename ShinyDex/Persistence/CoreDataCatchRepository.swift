@@ -86,7 +86,9 @@ final class CoreDataCatchRepository: CatchRepository {
             ability: catchEntity.value(forKey: "ability") as? String,
             moves: (catchEntity.value(forKey: "moves") as? String ?? "").split(separator: ",").compactMap { Int($0) },
             level: catchEntity.value(forKey: "level") as? Int,
-            phaseCatchIds: HuntPhase.decodeIds(catchEntity.value(forKey: "phaseCatchIds") as? String))
+            phases: CatchPhase.decode(catchEntity.value(forKey: "phases") as? String),
+            legacyPhaseCatchIds: HuntPhase.decodeIds(catchEntity.value(forKey: "phaseCatchIds") as? String),
+            legacyLinkedPhaseCatchIds: HuntPhase.decodeIds(catchEntity.value(forKey: "linkedPhaseCatchIds") as? String))
     }
 
     private func write(_ caught: Catch, to catchEntity: NSManagedObject) {
@@ -110,7 +112,9 @@ final class CoreDataCatchRepository: CatchRepository {
         catchEntity.setValue(caught.ability, forKey: "ability")
         catchEntity.setValue(caught.moves.isEmpty ? nil : caught.moves.map(String.init).joined(separator: ","), forKey: "moves")
         catchEntity.setValue(caught.level, forKey: "level")
-        catchEntity.setValue(HuntPhase.encodeIds(caught.phaseCatchIds), forKey: "phaseCatchIds")
+        catchEntity.setValue(CatchPhase.encode(caught.phases), forKey: "phases")
+        catchEntity.setValue(HuntPhase.encodeIds(caught.legacyPhaseCatchIds), forKey: "phaseCatchIds")
+        catchEntity.setValue(HuntPhase.encodeIds(caught.legacyLinkedPhaseCatchIds), forKey: "linkedPhaseCatchIds")
     }
 
     private func fetch(predicate: NSPredicate?) -> [NSManagedObject] {

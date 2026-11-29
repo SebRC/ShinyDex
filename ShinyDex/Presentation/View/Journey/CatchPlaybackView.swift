@@ -1,0 +1,980 @@
+import UIKit
+
+enum CatchPlaybackStyle: String, CaseIterable {
+    case run
+    case rain
+
+    var title: String {
+        switch self {
+        case .run: return "Route Run"
+        case .rain: return "Pokémon Rain"
+        }
+    }
+}
+
+final class CatchPlaybackView: UIView, RecordablePlayback {
+    struct Find {
+        let sheet: OverworldSheet
+        let ball: UIImage?
+        let foundAt: Int
+        var gotAway = false
+    }
+
+    struct Stage {
+        let sheet: OverworldSheet
+        let name: String
+    }
+
+    fileprivate enum Timing {
+        static let intro: CFTimeInterval = 0.6
+        static let encounterInterval: CFTimeInterval = 0.75
+        static let firstRainInterval: CFTimeInterval = 0.55
+        static let shortestRainInterval: CFTimeInterval = 0.16
+        static let rainSpeedUp: Double = 0.85
+        static let fall: CFTimeInterval = 0.55
+        static let bounceAway: CFTimeInterval = 0.8
+        static let shinyFall: CFTimeInterval = 0.8
+        static let shinyBounce: CFTimeInterval = 0.45
+        static let rainPause: CFTimeInterval = 0.6
+        static let bonk: CFTimeInterval = 0.14
+        static let shortestRun: CFTimeInterval = 1.2
+        static let revealDelay: CFTimeInterval = 0.25
+        static let pop: CFTimeInterval = 0.3
+        static let stopping: CFTimeInterval = 0.5
+        static let windUp: CFTimeInterval = 0.45
+        static let throwGesture: CFTimeInterval = 0.35
+        static let ballFlight: CFTimeInterval = 0.7
+        static let absorb: CFTimeInterval = 0.25
+        static let drop: CFTimeInterval = 0.35
+        static let shakePause: CFTimeInterval = 0.5
+        static let shake: CFTimeInterval = 0.45
+        static let zoomIn: CFTimeInterval = 0.18
+        static let zoomOut: CFTimeInterval = 0.35
+        static let click: CFTimeInterval = 0.7
+        static let release: CFTimeInterval = 0.3
+        static let joinWalk: CFTimeInterval = 0.5
+        static let flee: CFTimeInterval = 1.1
+        static let turnPause: CFTimeInterval = 0.25
+        static let hop: CFTimeInterval = 0.35
+        static let ballRaiseStep: CFTimeInterval = 0.18
+        static let endCardDelay: CFTimeInterval = 0.3
+        static let fade: CFTimeInterval = 0.4
+        static let sparkle: CFTimeInterval = 0.6
+        static let counterPop: CFTimeInterval = 0.4
+        static let phaseThrowDelay: CFTimeInterval = 0.2
+        static let phaseShakeDelay: CFTimeInterval = 0.25
+        static let phaseShake: CFTimeInterval = 0.4
+        static let phaseFlee: CFTimeInterval = 0.8
+        static let playerStepsPerSecond: Double = 10
+        static let companionStepsPerSecond: Double = 6
+        static let idleStepsPerSecond: Double = 2.5
+        static let recordedEndHold: CFTimeInterval = 2.5
+        static let evolutionDelay: CFTimeInterval = 0.35
+        static let evolvingNotice: CFTimeInterval = 0.7
+        static let whitening: CFTimeInterval = 0.3
+        static let morph: CFTimeInterval = 2.2
+        static let evolvedHold: CFTimeInterval = 1.2
+        static let slowestFlicker: Double = 2
+        static let fastestFlicker: Double = 14
+    }
+
+    fileprivate enum Metrics {
+        static let pixelScales: [CGFloat] = [3, 2.5, 2, 1.5]
+        static let visibleWorldWidth: CGFloat = 150
+        static let playerPosition: CGFloat = 0.28
+        static let rainPlayerPosition: CGFloat = 0.4
+        static let encounterPosition: CGFloat = 0.7
+        static let runSpeed: CGFloat = 64
+        static let shinyGap: CGFloat = 58
+        static let besidePlayer: CGFloat = 24
+        static let followerSpacing: CGFloat = 20
+        static let largeFollowerSpacing: CGFloat = 36
+        static let followerHalfWidth: CGFloat = 12
+        static let largeFollowerHalfWidth: CGFloat = 24
+        static let followerRowGap: CGFloat = 12
+        static let maximumFollowerRows = 3
+        static let tightestSpacingFactor: CGFloat = 0.5
+        static let grassRise: CGFloat = 13
+        static let pathAbovePlayer: CGFloat = 16
+        static let pathBelowPlayer: CGFloat = 6
+        static let ballSize: CGFloat = 10
+        static let ballArc: CGFloat = 30
+        static let ballSpins: CGFloat = 1.5
+        static let dropBounce: CGFloat = 5
+        static let shakeAngle: CGFloat = 0.5
+        static let zoomPerShake: CGFloat = 0.07
+        static let hopHeight: CGFloat = 6
+        static let joinArc: CGFloat = 10
+        static let fleeDistance: CGFloat = 220
+        static let maximumEncounters = 12
+        static let maximumRain = 30
+        static let encountersPerDoubling: Double = 1.2
+        static let rainPerDoubling: Double = 2.5
+        static let headHeight: CGFloat = 0.8
+        static let headJitter: CGFloat = 4
+        static let bounceDistance: CGFloat = 70
+        static let bounceRise: CGFloat = 120
+        static let bounceFall: CGFloat = 260
+        static let shinyBounceArc: CGFloat = 22
+        static let bonkSquash: CGFloat = 0.85
+        static let counterPopScale: CGFloat = 0.3
+        static let poppedStartScale: CGFloat = 0.2
+        static let sceneryTileWidth: CGFloat = 32
+    }
+
+    fileprivate struct Layout {
+        var pixelScale: CGFloat = 1
+        var playerFeet = CGPoint.zero
+        var followerFeet = [Int: CGPoint]()
+        var rowCount = 1
+    }
+
+    var onFinished: (() -> Void)?
+
+    static let ballSideInPixels = Int(Metrics.ballSize)
+
+    static func makeBallImage(named name: String) -> UIImage? {
+        return PixelArt.makePixelatedImage(named: name, sideInPixels: Int(Metrics.ballSize))
+    }
+
+    fileprivate let style: CatchPlaybackStyle
+    fileprivate let stage = UIView()
+    fileprivate let player: OverworldSpriteView
+    fileprivate let shiny: OverworldSpriteView
+    fileprivate let shinyBall = UIImageView()
+    fileprivate let shinySparkle = PlaybackSparkleView()
+    fileprivate let heldBall = UIImageView()
+    fileprivate let stages: [Stage]
+    fileprivate let stageViews: [OverworldSpriteView]
+    fileprivate let silhouetteViews: [OverworldSpriteView]
+    fileprivate let regularViews: [OverworldSpriteView]
+    fileprivate let regularTimes: [CFTimeInterval]
+    fileprivate let phases: [Find]
+    fileprivate let phaseViews: [OverworldSpriteView]
+    fileprivate let phaseBalls: [UIImageView]
+    fileprivate let phaseSparkles: [PlaybackSparkleView]
+    fileprivate let encounters: Int
+    fileprivate let gotAway: Bool
+    fileprivate let shinyName: String
+    fileprivate let ground = PlaybackGroundView()
+    fileprivate let weatherView = PlaybackWeatherView()
+    fileprivate let weatherOverride: OverworldSprites.Weather?
+    fileprivate let titleLabel = UILabel(style: .title2, weight: .bold, color: Color.textPrimary)
+    fileprivate let subtitleLabel = UILabel(style: .subheadline, weight: .semibold, color: Color.accent)
+    fileprivate let captionLabel = UILabel(style: .footnote, weight: .semibold, color: Color.textSecondary)
+    fileprivate let recapLabel = UILabel(style: .footnote, weight: .semibold, color: Color.textSecondary, lines: 3)
+    fileprivate let counterCaptionLabel = UILabel(style: .caption1, weight: .semibold, color: Color.textTertiary)
+    fileprivate let counterLabel = UILabel(style: .title1, weight: .bold, color: Color.textPrimary)
+    fileprivate let footerLabel = UILabel(style: .caption2, weight: .semibold, color: Color.textQuaternary)
+    fileprivate var layout = Layout()
+    fileprivate var displayLink: CADisplayLink?
+    fileprivate var startTime: CFTimeInterval?
+    fileprivate var elapsed: CFTimeInterval = 0
+    fileprivate var hasFinished = false
+    fileprivate var isRecording = false
+
+    var recordingDuration: CFTimeInterval {
+        return duration + Timing.recordedEndHold
+    }
+
+    // MARK: Timeline
+
+    fileprivate var encounterSpan: CFTimeInterval {
+        switch style {
+        case .run:
+            return max(Double(max(regularViews.count, phases.count)) * Timing.encounterInterval, Timing.shortestRun)
+        case .rain:
+            let lastDrop = (regularTimes.last ?? Timing.intro) - Timing.intro
+            return max(lastDrop + Timing.fall, Timing.shortestRun)
+        }
+    }
+
+    fileprivate var shinyDropTime: CFTimeInterval {
+        return Timing.intro + encounterSpan + Timing.rainPause
+    }
+
+    fileprivate var shinyHitTime: CFTimeInterval {
+        return shinyDropTime + Timing.shinyFall
+    }
+
+    fileprivate var revealTime: CFTimeInterval {
+        switch style {
+        case .run: return Timing.intro + encounterSpan + Timing.revealDelay
+        case .rain: return shinyHitTime + Timing.shinyBounce
+        }
+    }
+
+    fileprivate var stopEnd: CFTimeInterval {
+        return revealTime + Timing.stopping
+    }
+
+    fileprivate var throwTime: CFTimeInterval {
+        return stopEnd + Timing.windUp
+    }
+
+    fileprivate var landTime: CFTimeInterval {
+        return throwTime + Timing.ballFlight
+    }
+
+    fileprivate var restTime: CFTimeInterval {
+        return landTime + Timing.absorb + Timing.drop
+    }
+
+    fileprivate var shakeCount: Int {
+        return gotAway ? 2 : 3
+    }
+
+    fileprivate var shakesEnd: CFTimeInterval {
+        return findShakeStart(shakeCount - 1) + Timing.shake
+    }
+
+    fileprivate var clickTime: CFTimeInterval {
+        return shakesEnd + Timing.shakePause
+    }
+
+    fileprivate var releaseTime: CFTimeInterval {
+        return gotAway ? shakesEnd + Timing.shakePause / 2 : clickTime + Timing.click
+    }
+
+    fileprivate var joinStart: CFTimeInterval {
+        return releaseTime + Timing.release
+    }
+
+    fileprivate var evolutionStart: CFTimeInterval {
+        return joinStart + Timing.joinWalk + Timing.evolutionDelay
+    }
+
+    fileprivate var evolutionStepLength: CFTimeInterval {
+        return Timing.evolvingNotice + Timing.whitening + Timing.morph + Timing.evolvedHold
+    }
+
+    fileprivate var evolutionSteps: Int {
+        return gotAway ? 0 : stages.count - 1
+    }
+
+    fileprivate var turnTime: CFTimeInterval {
+        guard !gotAway else { return joinStart + Timing.turnPause }
+        guard evolutionSteps > 0 else { return joinStart + Timing.joinWalk + Timing.turnPause }
+        return evolutionStart + Double(evolutionSteps) * evolutionStepLength + Timing.turnPause
+    }
+
+    fileprivate var endCardStart: CFTimeInterval {
+        return max(turnTime + Timing.hop + Timing.endCardDelay, gotAway ? joinStart + Timing.flee : 0)
+    }
+
+    fileprivate var duration: CFTimeInterval {
+        return endCardStart + Timing.fade
+    }
+
+    init(style: CatchPlaybackStyle, title: String, subtitle: String, recap: String?, player: OverworldSheet, stages: [Stage], shinyBall ball: UIImage?, heldBallName: String?,
+         regular: OverworldSheet?, encounters: Int, gotAway: Bool, phases: [Find], sceneries: [OverworldSprites.SceneryArt], weather: OverworldSprites.Weather?) {
+        self.style = style
+        self.player = OverworldSpriteView(sheet: player)
+        self.stages = stages
+        shiny = OverworldSpriteView(sheet: stages[0].sheet)
+        stageViews = stages.map { OverworldSpriteView(sheet: $0.sheet) }
+        silhouetteViews = stages.map { OverworldSpriteView(sheet: $0.sheet.makeSilhouette()) }
+        self.encounters = encounters
+        self.gotAway = gotAway
+        self.phases = phases
+        shinyName = stages[0].name
+        let times = CatchPlaybackView.makeEncounterTimes(style: style, encounters: encounters)
+        regularTimes = regular == nil ? [] : times
+        regularViews = regular.map { sheet in times.map { _ in OverworldSpriteView(sheet: sheet) } } ?? []
+        phaseViews = phases.map { OverworldSpriteView(sheet: $0.sheet) }
+        phaseBalls = phases.map { find in
+            let view = UIImageView(image: find.ball)
+            view.layer.magnificationFilter = .nearest
+            view.contentMode = .scaleAspectFit
+            view.layer.anchorPoint = CGPoint(x: 0.5, y: 1)
+            return view
+        }
+        phaseSparkles = phases.map { _ in PlaybackSparkleView() }
+        weatherOverride = weather
+        ground.sceneries = sceneries
+        super.init(frame: .zero)
+        backgroundColor = Color.background
+        clipsToBounds = true
+        shinyBall.image = ball
+        shinyBall.layer.magnificationFilter = .nearest
+        shinyBall.contentMode = .scaleAspectFit
+        shinyBall.layer.anchorPoint = CGPoint(x: 0.5, y: 1)
+        heldBall.image = heldBallName.flatMap { PixelArt.makePixelatedImage(named: $0, sideInPixels: player.heldBallSide) }
+        heldBall.layer.magnificationFilter = .nearest
+        heldBall.isHidden = true
+        titleLabel.text = title
+        titleLabel.textAlignment = .center
+        titleLabel.numberOfLines = 2
+        subtitleLabel.text = subtitle
+        subtitleLabel.textAlignment = .center
+        captionLabel.textAlignment = .center
+        recapLabel.text = recap
+        recapLabel.textAlignment = .center
+        counterCaptionLabel.text = "ENCOUNTERS"
+        counterCaptionLabel.textAlignment = .center
+        counterLabel.font = UIFont.make(.title1, weight: .bold, monospacedDigits: true)
+        counterLabel.textAlignment = .center
+        footerLabel.text = "ShinyDex"
+        addSubview(stage)
+        stage.addSubview(ground)
+        regularViews.forEach(stage.addSubview)
+        phaseViews.forEach(stage.addSubview)
+        [self.player, shiny, shinyBall, heldBall].forEach(stage.addSubview)
+        (stageViews + silhouetteViews).forEach(stage.addSubview)
+        stage.addSubview(shinySparkle)
+        phaseBalls.forEach(stage.addSubview)
+        phaseSparkles.forEach(stage.addSubview)
+        weatherView.layer.zPosition = 10_000
+        stage.addSubview(weatherView)
+        addAutoLayoutSubviews(titleLabel, subtitleLabel, footerLabel)
+        [captionLabel, recapLabel, counterCaptionLabel, counterLabel].forEach(addSubview)
+        NSLayoutConstraint.activate([
+            titleLabel.topAnchor.constraint(equalTo: topAnchor, constant: Spacing.extraLarge),
+            titleLabel.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Spacing.screenMargin),
+            titleLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Spacing.screenMargin),
+            subtitleLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: Spacing.extraSmall),
+            subtitleLabel.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor),
+            subtitleLabel.trailingAnchor.constraint(equalTo: titleLabel.trailingAnchor),
+            footerLabel.centerXAnchor.constraint(equalTo: centerXAnchor),
+            footerLabel.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -Spacing.medium)
+        ])
+        isAccessibilityElement = true
+        accessibilityLabel = "Catch playback"
+        accessibilityValue = [title, subtitle, "\(encounters.grouped) encounters", gotAway ? "Got away" : "Caught", recap].compactMap { $0 }.joined(separator: ", ")
+        update()
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    fileprivate static func makeEncounterTimes(style: CatchPlaybackStyle, encounters: Int) -> [CFTimeInterval] {
+        guard encounters > 1 else { return [] }
+        let doublings = log2(Double(encounters))
+        switch style {
+        case .run:
+            let count = min(Metrics.maximumEncounters, max(1, Int(doublings * Metrics.encountersPerDoubling)))
+            return (0..<count).map { Timing.intro + Double($0) * Timing.encounterInterval }
+        case .rain:
+            let count = min(Metrics.maximumRain, max(1, Int(doublings * Metrics.rainPerDoubling)))
+            var time = Timing.intro
+            return (0..<count).map { index in
+                defer { time += max(Timing.firstRainInterval * pow(Timing.rainSpeedUp, Double(index)), Timing.shortestRainInterval) }
+                return time
+            }
+        }
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let screenScale = UIScreen.main.scale
+        let fitting = Metrics.pixelScales.first { bounds.width / $0 >= Metrics.visibleWorldWidth } ?? Metrics.pixelScales.last ?? 1
+        let scale = (fitting * screenScale).rounded() / screenScale
+        let position = style == .rain ? Metrics.rainPlayerPosition : Metrics.playerPosition
+        layout = Layout(pixelScale: scale, playerFeet: CGPoint(x: (bounds.width * position).rounded(), y: bounds.midY.rounded()))
+        arrangeFollowers()
+        stage.transform = .identity
+        stage.frame = bounds
+        ground.frame = bounds
+        weatherView.frame = bounds
+        ground.pixelScale = scale
+        weatherView.pixelScale = scale
+        ground.pathTop = layout.playerFeet.y - (Metrics.pathAbovePlayer + Metrics.followerRowGap * CGFloat(layout.rowCount - 1)) * scale
+        ground.pathBottom = layout.playerFeet.y + Metrics.pathBelowPlayer * scale
+        let textWidth = bounds.width - Spacing.screenMargin * 2
+        captionLabel.frame = CGRect(x: Spacing.screenMargin, y: ground.pathBottom + Spacing.large, width: textWidth, height: captionLabel.font.lineHeight.rounded(.up))
+        recapLabel.frame = CGRect(x: Spacing.screenMargin, y: captionLabel.frame.minY, width: textWidth, height: (recapLabel.font.lineHeight * 3).rounded(.up))
+        counterLabel.transform = .identity
+        counterCaptionLabel.frame = CGRect(x: Spacing.screenMargin, y: recapLabel.frame.maxY + Spacing.medium, width: textWidth,
+                                           height: counterCaptionLabel.font.lineHeight.rounded(.up))
+        counterLabel.frame = CGRect(x: Spacing.screenMargin, y: counterCaptionLabel.frame.maxY, width: textWidth, height: counterLabel.font.lineHeight.rounded(.up))
+        update()
+    }
+
+    override func willMove(toWindow newWindow: UIWindow?) {
+        super.willMove(toWindow: newWindow)
+        if newWindow == nil {
+            stopDisplayLink()
+        }
+    }
+
+    func play() {
+        guard displayLink == nil, !hasFinished else { return }
+        startTime = nil
+        let link = CADisplayLink(target: self, selector: #selector(tick))
+        link.add(to: .main, forMode: .common)
+        displayLink = link
+    }
+
+    func skipToEnd() {
+        elapsed = max(elapsed, duration)
+        startTime = nil
+        update()
+    }
+
+    func renderImage() -> UIImage {
+        let image = UIGraphicsImageRenderer(bounds: bounds).image { _ in
+            drawHierarchy(in: bounds, afterScreenUpdates: true)
+        }
+        update()
+        return image
+    }
+
+    func prepareForRecording() {
+        isRecording = true
+        onFinished = nil
+        layoutIfNeeded()
+    }
+
+    func render(at time: CFTimeInterval, in context: CGContext) {
+        elapsed = time
+        startTime = nil
+        update()
+        for view in stage.subviews.sorted(by: { $0.layer.zPosition < $1.layer.zPosition }) {
+            stage.bringSubviewToFront(view)
+        }
+        context.interpolationQuality = .none
+        layer.render(in: context)
+    }
+
+    @objc fileprivate func tick(_ link: CADisplayLink) {
+        let start = startTime ?? link.timestamp - elapsed
+        startTime = start
+        elapsed = link.timestamp - start
+        update()
+    }
+
+    fileprivate func stopDisplayLink() {
+        displayLink?.invalidate()
+        displayLink = nil
+    }
+
+    fileprivate func findPhaseTime(_ index: Int) -> CFTimeInterval {
+        let share = encounters > 0 ? Double(phases[index].foundAt) / Double(encounters) : Double(index + 1) / Double(phases.count + 1)
+        return Timing.intro + min(max(share, 0), 0.92) * encounterSpan
+    }
+
+    fileprivate func findShakeStart(_ index: Int) -> CFTimeInterval {
+        return restTime + Timing.shakePause + Double(index) * (Timing.shake + Timing.shakePause)
+    }
+
+    fileprivate func findScrollDistance(at time: CFTimeInterval) -> CGFloat {
+        guard style == .run else { return 0 }
+        let speed = Metrics.runSpeed * layout.pixelScale
+        guard time > revealTime else { return speed * CGFloat(time) }
+        let braking = CGFloat(min(time - revealTime, Timing.stopping))
+        return speed * CGFloat(revealTime) + speed * (braking - braking * braking / (2 * CGFloat(Timing.stopping)))
+    }
+
+    fileprivate var headPoint: CGPoint {
+        return CGPoint(x: layout.playerFeet.x, y: layout.playerFeet.y - player.sheet.frameSizeInPixels.height * layout.pixelScale * Metrics.headHeight)
+    }
+
+    // MARK: Frame
+
+    fileprivate func update() {
+        let time = min(elapsed, duration)
+        let scale = layout.pixelScale
+        let scroll = findScrollDistance(at: time)
+        ground.scrollDistance = scroll
+        let sceneryTile = Metrics.sceneryTileWidth * scale
+        let sceneryDistance = style == .run ? findScrollDistance(at: stopEnd) : bounds.width
+        ground.sceneryLength = (sceneryDistance / CGFloat(max(ground.sceneries.count, 1)) / sceneryTile).rounded() * sceneryTile
+        ground.elapsed = elapsed
+        ground.setNeedsDisplay()
+        updateWeather()
+        updatePlayer(at: time)
+        for index in regularViews.indices {
+            switch style {
+            case .run: updateRunningRegular(index, at: time, scroll: scroll)
+            case .rain: updateFallingRegular(index, at: time)
+            }
+        }
+        for index in phases.indices {
+            updatePhase(index, at: time, scroll: scroll)
+        }
+        updateShiny(at: time, scroll: scroll)
+        updateZoom(at: time)
+        updateCounter(at: time)
+        updateLabels(at: time)
+
+        if elapsed >= duration && !hasFinished {
+            hasFinished = true
+            onFinished?()
+        }
+    }
+
+    fileprivate func updateWeather() {
+        weatherView.elapsed = elapsed
+        weatherView.groundTop = ground.pathTop
+        weatherView.groundBottom = ground.pathBottom
+        if let weatherOverride {
+            weatherView.weather = weatherOverride
+            weatherView.weatherProgress = 1
+        } else {
+            let transition = ground.findWeatherTransition()
+            weatherView.outgoingWeather = transition.from
+            weatherView.weather = transition.to
+            weatherView.weatherProgress = transition.progress
+        }
+        weatherView.setNeedsDisplay()
+    }
+
+    fileprivate func updatePlayer(at time: CFTimeInterval) {
+        let isRunning = style == .run && time < stopEnd
+        let step = player.sheet.stepFrames[Int(time * Timing.playerStepsPerSecond) % player.sheet.stepFrames.count]
+        let frame = isRunning ? step : findPlayerFrame(at: time)
+        player.showFrame(frame)
+        player.transform = .identity
+        place(player, feet: layout.playerFeet, hop: findHop(at: time, after: turnTime))
+        placeHeldBall(onFrame: frame)
+        let hits = style == .rain ? regularTimes.map { $0 + Timing.fall } + [shinyHitTime] + phases.indices.map { findPhaseTime($0) + Timing.fall } : []
+        guard let progress = hits.lazy.map({ (time - $0) / Timing.bonk }).first(where: { $0 >= 0 && $0 < 1 }), !UIAccessibility.isReduceMotionEnabled else { return }
+        let squash = 1 - (1 - Metrics.bonkSquash) * CGFloat(sin(.pi * progress))
+        player.transform = CGAffineTransform(translationX: 0, y: player.bounds.height * (1 - squash) / 2).scaledBy(x: 2 - squash, y: squash)
+    }
+
+    fileprivate func placeHeldBall(onFrame frame: Int) {
+        guard heldBall.image != nil, let center = player.sheet.heldBallCenters[frame] else {
+            heldBall.isHidden = true
+            return
+        }
+        let scale = layout.pixelScale
+        let side = CGFloat(player.sheet.heldBallSide) * scale
+        heldBall.isHidden = false
+        heldBall.frame = CGRect(x: player.frame.minX + (center.x * scale - side / 2).rounded(), y: player.frame.minY + (center.y * scale - side / 2).rounded(),
+                                width: side, height: side)
+        heldBall.layer.zPosition = player.layer.zPosition + 0.5
+    }
+
+    fileprivate func updateRunningRegular(_ index: Int, at time: CFTimeInterval, scroll: CGFloat) {
+        let view = regularViews[index]
+        let scale = layout.pixelScale
+        let appear = regularTimes[index]
+        let worldX = bounds.width * Metrics.encounterPosition + CGFloat((index * 37) % 9 - 4) * scale + findScrollDistance(at: appear)
+        let feet = CGPoint(x: worldX - scroll, y: layout.playerFeet.y - (Metrics.grassRise - CGFloat(index % 2) * 2) * scale)
+        view.isHidden = time < appear || feet.x < -view.bounds.width
+        showIdle(view, at: time, stagger: Double(index) * 0.3)
+        view.transform = .identity
+        place(view, feet: feet, hop: 0)
+        popOut(view, progress: (time - appear) / Timing.pop)
+        absorb(view, progress: (time - revealTime) / Timing.pop)
+    }
+
+    fileprivate func updateFallingRegular(_ index: Int, at time: CFTimeInterval) {
+        let view = regularViews[index]
+        let drop = regularTimes[index]
+        let fallProgress = (time - drop) / Timing.fall
+        let bounceProgress = (time - drop - Timing.fall) / Timing.bounceAway
+        view.isHidden = fallProgress < 0 || bounceProgress >= 1
+        guard !view.isHidden else { return }
+        showIdle(view, at: time, stagger: Double(index) * 0.3)
+        view.transform = .identity
+        let jitter = CGFloat((index * 53) % 9 - 4) / 4 * Metrics.headJitter * layout.pixelScale
+        let direction: CGFloat = (index * 7 + 3) % 4 < 2 ? -1 : 1
+        let reach = 0.7 + CGFloat((index * 29) % 7) / 10
+        place(view, feet: findFallingFeet(fall: fallProgress, bounce: bounceProgress, jitter: jitter, direction: direction, reach: reach), hop: 0)
+        view.layer.zPosition = layout.playerFeet.y + 5 + CGFloat(index)
+    }
+
+    fileprivate func findFallingFeet(fall: CFTimeInterval, bounce: CFTimeInterval, jitter: CGFloat, direction: CGFloat, reach: CGFloat) -> CGPoint {
+        let scale = layout.pixelScale
+        let head = CGPoint(x: headPoint.x + jitter, y: headPoint.y)
+        if bounce < 0 {
+            let p = CGFloat(min(max(fall, 0), 1))
+            return CGPoint(x: head.x, y: -Metrics.ballSize * scale + (head.y + Metrics.ballSize * scale) * p * p)
+        }
+        let q = CGFloat(bounce)
+        return CGPoint(x: head.x + direction * reach * Metrics.bounceDistance * scale * q * 2,
+                       y: head.y - Metrics.bounceRise * scale * q + Metrics.bounceFall * scale * q * q)
+    }
+
+    fileprivate func arrangeFollowers() {
+        let scale = layout.pixelScale
+        let caught = phases.indices.filter { !phases[$0].gotAway }
+        guard !caught.isEmpty else { return }
+        let isLarge = { (index: Int) in self.phases[index].sheet.frameSizeInPixels.width > 32 }
+        let place = { (rows: Int, factor: CGFloat) -> [Int: CGPoint] in
+            var cursors = (0..<rows).map { row in self.layout.playerFeet.x - (row % 2 == 1 ? Metrics.followerSpacing * scale / 2 : 0) }
+            var feet = [Int: CGPoint]()
+            for (order, index) in caught.enumerated() {
+                let row = order % rows
+                cursors[row] -= (isLarge(index) ? Metrics.largeFollowerSpacing : Metrics.followerSpacing) * scale * factor
+                feet[index] = CGPoint(x: cursors[row].rounded(), y: self.layout.playerFeet.y - CGFloat(row) * Metrics.followerRowGap * scale)
+            }
+            return feet
+        }
+        let fits = { (feet: [Int: CGPoint]) in
+            feet.allSatisfy { index, point in
+                point.x - (isLarge(index) ? Metrics.largeFollowerHalfWidth : Metrics.followerHalfWidth) * scale >= Spacing.screenMargin
+            }
+        }
+        let basePlayerX = layout.playerFeet.x
+        let furthestPlayerX = style == .run ? bounds.width - Spacing.screenMargin - (Metrics.shinyGap + Metrics.largeFollowerHalfWidth) * scale : basePlayerX
+        let playerPositions = stride(from: basePlayerX, through: max(furthestPlayerX, basePlayerX), by: 4 * scale).map { $0.rounded() }
+        for rows in 1...Metrics.maximumFollowerRows {
+            for playerX in playerPositions {
+                layout.playerFeet.x = playerX
+                let feet = place(rows, 1)
+                if fits(feet) {
+                    layout.followerFeet = feet
+                    layout.rowCount = min(rows, caught.count)
+                    return
+                }
+            }
+        }
+        layout.playerFeet.x = playerPositions.last ?? basePlayerX
+        var factor: CGFloat = 1
+        var feet = place(Metrics.maximumFollowerRows, factor)
+        while !fits(feet) && factor > Metrics.tightestSpacingFactor {
+            factor -= 0.05
+            feet = place(Metrics.maximumFollowerRows, factor)
+        }
+        layout.followerFeet = feet
+        layout.rowCount = Metrics.maximumFollowerRows
+    }
+
+    fileprivate func updatePhase(_ index: Int, at time: CFTimeInterval, scroll: CGFloat) {
+        let scale = layout.pixelScale
+        let view = phaseViews[index]
+        let ball = phaseBalls[index]
+        let appear = findPhaseTime(index)
+        let fled = phases[index].gotAway
+        let slot = layout.followerFeet[index] ?? layout.playerFeet
+        let followerHop = findHop(at: time, after: turnTime + Double(index + 1) * 0.06)
+        view.transform = .identity
+        if style == .rain {
+            let hit = appear + Timing.fall
+            let settled = hit + Timing.shinyBounce
+            ball.isHidden = true
+            if fled {
+                let bounce = (time - hit) / Timing.bounceAway
+                view.isHidden = time < appear || bounce >= 1
+                showIdle(view, at: time, stagger: 0)
+                place(view, feet: findFallingFeet(fall: (time - appear) / Timing.fall, bounce: bounce, jitter: 0, direction: index % 2 == 0 ? 1 : -1, reach: 1.2), hop: 0)
+                view.layer.zPosition = layout.playerFeet.y + 50
+                placeSparkle(phaseSparkles[index], over: view, progress: findSparkleProgress(at: time, triggers: [appear]))
+                return
+            }
+            view.isHidden = time < appear
+            if time < hit {
+                showIdle(view, at: time, stagger: 0)
+                place(view, feet: findFallingFeet(fall: (time - appear) / Timing.fall, bounce: -1, jitter: 0, direction: 0, reach: 0), hop: 0)
+                view.layer.zPosition = layout.playerFeet.y + 50
+            } else {
+                let q = CGFloat(min((time - hit) / Timing.shinyBounce, 1))
+                view.showFrame(findStandingFrame(of: view, at: time, stagger: Double(index) * 0.2))
+                let feet = CGPoint(x: headPoint.x + (slot.x - headPoint.x) * q, y: headPoint.y + (slot.y - headPoint.y) * q)
+                place(view, feet: feet, hop: -sin(.pi * q) * Metrics.shinyBounceArc * scale + followerHop)
+            }
+            placeSparkle(phaseSparkles[index], over: view, progress: findSparkleProgress(at: time, triggers: [appear, settled]))
+            return
+        }
+        let thrown = appear + Timing.phaseThrowDelay
+        let landed = thrown + Timing.ballFlight
+        let joined = landed + Timing.absorb
+        let shakeStart = joined + Timing.phaseShakeDelay
+        let breakFree = shakeStart + Timing.phaseShake + Timing.phaseShakeDelay
+        let worldX = bounds.width * Metrics.encounterPosition + findScrollDistance(at: appear)
+        let wildFeet = CGPoint(x: worldX - scroll, y: layout.playerFeet.y - Metrics.grassRise * scale)
+        let ballSize = Metrics.ballSize * scale
+        if time < joined {
+            view.isHidden = time < appear
+            showIdle(view, at: time, stagger: 0)
+            place(view, feet: wildFeet, hop: 0)
+            popOut(view, progress: (time - appear) / Timing.pop)
+            absorb(view, progress: (time - landed) / Timing.absorb)
+        } else if fled {
+            let flee = CGFloat((time - breakFree) / Timing.phaseFlee)
+            view.isHidden = time < breakFree || flee >= 1
+            let step = view.sheet.stepFrames[Int(time * Timing.companionStepsPerSecond * 1.5) % view.sheet.stepFrames.count]
+            view.showFrame(step)
+            place(view, feet: CGPoint(x: wildFeet.x + max(flee, 0) * Metrics.fleeDistance * scale, y: wildFeet.y), hop: 0)
+            popOut(view, progress: (time - breakFree) / Timing.pop)
+        } else {
+            view.isHidden = false
+            let step = view.sheet.stepFrames[Int((time + Double(index) * 0.13) * Timing.companionStepsPerSecond) % view.sheet.stepFrames.count]
+            view.showFrame(time < stopEnd ? step : findStandingFrame(of: view, at: time, stagger: Double(index) * 0.2))
+            place(view, feet: slot, hop: followerHop)
+            popOut(view, progress: (time - joined) / Timing.pop)
+        }
+        let landingFeet = CGPoint(x: worldX - findScrollDistance(at: landed), y: wildFeet.y)
+        if time < landed || !fled {
+            placeThrownBall(ball, target: landingFeet, progress: (time - thrown) / Timing.ballFlight)
+        } else {
+            ball.isHidden = time >= breakFree || ball.image == nil
+            ball.transform = .identity
+            ball.bounds = CGRect(x: 0, y: 0, width: ballSize, height: ballSize)
+            ball.center = CGPoint(x: wildFeet.x, y: wildFeet.y)
+            let shake = (time - shakeStart) / Timing.phaseShake
+            let angle = shake >= 0 && shake < 1 && !UIAccessibility.isReduceMotionEnabled ? CGFloat(sin(2 * .pi * shake)) * Metrics.shakeAngle : 0
+            ball.transform = CGAffineTransform(rotationAngle: angle)
+            ball.layer.zPosition = wildFeet.y + 1
+        }
+        placeSparkle(phaseSparkles[index], over: view, progress: findSparkleProgress(at: time, triggers: fled ? [appear] : [appear, joined]))
+    }
+
+    fileprivate func updateShiny(at time: CFTimeInterval, scroll: CGFloat) {
+        let scale = layout.pixelScale
+        let restingX = layout.playerFeet.x + Metrics.shinyGap * scale
+        let wildFeet = CGPoint(x: restingX + findScrollDistance(at: stopEnd) - scroll, y: layout.playerFeet.y)
+        let ballSize = Metrics.ballSize * scale
+        shiny.transform = .identity
+        shinyBall.transform = .identity
+        if style == .rain && time < revealTime {
+            shiny.isHidden = time < shinyDropTime
+            showIdle(shiny, at: time, stagger: 0)
+            if time < shinyHitTime {
+                let p = CGFloat(min(max((time - shinyDropTime) / Timing.shinyFall, 0), 1))
+                place(shiny, feet: CGPoint(x: headPoint.x, y: -shiny.bounds.height + (headPoint.y + shiny.bounds.height) * p * p), hop: 0)
+                shiny.layer.zPosition = layout.playerFeet.y + 100
+            } else {
+                let q = CGFloat(min((time - shinyHitTime) / Timing.shinyBounce, 1))
+                let feet = CGPoint(x: headPoint.x + (wildFeet.x - headPoint.x) * q, y: headPoint.y + (wildFeet.y - headPoint.y) * q)
+                place(shiny, feet: feet, hop: -sin(.pi * q) * Metrics.shinyBounceArc * scale)
+            }
+        } else if time < releaseTime {
+            shiny.isHidden = time < revealTime && style == .run
+            showIdle(shiny, at: time, stagger: 0)
+            place(shiny, feet: wildFeet, hop: 0)
+            if style == .run {
+                popOut(shiny, progress: (time - revealTime) / Timing.pop)
+            }
+            absorb(shiny, progress: (time - landTime) / Timing.absorb)
+        } else if gotAway {
+            let fleeProgress = CGFloat(min(max((time - joinStart) / Timing.flee, 0), 1))
+            shiny.isHidden = fleeProgress >= 1
+            let step = shiny.sheet.stepFrames[Int(time * Timing.companionStepsPerSecond * 1.5) % shiny.sheet.stepFrames.count]
+            shiny.showFrame(time < joinStart ? shiny.sheet.forwardFrame : step)
+            place(shiny, feet: CGPoint(x: wildFeet.x + fleeProgress * Metrics.fleeDistance * scale, y: wildFeet.y), hop: 0)
+            popOut(shiny, progress: (time - releaseTime) / Timing.pop)
+        } else {
+            shiny.isHidden = false
+            let walk = CGFloat(min(max((time - joinStart) / Timing.joinWalk, 0), 1))
+            let besideX = layout.playerFeet.x + Metrics.besidePlayer * scale
+            let arc = -sin(.pi * walk) * Metrics.joinArc * scale
+            shiny.showFrame(findStandingFrame(of: shiny, at: time, stagger: 0.1))
+            let feet = CGPoint(x: wildFeet.x + (besideX - wildFeet.x) * walk, y: wildFeet.y)
+            let hop = arc + findHop(at: time, after: turnTime + 0.06)
+            place(shiny, feet: feet, hop: hop)
+            popOut(shiny, progress: (time - releaseTime) / Timing.pop)
+            updateEvolution(at: time, feet: feet, hop: hop)
+        }
+        if gotAway || time < releaseTime {
+            (stageViews + silhouetteViews).forEach { $0.isHidden = true }
+        }
+        if time < landTime {
+            placeThrownBall(shinyBall, target: wildFeet, progress: (time - throwTime) / Timing.ballFlight)
+        } else {
+            shinyBall.isHidden = time >= releaseTime || shinyBall.image == nil
+            let dropProgress = CGFloat(min(max((time - landTime - Timing.absorb) / Timing.drop, 0), 1))
+            let lift = shiny.bounds.height * 0.4
+            let airborne = time < landTime + Timing.absorb ? lift : (1 - dropProgress) * lift
+            let bounce = dropProgress > 0.6 ? sin(.pi * (dropProgress - 0.6) / 0.4) * Metrics.dropBounce * scale : 0
+            shinyBall.bounds = CGRect(x: 0, y: 0, width: ballSize, height: ballSize)
+            shinyBall.center = CGPoint(x: wildFeet.x, y: wildFeet.y - airborne - bounce)
+            shinyBall.transform = CGAffineTransform(rotationAngle: findShakeAngle(at: time))
+            shinyBall.layer.zPosition = wildFeet.y + 1
+        }
+        let evolvedView = stageViews.last { !$0.isHidden } ?? shiny
+        let sparkleTarget: UIView = time >= clickTime && time < releaseTime && !gotAway ? shinyBall : (shiny.isHidden ? evolvedView : shiny)
+        let entrance = style == .rain ? shinyDropTime : revealTime
+        let evolved = (0..<evolutionSteps).map { findEvolutionStepStart($0) + Timing.evolvingNotice + Timing.whitening + Timing.morph }
+        let triggers = gotAway ? [entrance] : [entrance, clickTime] + evolved + [turnTime]
+        placeSparkle(shinySparkle, over: sparkleTarget, progress: findSparkleProgress(at: time, triggers: triggers))
+    }
+
+    fileprivate func findEvolutionStepStart(_ step: Int) -> CFTimeInterval {
+        return evolutionStart + Double(step) * evolutionStepLength
+    }
+
+    fileprivate func findEvolutionLook(at time: CFTimeInterval) -> (stage: Int, isSilhouette: Bool) {
+        for step in 0..<evolutionSteps {
+            let start = findEvolutionStepStart(step)
+            let whitening = start + Timing.evolvingNotice
+            let morphing = whitening + Timing.whitening
+            let evolved = morphing + Timing.morph
+            if time < whitening { return (step, false) }
+            if time < morphing { return (step, true) }
+            if time < evolved {
+                let progress = (time - morphing) / Timing.morph
+                let rate = Timing.slowestFlicker + (Timing.fastestFlicker - Timing.slowestFlicker) * progress * progress
+                let flips = Int((time - morphing) * rate)
+                return (flips % 2 == 0 ? step : step + 1, true)
+            }
+            if step == evolutionSteps - 1 || time < start + evolutionStepLength { return (step + 1, false) }
+        }
+        return (evolutionSteps, false)
+    }
+
+    fileprivate func updateEvolution(at time: CFTimeInterval, feet: CGPoint, hop: CGFloat) {
+        let look = time >= evolutionStart && evolutionSteps > 0 ? findEvolutionLook(at: time) : (stage: 0, isSilhouette: false)
+        shiny.isHidden = look.stage != 0 || look.isSilhouette
+        for (index, view) in stageViews.enumerated() {
+            view.isHidden = index == 0 || index != look.stage || look.isSilhouette
+            guard !view.isHidden else { continue }
+            view.transform = .identity
+            view.showFrame(findStandingFrame(of: view, at: time, stagger: 0.1))
+            place(view, feet: feet, hop: hop)
+        }
+        for (index, view) in silhouetteViews.enumerated() {
+            view.isHidden = index != look.stage || !look.isSilhouette
+            guard !view.isHidden else { continue }
+            view.transform = .identity
+            view.showFrame(view.sheet.forwardFrame)
+            place(view, feet: feet, hop: hop)
+        }
+    }
+
+    fileprivate func findShakeAngle(at time: CFTimeInterval) -> CGFloat {
+        guard !UIAccessibility.isReduceMotionEnabled else { return 0 }
+        for index in 0..<shakeCount {
+            let progress = (time - findShakeStart(index)) / Timing.shake
+            if progress >= 0 && progress < 1 {
+                return CGFloat(sin(2 * .pi * progress)) * Metrics.shakeAngle
+            }
+        }
+        return 0
+    }
+
+    fileprivate func updateZoom(at time: CFTimeInterval) {
+        stage.transform = .identity
+        guard !UIAccessibility.isReduceMotionEnabled, time >= findShakeStart(0) else { return }
+        let reached = (0..<shakeCount).reduce(CGFloat(0)) { total, index in
+            total + CGFloat(min(max((time - findShakeStart(index)) / Timing.zoomIn, 0), 1))
+        }
+        let easedOut = CGFloat(min(max((time - releaseTime) / Timing.zoomOut, 0), 1))
+        let zoom = 1 + Metrics.zoomPerShake * reached * (1 - easedOut)
+        guard zoom > 1 else { return }
+        let focus = CGPoint(x: shinyBall.center.x, y: shinyBall.center.y - Metrics.ballSize * layout.pixelScale / 2)
+        let center = CGPoint(x: bounds.midX, y: bounds.midY)
+        stage.transform = CGAffineTransform(translationX: (focus.x - center.x) * (1 - zoom), y: (focus.y - center.y) * (1 - zoom)).scaledBy(x: zoom, y: zoom)
+    }
+
+    fileprivate func updateCounter(at time: CFTimeInterval) {
+        let share: Double
+        let pops: [CFTimeInterval]
+        switch style {
+        case .run:
+            share = min(max((time - Timing.intro) / (revealTime - Timing.intro), 0), 1)
+            pops = regularTimes + [revealTime]
+        case .rain:
+            let hits = regularTimes.map { $0 + Timing.fall }
+            let landed = hits.filter { $0 <= time }.count
+            share = time >= shinyHitTime ? 1 : Double(landed) / Double(hits.count + 1)
+            pops = hits + [shinyHitTime]
+        }
+        counterLabel.text = Int((Double(encounters) * share).rounded()).grouped
+        let latestPop = pops.last { $0 <= time }
+        let popProgress = latestPop.map { (time - $0) / Timing.counterPop } ?? 1
+        let isPopping = popProgress < 1 && !UIAccessibility.isReduceMotionEnabled
+        let popScale = isPopping ? 1 + Metrics.counterPopScale * CGFloat(sin(Double.pi * popProgress)) : 1
+        counterLabel.transform = CGAffineTransform(scaleX: popScale, y: popScale)
+        counterLabel.textColor = isPopping ? Color.accent : Color.textPrimary
+    }
+
+    fileprivate func updateLabels(at time: CFTimeInterval) {
+        let appearance = style == .rain ? shinyHitTime : revealTime
+        if let step = (0..<evolutionSteps).last(where: { findEvolutionStepStart($0) <= time }) {
+            let evolved = time >= findEvolutionStepStart(step) + Timing.evolvingNotice + Timing.whitening + Timing.morph
+            captionLabel.text = evolved ? "Congratulations! Your \(stages[step].name) evolved into \(stages[step + 1].name)!" : "What? \(stages[step].name) is evolving!"
+        } else if time >= releaseTime {
+            captionLabel.text = gotAway ? "Oh no! \(shinyName) broke free!" : "Gotcha! \(shinyName) was caught!"
+        } else if time >= appearance {
+            captionLabel.text = "A wild shiny \(shinyName) appeared!"
+        } else {
+            captionLabel.text = nil
+        }
+        captionLabel.alpha = 1 - min(max(CGFloat((time - endCardStart) / Timing.fade), 0), 1)
+        titleLabel.alpha = min(CGFloat(time / Timing.intro), 1)
+        subtitleLabel.alpha = min(max(CGFloat((time - endCardStart) / Timing.fade), 0), 1)
+        recapLabel.alpha = subtitleLabel.alpha
+    }
+
+    // MARK: Sprites
+
+    fileprivate func findPlayerFrame(at time: CFTimeInterval) -> Int {
+        let raising = player.sheet.ballRaisingFrames
+        if time < turnTime {
+            let isThrowing = time >= throwTime - Timing.throwGesture / 2 && time < throwTime + Timing.throwGesture / 2
+            return isThrowing ? raising.first ?? player.sheet.forwardFrame : player.sheet.forwardFrame
+        }
+        let raisingSteps = Int(((time - turnTime) / Timing.ballRaiseStep).rounded(.down))
+        guard !gotAway, raisingSteps > 0, !raising.isEmpty else { return player.sheet.forwardFrame }
+        return raising[min(raisingSteps, raising.count) - 1]
+    }
+
+    fileprivate func showIdle(_ view: OverworldSpriteView, at time: CFTimeInterval, stagger: CFTimeInterval) {
+        guard !view.sheet.idleFrames.isEmpty else {
+            view.showFrame(view.sheet.forwardFrame)
+            return
+        }
+        view.showFrame(view.sheet.idleFrames[Int((time + stagger) * Timing.idleStepsPerSecond) % view.sheet.idleFrames.count])
+    }
+
+    fileprivate func findStandingFrame(of view: OverworldSpriteView, at time: CFTimeInterval, stagger: CFTimeInterval) -> Int {
+        guard displayLink != nil || isRecording, !view.sheet.idleFrames.isEmpty else { return view.sheet.forwardFrame }
+        return view.sheet.idleFrames[Int((max(elapsed, time) + stagger) * Timing.idleStepsPerSecond) % view.sheet.idleFrames.count]
+    }
+
+    fileprivate func findHop(at time: CFTimeInterval, after start: CFTimeInterval) -> CGFloat {
+        let progress = (time - start) / Timing.hop
+        guard progress > 0, progress < 1, !UIAccessibility.isReduceMotionEnabled else { return 0 }
+        return -CGFloat(sin(Double.pi * progress)) * Metrics.hopHeight * layout.pixelScale
+    }
+
+    fileprivate func place(_ view: OverworldSpriteView, feet: CGPoint, hop: CGFloat) {
+        let size = CGSize(width: view.sheet.frameSizeInPixels.width * layout.pixelScale, height: view.sheet.frameSizeInPixels.height * layout.pixelScale)
+        view.frame = CGRect(x: feet.x - size.width / 2, y: feet.y - size.height + hop, width: size.width, height: size.height)
+        view.layer.zPosition = feet.y
+    }
+
+    fileprivate func popOut(_ view: OverworldSpriteView, progress: CFTimeInterval) {
+        guard progress < 1, !UIAccessibility.isReduceMotionEnabled else { return }
+        let clamped = CGFloat(max(progress, 0))
+        let overshoot: CGFloat = 1.70158
+        let eased = 1 + (overshoot + 1) * pow(clamped - 1, 3) + overshoot * pow(clamped - 1, 2)
+        let scale = max(Metrics.poppedStartScale + (1 - Metrics.poppedStartScale) * eased, 0.01)
+        view.transform = CGAffineTransform(translationX: 0, y: view.bounds.height * (1 - scale) / 2).scaledBy(x: scale, y: scale)
+    }
+
+    fileprivate func absorb(_ view: OverworldSpriteView, progress: CFTimeInterval) {
+        guard progress >= 0 else { return }
+        guard progress < 1 else {
+            view.isHidden = true
+            return
+        }
+        let scale = max(1 - CGFloat(progress), 0.01)
+        view.transform = CGAffineTransform(scaleX: scale, y: scale)
+    }
+
+    fileprivate func placeThrownBall(_ ball: UIImageView, target feet: CGPoint, progress: CFTimeInterval) {
+        ball.isHidden = progress < 0 || progress >= 1 || ball.image == nil
+        guard !ball.isHidden else { return }
+        let scale = layout.pixelScale
+        let size = Metrics.ballSize * scale
+        let t = CGFloat(progress)
+        let start = CGPoint(x: layout.playerFeet.x, y: layout.playerFeet.y - player.bounds.height * 0.6)
+        let end = CGPoint(x: feet.x, y: feet.y - shiny.bounds.height * 0.4)
+        let center = CGPoint(x: start.x + (end.x - start.x) * t, y: start.y + (end.y - start.y) * t - Metrics.ballArc * scale * 4 * t * (1 - t))
+        ball.transform = .identity
+        ball.bounds = CGRect(x: 0, y: 0, width: size, height: size)
+        ball.center = CGPoint(x: center.x, y: center.y + (ball.layer.anchorPoint.y - 0.5) * size)
+        ball.transform = CGAffineTransform(rotationAngle: t * .pi * 2 * Metrics.ballSpins)
+        ball.layer.zPosition = max(layout.playerFeet.y, feet.y) + 1
+    }
+
+    fileprivate func findSparkleProgress(at time: CFTimeInterval, triggers: [CFTimeInterval]) -> CGFloat? {
+        return triggers.lazy.map { CGFloat((time - $0) / Timing.sparkle) }.first { $0 >= 0 && $0 < 1 }
+    }
+
+    fileprivate func placeSparkle(_ sparkle: PlaybackSparkleView, over target: UIView, progress: CGFloat?) {
+        sparkle.isHidden = progress == nil || target.isHidden
+        guard let progress = progress, !sparkle.isHidden else { return }
+        let size = PlaybackSparkleView.sizeInPixels * layout.pixelScale
+        sparkle.frame = CGRect(x: target.frame.midX - size / 2, y: target.frame.midY - size / 2, width: size, height: size)
+        sparkle.layer.zPosition = target.layer.zPosition + 1
+        sparkle.pixelScale = layout.pixelScale
+        sparkle.progress = progress
+    }
+}

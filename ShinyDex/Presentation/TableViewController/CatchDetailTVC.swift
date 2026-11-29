@@ -12,6 +12,7 @@ class CatchDetailTVC: UITableViewController {
     }
 
     fileprivate enum TraitRow {
+        case caughtAs
         case form
         case nickname
         case gender
@@ -73,6 +74,11 @@ class CatchDetailTVC: UITableViewController {
         super.viewDidLoad()
         title = caught.isFailed ? "\(caught.pokemonName) (got away)" : caught.pokemonName
         navigationItem.largeTitleDisplayMode = .never
+        if CatchPlaybackVC.canPlay(caught) {
+            let playButton = UIBarButtonItem(image: UIImage(systemName: "play.circle"), style: .plain, target: self, action: #selector(playPressed))
+            playButton.accessibilityLabel = "Play catch"
+            navigationItem.rightBarButtonItem = playButton
+        }
         tableView.backgroundColor = Color.background
         tableView.separatorColor = Color.separator
         tableView.rowHeight = UITableView.automaticDimension
@@ -98,6 +104,11 @@ class CatchDetailTVC: UITableViewController {
         }
     }
 
+    @objc fileprivate func playPressed() {
+        guard let playbackVC = CatchPlaybackVC(container: container, catchId: catchId) else { return }
+        present(playbackVC.wrapInSheet(), animated: true)
+    }
+
     fileprivate func reloadRows() {
         if let updated = container.getCatchDetails.handle(GetCatchDetailsQuery(catchId: catchId)) {
             details = updated
@@ -115,7 +126,13 @@ class CatchDetailTVC: UITableViewController {
         if (caught.isFailed) {
             rows.removeAll { $0.field == .ball }
         }
-        aboutRows = caught.isFailed ? [] : ([TraitRow.form, .nickname, .gender].filter { $0 != .form || details.formChoices != nil })
+        aboutRows = caught.isFailed ? [] : ([TraitRow.caughtAs, .form, .nickname, .gender].filter { row in
+            switch row {
+            case .caughtAs: return !details.earlierStages.isEmpty
+            case .form: return details.formChoices != nil
+            default: return true
+            }
+        })
         battler = container.rankBattlers.handle(GetBattlerQuery(catchId: catchId))
         trainingPlan = caught.isFailed || !IndividualValues.isUsed(in: caught.game) ? nil : container.getTrainingPlan.handle(GetTrainingPlanQuery(catchId: catchId))
         battleRows = caught.isFailed ? [] : ([TraitRow.nature, .ability, .moves, .stats, .readiness, .training].filter { row in
@@ -259,6 +276,10 @@ class CatchDetailTVC: UITableViewController {
         cell.accessoryType = .disclosureIndicator
         let symbol: String
         switch row {
+        case .caughtAs:
+            cell.textLabel?.text = "Caught As"
+            cell.detailTextLabel?.text = details.evolvedFromName ?? caught.pokemonName
+            symbol = "arrow.uturn.backward.circle.fill"
         case .form:
             cell.textLabel?.text = "Form"
             cell.detailTextLabel?.text = details.formChoices?.findName(of: caught.formId)
@@ -400,6 +421,8 @@ class CatchDetailTVC: UITableViewController {
         }
         if let section = Section(rawValue: indexPath.section), section == .about || section == .battle {
             switch (section == .about ? aboutRows : battleRows)[indexPath.row] {
+            case .caughtAs:
+                showCaughtAsPicker()
             case .form:
                 showFormPicker()
             case .nickname:
@@ -481,6 +504,15 @@ class CatchDetailTVC: UITableViewController {
             self?.save(.ability(index.map { choices[$0].id }))
         }
         navigationController?.pushViewController(picker, animated: true)
+    }
+
+    fileprivate func showCaughtAsPicker() {
+        let stages = details.earlierStages + [NamedPokemon(number: caught.number, name: caught.pokemonName)]
+        let items = stages.map { IconGridItem(title: $0.name, image: PokemonSprites.makeImage(pokemonName: $0.name)) }
+        let current = stages.firstIndex { $0.number == (caught.evolvedFrom ?? caught.number) }
+        showPicker(title: "Caught As", caption: "\(caught.pokemonName) was caught as", items: items, columns: 3, currentIndex: current) { [weak self] index in
+            self?.save(.caughtAs(stages[index].number))
+        }
     }
 
     fileprivate func showFormPicker() {

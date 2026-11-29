@@ -45,7 +45,7 @@ final class LogCatchHandler {
             found = Catch(pokemon: pokemon, caughtBall: CatchRules.noBall, caughtDate: command.date, isFailed: true, formId: formId)
         }
         found.encounterTotalAtFind = ledger.total
-        found.phaseCatchIds = pokemon.phases.map { $0.catchId }
+        found.phases = pokemon.phases.map { CatchPhase(catchId: $0.catchId, foundAt: $0.encounters) }
         found.gender = genders.findFixedGender(of: command.number)
         found.ability = abilities.findFixedAbility(of: command.number, formId: formId, in: found.game)
         catchRepository.insert(found)
