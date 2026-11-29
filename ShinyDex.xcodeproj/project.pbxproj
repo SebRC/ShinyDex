@@ -177,6 +177,9 @@
 		B2890000000000000000C402 /* PlaybackWeatherView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2890000000000000000C401 /* PlaybackWeatherView.swift */; };
 		B2890000000000000000C302 /* PlaybackGroundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2890000000000000000C301 /* PlaybackGroundView.swift */; };
 		B2890000000000000000C202 /* PlaybackSparkleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2890000000000000000C201 /* PlaybackSparkleView.swift */; };
+		B2930000000000000000A302 /* PixelStar.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2930000000000000000A301 /* PixelStar.swift */; };
+		B2930000000000000000A202 /* PlaybackBadgeLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2930000000000000000A201 /* PlaybackBadgeLabel.swift */; };
+		B2930000000000000000A102 /* PlaybackShinyBurstView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2930000000000000000A101 /* PlaybackShinyBurstView.swift */; };
 		B2890000000000000000C102 /* PlaybackCrownView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2890000000000000000C101 /* PlaybackCrownView.swift */; };
 		B28800000000000000000B02 /* PlaybackPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28800000000000000000B01 /* PlaybackPreview.swift */; };
 		B2920000000000000000000D02 /* CatchPlaybackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2920000000000000000000D01 /* CatchPlaybackView.swift */; };
@@ -683,6 +686,9 @@
 		B2890000000000000000C401 /* PlaybackWeatherView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackWeatherView.swift; sourceTree = "<group>"; };
 		B2890000000000000000C301 /* PlaybackGroundView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackGroundView.swift; sourceTree = "<group>"; };
 		B2890000000000000000C201 /* PlaybackSparkleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackSparkleView.swift; sourceTree = "<group>"; };
+		B2930000000000000000A301 /* PixelStar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PixelStar.swift; sourceTree = "<group>"; };
+		B2930000000000000000A201 /* PlaybackBadgeLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackBadgeLabel.swift; sourceTree = "<group>"; };
+		B2930000000000000000A101 /* PlaybackShinyBurstView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackShinyBurstView.swift; sourceTree = "<group>"; };
 		B2890000000000000000C101 /* PlaybackCrownView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackCrownView.swift; sourceTree = "<group>"; };
 		B28800000000000000000B01 /* PlaybackPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackPreview.swift; sourceTree = "<group>"; };
 		B2920000000000000000000D01 /* CatchPlaybackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatchPlaybackView.swift; sourceTree = "<group>"; };
@@ -1204,6 +1210,9 @@
 				B2890000000000000000C401 /* PlaybackWeatherView.swift */,
 				B2890000000000000000C301 /* PlaybackGroundView.swift */,
 				B2890000000000000000C201 /* PlaybackSparkleView.swift */,
+				B2930000000000000000A301 /* PixelStar.swift */,
+				B2930000000000000000A201 /* PlaybackBadgeLabel.swift */,
+				B2930000000000000000A101 /* PlaybackShinyBurstView.swift */,
 				B2890000000000000000C101 /* PlaybackCrownView.swift */,
 				B28800000000000000000B01 /* PlaybackPreview.swift */,
 				B2920000000000000000000D01 /* CatchPlaybackView.swift */,
@@ -2497,6 +2506,9 @@
 				B2890000000000000000C402 /* PlaybackWeatherView.swift in Sources */,
 				B2890000000000000000C302 /* PlaybackGroundView.swift in Sources */,
 				B2890000000000000000C202 /* PlaybackSparkleView.swift in Sources */,
+				B2930000000000000000A302 /* PixelStar.swift in Sources */,
+				B2930000000000000000A202 /* PlaybackBadgeLabel.swift in Sources */,
+				B2930000000000000000A102 /* PlaybackShinyBurstView.swift in Sources */,
 				B2890000000000000000C102 /* PlaybackCrownView.swift in Sources */,
 				B28800000000000000000B02 /* PlaybackPreview.swift in Sources */,
 				B2920000000000000000000D02 /* CatchPlaybackView.swift in Sources */,

@@ -52,7 +52,7 @@ final class CatchGendersTests: XCTestCase {
         let id = logCatch(of: kirlia)
         try update(id, .gender(.female))
 
-        try EvolveCatchHandler(catchRepository: catches, pokemonRepository: pokemon, genders: genders).handle(EvolveCatchCommand(catchId: id, targetNumber: gallade))
+        try EvolveCatchHandler(catchRepository: catches, pokemonRepository: pokemon, evolutions: Evolutions(evolvesFrom: [-1, 0, 1, -1]), genders: genders).handle(EvolveCatchCommand(catchId: id, targetNumber: gallade))
 
         XCTAssertEqual(catches.get(id: id.rawValue)?.gender, .male)
     }

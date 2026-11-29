@@ -38,6 +38,20 @@ struct Evolutions {
         return members.sorted { getStage(of: $0) != getStage(of: $1) ? getStage(of: $0) < getStage(of: $1) : $0 < $1 }
     }
 
+    func findEarlierStages(of number: Int) -> [Int] {
+        var stages = [Int]()
+        var current = number
+        while let parent = getParent(of: current), parent != number, !stages.contains(parent) {
+            stages.insert(parent, at: 0)
+            current = parent
+        }
+        return stages
+    }
+
+    func isEarlierStage(_ candidate: Int, of number: Int) -> Bool {
+        return findEarlierStages(of: number).contains(candidate)
+    }
+
     func getEvolutionTargets(of number: Int) -> [Int] {
         return getLine(of: number).filter { $0 != number }
     }

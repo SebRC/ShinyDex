@@ -25,6 +25,11 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         let name: String
     }
 
+    struct Badge {
+        let text: String
+        let isHighlighted: Bool
+    }
+
     fileprivate enum Timing {
         static let intro: CFTimeInterval = 0.6
         static let encounterInterval: CFTimeInterval = 0.75
@@ -60,6 +65,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         static let endCardDelay: CFTimeInterval = 0.3
         static let fade: CFTimeInterval = 0.4
         static let sparkle: CFTimeInterval = 0.6
+        static let shinyBurst: CFTimeInterval = 1.1
         static let counterPop: CFTimeInterval = 0.4
         static let phaseThrowDelay: CFTimeInterval = 0.2
         static let phaseShakeDelay: CFTimeInterval = 0.25
@@ -143,6 +149,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
     fileprivate let shiny: OverworldSpriteView
     fileprivate let shinyBall = UIImageView()
     fileprivate let shinySparkle = PlaybackSparkleView()
+    fileprivate let shinyBurst = PlaybackShinyBurstView()
     fileprivate let heldBall = UIImageView()
     fileprivate let stages: [Stage]
     fileprivate let stageViews: [OverworldSpriteView]
@@ -166,6 +173,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
     fileprivate let counterCaptionLabel = UILabel(style: .caption1, weight: .semibold, color: Color.textTertiary)
     fileprivate let counterLabel = UILabel(style: .title1, weight: .bold, color: Color.textPrimary)
     fileprivate let footerLabel = UILabel(style: .caption2, weight: .semibold, color: Color.textQuaternary)
+    fileprivate let badgeLabel: PlaybackBadgeLabel?
     fileprivate var layout = Layout()
     fileprivate var displayLink: CADisplayLink?
     fileprivate var startTime: CFTimeInterval?
@@ -208,8 +216,12 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         return revealTime + Timing.stopping
     }
 
+    fileprivate var burstTime: CFTimeInterval {
+        return style == .run ? revealTime + Timing.pop : revealTime
+    }
+
     fileprivate var throwTime: CFTimeInterval {
-        return stopEnd + Timing.windUp
+        return max(stopEnd + Timing.windUp, burstTime + Timing.shinyBurst)
     }
 
     fileprivate var landTime: CFTimeInterval {
@@ -266,7 +278,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         return endCardStart + Timing.fade
     }
 
-    init(style: CatchPlaybackStyle, title: String, subtitle: String, recap: String?, player: OverworldSheet, stages: [Stage], shinyBall ball: UIImage?, heldBallName: String?,
+    init(style: CatchPlaybackStyle, title: String, subtitle: String, recap: String?, badge: Badge?, player: OverworldSheet, stages: [Stage], shinyBall ball: UIImage?, heldBallName: String?,
          regular: OverworldSheet?, encounters: Int, gotAway: Bool, phases: [Find], sceneries: [OverworldSprites.SceneryArt], weather: OverworldSprites.Weather?) {
         self.style = style
         self.player = OverworldSpriteView(sheet: player)
@@ -291,6 +303,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         }
         phaseSparkles = phases.map { _ in PlaybackSparkleView() }
         weatherOverride = weather
+        badgeLabel = badge.map { PlaybackBadgeLabel(text: $0.text, isHighlighted: $0.isHighlighted) }
         ground.sceneries = sceneries
         super.init(frame: .zero)
         backgroundColor = Color.background
@@ -322,12 +335,13 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         [self.player, shiny, shinyBall, heldBall].forEach(stage.addSubview)
         (stageViews + silhouetteViews).forEach(stage.addSubview)
         stage.addSubview(shinySparkle)
+        stage.addSubview(shinyBurst)
         phaseBalls.forEach(stage.addSubview)
         phaseSparkles.forEach(stage.addSubview)
         weatherView.layer.zPosition = 10_000
         stage.addSubview(weatherView)
         addAutoLayoutSubviews(titleLabel, subtitleLabel, footerLabel)
-        [captionLabel, recapLabel, counterCaptionLabel, counterLabel].forEach(addSubview)
+        ([captionLabel, recapLabel, counterCaptionLabel, counterLabel] + [badgeLabel].compactMap { $0 }).forEach(addSubview)
         NSLayoutConstraint.activate([
             titleLabel.topAnchor.constraint(equalTo: topAnchor, constant: Spacing.extraLarge),
             titleLabel.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Spacing.screenMargin),
@@ -340,7 +354,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         ])
         isAccessibilityElement = true
         accessibilityLabel = "Catch playback"
-        accessibilityValue = [title, subtitle, "\(encounters.grouped) encounters", gotAway ? "Got away" : "Caught", recap].compactMap { $0 }.joined(separator: ", ")
+        accessibilityValue = [title, subtitle, "\(encounters.grouped) encounters", gotAway ? "Got away" : "Caught", recap, badge?.text].compactMap { $0 }.joined(separator: ", ")
         update()
     }
 
@@ -383,9 +397,16 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         ground.pathBottom = layout.playerFeet.y + Metrics.pathBelowPlayer * scale
         let textWidth = bounds.width - Spacing.screenMargin * 2
         captionLabel.frame = CGRect(x: Spacing.screenMargin, y: ground.pathBottom + Spacing.large, width: textWidth, height: captionLabel.font.lineHeight.rounded(.up))
-        recapLabel.frame = CGRect(x: Spacing.screenMargin, y: captionLabel.frame.minY, width: textWidth, height: (recapLabel.font.lineHeight * 3).rounded(.up))
+        let recapHeight = min(recapLabel.sizeThatFits(CGSize(width: textWidth, height: .greatestFiniteMagnitude)).height, (recapLabel.font.lineHeight * 3).rounded(.up))
+        recapLabel.frame = CGRect(x: Spacing.screenMargin, y: captionLabel.frame.minY, width: textWidth, height: max(recapHeight, captionLabel.frame.height))
+        var textBottom = recapLabel.frame.maxY
+        if let badgeLabel = badgeLabel {
+            let size = badgeLabel.sizeThatFits(CGSize(width: textWidth, height: .greatestFiniteMagnitude))
+            badgeLabel.frame = CGRect(x: ((bounds.width - size.width) / 2).rounded(), y: textBottom + Spacing.small, width: size.width, height: size.height.rounded(.up))
+            textBottom = badgeLabel.frame.maxY
+        }
         counterLabel.transform = .identity
-        counterCaptionLabel.frame = CGRect(x: Spacing.screenMargin, y: recapLabel.frame.maxY + Spacing.medium, width: textWidth,
+        counterCaptionLabel.frame = CGRect(x: Spacing.screenMargin, y: textBottom + Spacing.medium, width: textWidth,
                                            height: counterCaptionLabel.font.lineHeight.rounded(.up))
         counterLabel.frame = CGRect(x: Spacing.screenMargin, y: counterCaptionLabel.frame.maxY, width: textWidth, height: counterLabel.font.lineHeight.rounded(.up))
         update()
@@ -778,10 +799,10 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         }
         let evolvedView = stageViews.last { !$0.isHidden } ?? shiny
         let sparkleTarget: UIView = time >= clickTime && time < releaseTime && !gotAway ? shinyBall : (shiny.isHidden ? evolvedView : shiny)
-        let entrance = style == .rain ? shinyDropTime : revealTime
         let evolved = (0..<evolutionSteps).map { findEvolutionStepStart($0) + Timing.evolvingNotice + Timing.whitening + Timing.morph }
-        let triggers = gotAway ? [entrance] : [entrance, clickTime] + evolved + [turnTime]
+        let triggers = gotAway ? [] : [clickTime] + evolved + [turnTime]
         placeSparkle(shinySparkle, over: sparkleTarget, progress: findSparkleProgress(at: time, triggers: triggers))
+        placeBurst(over: shiny, progress: (time - burstTime) / Timing.shinyBurst)
     }
 
     fileprivate func findEvolutionStepStart(_ step: Int) -> CFTimeInterval {
@@ -889,6 +910,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         titleLabel.alpha = min(CGFloat(time / Timing.intro), 1)
         subtitleLabel.alpha = min(max(CGFloat((time - endCardStart) / Timing.fade), 0), 1)
         recapLabel.alpha = subtitleLabel.alpha
+        badgeLabel?.alpha = subtitleLabel.alpha
     }
 
     // MARK: Sprites
@@ -966,6 +988,16 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
 
     fileprivate func findSparkleProgress(at time: CFTimeInterval, triggers: [CFTimeInterval]) -> CGFloat? {
         return triggers.lazy.map { CGFloat((time - $0) / Timing.sparkle) }.first { $0 >= 0 && $0 < 1 }
+    }
+
+    fileprivate func placeBurst(over target: UIView, progress: CFTimeInterval) {
+        shinyBurst.isHidden = progress < 0 || progress >= 1 || target.isHidden
+        guard !shinyBurst.isHidden else { return }
+        let size = PlaybackShinyBurstView.sizeInPixels * layout.pixelScale
+        shinyBurst.frame = CGRect(x: target.frame.midX - size / 2, y: target.frame.midY - size / 2, width: size, height: size)
+        shinyBurst.layer.zPosition = target.layer.zPosition + 1
+        shinyBurst.pixelScale = layout.pixelScale
+        shinyBurst.progress = CGFloat(progress)
     }
 
     fileprivate func placeSparkle(_ sparkle: PlaybackSparkleView, over target: UIView, progress: CGFloat?) {

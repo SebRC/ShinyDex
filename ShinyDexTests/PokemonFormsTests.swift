@@ -127,7 +127,7 @@ final class PokemonFormsTests: XCTestCase {
     func test_evolvingACatch_carriesItsFormOverWhenTheEvolutionHasIt() throws {
         let alolanVulpix = logCatch(vulpix, formId: "alola")
         let galarianMeowth = logCatch(meowth, formId: "galar")
-        let evolve = EvolveCatchHandler(catchRepository: catches, pokemonRepository: pokemon, forms: forms)
+        let evolve = EvolveCatchHandler(catchRepository: catches, pokemonRepository: pokemon, evolutions: Evolutions(evolvesFrom: [-1, 0, 1]), forms: forms)
 
         try evolve.handle(EvolveCatchCommand(catchId: CatchID(rawValue: alolanVulpix.id), targetNumber: ninetales))
         try evolve.handle(EvolveCatchCommand(catchId: CatchID(rawValue: galarianMeowth.id), targetNumber: persian))

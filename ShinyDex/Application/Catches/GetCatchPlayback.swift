@@ -7,6 +7,7 @@ struct GetCatchPlaybackQuery {
 struct CatchPlayback: Equatable {
     let caught: CatchSummary
     let totalEncounters: Int
+    let chanceOfFindingSooner: Double?
     let stages: [NamedPokemon]
     let phases: [PhaseList.Phase]
     let isPlayerFemale: Bool
@@ -66,7 +67,8 @@ final class GetCatchPlaybackHandler {
                                              weather: keyValueStore.getString(forKey: CatchPlaybackKeys.weather),
                                              includesPhases: !keyValueStore.getBool(forKey: CatchPlaybackKeys.excludesPhases),
                                              style: keyValueStore.getString(forKey: CatchPlaybackKeys.style))
-        return CatchPlayback(caught: summary, totalEncounters: caught.encounters + earlierHuntEncounters, stages: stages, phases: phases, isPlayerFemale: keyValueStore.getBool(forKey: JourneyPlaybackKeys.isPlayerFemale), settings: settings)
+        return CatchPlayback(caught: summary, totalEncounters: caught.encounters + earlierHuntEncounters,
+                             chanceOfFindingSooner: CatchOdds.calculateChanceOfFindingSooner(caught), stages: stages, phases: phases, isPlayerFemale: keyValueStore.getBool(forKey: JourneyPlaybackKeys.isPlayerFemale), settings: settings)
     }
 
     private func findEvolutionPath(from original: Int, to current: Int) -> [Int] {

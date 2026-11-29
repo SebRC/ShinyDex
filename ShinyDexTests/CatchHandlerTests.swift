@@ -113,7 +113,7 @@ final class CatchHandlerTests: XCTestCase {
     func test_evolveCatch_movesItToTheTarget_andBackClearsTheOrigin() throws {
         log(bulbasaur, ball: "poke", on: makeDay(1))
         let id = getSpeciesCatches(bulbasaur)[0].id
-        let evolve = EvolveCatchHandler(catchRepository: catches, pokemonRepository: pokemon)
+        let evolve = EvolveCatchHandler(catchRepository: catches, pokemonRepository: pokemon, evolutions: Evolutions(evolvesFrom: [-1, 0, 1]))
 
         try evolve.handle(EvolveCatchCommand(catchId: id, targetNumber: venusaur))
         XCTAssertTrue(getSpeciesCatches(bulbasaur).isEmpty)
@@ -123,6 +123,44 @@ final class CatchHandlerTests: XCTestCase {
 
         try evolve.handle(EvolveCatchCommand(catchId: id, targetNumber: bulbasaur))
         XCTAssertNil(getSpeciesCatches(bulbasaur).first?.evolvedFrom)
+    }
+
+    func test_evolveCatch_downBelowWhatItWasCaughtAs_leavesItCaughtAsTheNewStage() throws {
+        log(venusaur, ball: "poke", on: makeDay(1))
+        let id = getSpeciesCatches(venusaur)[0].id
+        let evolve = EvolveCatchHandler(catchRepository: catches, pokemonRepository: pokemon, evolutions: Evolutions(evolvesFrom: [-1, 0, 1]))
+
+        try evolve.handle(EvolveCatchCommand(catchId: id, targetNumber: bulbasaur))
+
+        XCTAssertNil(getSpeciesCatches(bulbasaur).first?.evolvedFrom)
+    }
+
+    func test_evolveCatch_downToAStageAfterWhatItWasCaughtAs_keepsWhatItWasCaughtAs() throws {
+        log(bulbasaur, ball: "poke", on: makeDay(1))
+        let id = getSpeciesCatches(bulbasaur)[0].id
+        let evolve = EvolveCatchHandler(catchRepository: catches, pokemonRepository: pokemon, evolutions: Evolutions(evolvesFrom: [-1, 0, 1]))
+
+        try evolve.handle(EvolveCatchCommand(catchId: id, targetNumber: venusaur))
+        try evolve.handle(EvolveCatchCommand(catchId: id, targetNumber: ivysaur))
+
+        XCTAssertEqual(getSpeciesCatches(ivysaur).first?.evolvedFrom, bulbasaur)
+    }
+
+    func test_prepareData_clearsCaughtAsStagesThatComeAfterTheCurrentStage() throws {
+        let impossible = Catch(number: bulbasaur, caughtBall: "poke", game: .Platinum, huntMethod: .Encounters, encounters: 10, isShinyCharmActive: false, caughtDate: makeDay(1))
+        impossible.evolvedFrom = venusaur
+        let evolved = Catch(number: venusaur, caughtBall: "poke", game: .Platinum, huntMethod: .Encounters, encounters: 10, isShinyCharmActive: false, caughtDate: makeDay(2))
+        evolved.evolvedFrom = bulbasaur
+        [impossible, evolved].forEach { catches.insert($0) }
+        catches.save()
+        let resources = StubResourceLoader()
+        resources.textResources["allGens"] = ["Bulbasaur", "Ivysaur", "Venusaur"]
+
+        PrepareDataHandler(pokemonRepository: pokemon, catchRepository: catches, moveRepository: InMemoryMoveRepository(), resourceLoader: resources,
+                           keyValueStore: InMemoryKeyValueStore(), evolutions: Evolutions(evolvesFrom: [-1, 0, 1])).handle(PrepareDataCommand())
+
+        XCTAssertNil(catches.get(id: impossible.id)?.evolvedFrom)
+        XCTAssertEqual(catches.get(id: evolved.id)?.evolvedFrom, bulbasaur)
     }
 
     func test_catchDetails_includeEvolutionTargets_positionAndLuck() {
@@ -342,7 +380,7 @@ final class CatchHandlerTests: XCTestCase {
         log(bulbasaur, ball: "poke", on: makeDay(2))
         let caught = try XCTUnwrap(catches.getAll(number: bulbasaur).first)
         let evolutions = Evolutions(evolvesFrom: [-1, 0, 1])
-        let evolve = EvolveCatchHandler(catchRepository: catches, pokemonRepository: pokemon)
+        let evolve = EvolveCatchHandler(catchRepository: catches, pokemonRepository: pokemon, evolutions: Evolutions(evolvesFrom: [-1, 0, 1]))
         try evolve.handle(EvolveCatchCommand(catchId: CatchID(rawValue: caught.id), targetNumber: ivysaur))
         try evolve.handle(EvolveCatchCommand(catchId: CatchID(rawValue: caught.id), targetNumber: venusaur))
 
@@ -391,6 +429,17 @@ final class CatchHandlerTests: XCTestCase {
         XCTAssertEqual(playback.phases.map { $0.foundAt }, [400, 700])
     }
 
+    func test_catchPlayback_givesTheChanceOfFindingTheShinySooner_atTheCatchOdds() throws {
+        let fullOdds = Catch(number: venusaur, caughtBall: "ultra", game: .Platinum, huntMethod: .Encounters, encounters: 1000, isShinyCharmActive: false, caughtDate: makeDay(9))
+        let chained = Catch(number: bulbasaur, caughtBall: "poke", game: .Platinum, huntMethod: .Pokeradar, encounters: 40, isShinyCharmActive: false, caughtDate: makeDay(3))
+        [fullOdds, chained].forEach { catches.insert($0) }
+        let getPlayback = GetCatchPlaybackHandler(catchRepository: catches, pokemonRepository: pokemon, keyValueStore: InMemoryKeyValueStore(), evolutions: Evolutions(evolvesFrom: [-1, 0, 1]))
+
+        let chance = try XCTUnwrap(getPlayback.handle(GetCatchPlaybackQuery(catchId: CatchID(rawValue: fullOdds.id)))?.chanceOfFindingSooner)
+        XCTAssertEqual(chance, 11.5, accuracy: 0.05)
+        XCTAssertNil(getPlayback.handle(GetCatchPlaybackQuery(catchId: CatchID(rawValue: chained.id)))?.chanceOfFindingSooner)
+    }
+
     func test_catchPlayback_countsACatchLinkedAsAPhaseAfterwards_evenIfFoundDuringTheHunt() throws {
         let target = Catch(number: venusaur, caughtBall: "ultra", game: .Platinum, huntMethod: .Encounters, encounters: 1000, isShinyCharmActive: false, caughtDate: makeDay(9))
         target.encounterTotalAtFind = 5000
@@ -417,7 +466,7 @@ final class CatchHandlerTests: XCTestCase {
         let resources = StubResourceLoader()
         resources.textResources["allGens"] = ["Bulbasaur", "Ivysaur", "Venusaur"]
         let prepare = PrepareDataHandler(pokemonRepository: pokemon, catchRepository: catches, moveRepository: InMemoryMoveRepository(),
-                                         resourceLoader: resources, keyValueStore: InMemoryKeyValueStore())
+                                         resourceLoader: resources, keyValueStore: InMemoryKeyValueStore(), evolutions: Evolutions(evolvesFrom: [-1, 0, 1]))
 
         prepare.handle(PrepareDataCommand())
         prepare.handle(PrepareDataCommand())

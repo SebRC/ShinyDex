@@ -85,7 +85,7 @@ final class CatchAbilitiesTests: XCTestCase {
         let id = try logCatch(of: bulbasaur, in: .Sword)
         try update(id, .ability("chlorophyll"))
 
-        try EvolveCatchHandler(catchRepository: catches, pokemonRepository: pokemon, abilities: abilities).handle(EvolveCatchCommand(catchId: id, targetNumber: venusaur))
+        try EvolveCatchHandler(catchRepository: catches, pokemonRepository: pokemon, evolutions: Evolutions(evolvesFrom: [-1, 0, 1]), abilities: abilities).handle(EvolveCatchCommand(catchId: id, targetNumber: venusaur))
 
         XCTAssertEqual(catches.get(id: id.rawValue)?.ability, "chlorophyll")
     }
@@ -124,7 +124,7 @@ final class CatchAbilitiesTests: XCTestCase {
         let id = try logCatch(of: bulbasaur, in: .Sword)
         try update(id, .ability("chlorophyll"))
 
-        try EvolveCatchHandler(catchRepository: catches, pokemonRepository: pokemon, abilities: abilities).handle(EvolveCatchCommand(catchId: id, targetNumber: ivysaur))
+        try EvolveCatchHandler(catchRepository: catches, pokemonRepository: pokemon, evolutions: Evolutions(evolvesFrom: [-1, 0, 1]), abilities: abilities).handle(EvolveCatchCommand(catchId: id, targetNumber: ivysaur))
 
         XCTAssertEqual(catches.get(id: id.rawValue)?.ability, "thick-fat")
     }

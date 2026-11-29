@@ -19,7 +19,7 @@ final class StartupAndMoveHandlerTests: XCTestCase {
     }
 
     private func prepare() {
-        PrepareDataHandler(pokemonRepository: pokemon, catchRepository: catches, moveRepository: moves, resourceLoader: resources, keyValueStore: keyValueStore)
+        PrepareDataHandler(pokemonRepository: pokemon, catchRepository: catches, moveRepository: moves, resourceLoader: resources, keyValueStore: keyValueStore, evolutions: Evolutions(evolvesFrom: [-1, 0, 1]))
             .handle(PrepareDataCommand())
     }
 
