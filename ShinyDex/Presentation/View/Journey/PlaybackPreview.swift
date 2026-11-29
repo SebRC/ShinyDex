@@ -5,12 +5,14 @@ enum PlaybackPreview {
     fileprivate static let pathBottomInsetInPixels: CGFloat = 6
     fileprivate static let playerFeetInsetInPixels: CGFloat = 4
     fileprivate static let frozenTime: CFTimeInterval = 2.4
+    fileprivate static let tourSceneryCount = 3
 
-    static func makeImage(art: OverworldSprites.SceneryArt, weather: OverworldSprites.Weather, player: OverworldSheet?, size: CGSize, pixelScale: CGFloat,
+    static func makeImage(sceneries: [OverworldSprites.SceneryArt], weather: OverworldSprites.Weather, player: OverworldSheet?, size: CGSize, pixelScale: CGFloat,
                           traits: UITraitCollection) -> UIImage {
         let bounds = CGRect(origin: .zero, size: size)
         let ground = PlaybackGroundView(frame: bounds)
-        ground.art = art
+        ground.sceneries = Array(sceneries.prefix(tourSceneryCount))
+        ground.sceneryLength = size.width / CGFloat(max(ground.sceneries.count, 1))
         ground.pixelScale = pixelScale
         ground.pathBottom = size.height - pathBottomInsetInPixels * pixelScale
         ground.pathTop = ground.pathBottom - pathHeightInPixels * pixelScale

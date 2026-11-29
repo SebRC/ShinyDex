@@ -103,7 +103,7 @@ final class JourneyPlaybackVC: UIViewController {
         let duration = playback.totalDays.map { $0 == 1 ? "1 day" : "\($0.grouped) days" }
         let subtitle = [shinyCount, game.displayName, duration].compactMap { $0 }.joined(separator: " · ")
         return JourneyPlaybackView(title: playback.journeyName, subtitle: subtitle, player: playerSheet, companions: companions, recap: makeRecap(),
-                                   startDate: playback.startDate, scenery: OverworldSprites.makeSceneryArt(game: game, scenery: scenery), weather: weather)
+                                   startDate: playback.startDate, sceneries: OverworldSprites.makeSceneryArts(game: game, scenery: scenery), weather: weather)
     }
 
     fileprivate func makeRecap() -> String? {
