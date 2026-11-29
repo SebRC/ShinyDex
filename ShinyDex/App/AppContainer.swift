@@ -106,7 +106,7 @@ final class AppContainer {
     var getCatchStats: GetCatchStatsHandler { GetCatchStatsHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, baseStats: baseStats) }
     var getLearnableMoves: GetLearnableMovesHandler { GetLearnableMovesHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, learnsets: learnsets, evolutions: evolutions) }
     var updateCatch: UpdateCatchHandler { UpdateCatchHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, forms: forms, abilities: abilities, genders: genders) }
-    var evolveCatch: EvolveCatchHandler { EvolveCatchHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, forms: forms, abilities: abilities, genders: genders) }
+    var evolveCatch: EvolveCatchHandler { EvolveCatchHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, evolutions: evolutions, forms: forms, abilities: abilities, genders: genders) }
     var deleteCatch: DeleteCatchHandler { DeleteCatchHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository) }
     var logPhase: LogPhaseHandler { LogPhaseHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, ledgerRepository: encounterLedgerRepository, forms: forms, genders: genders, abilities: abilities) }
     var unlinkPhase: UnlinkPhaseHandler { UnlinkPhaseHandler(pokemonRepository: pokemonRepository) }
@@ -209,7 +209,7 @@ final class AppContainer {
 
     var getOnThisDay: GetOnThisDayHandler { GetOnThisDayHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, forms: forms) }
     var getMenuSummary: GetMenuSummaryHandler { GetMenuSummaryHandler(getHunts: getHunts, getJourneys: getJourneys, getBingoBoards: getBingoBoards, catchRepository: catchRepository) }
-    var prepareData: PrepareDataHandler { PrepareDataHandler(pokemonRepository: pokemonRepository, catchRepository: catchRepository, moveRepository: moveRepository, resourceLoader: resourceLoader, keyValueStore: keyValueStore) }
+    var prepareData: PrepareDataHandler { PrepareDataHandler(pokemonRepository: pokemonRepository, catchRepository: catchRepository, moveRepository: moveRepository, resourceLoader: resourceLoader, keyValueStore: keyValueStore, evolutions: evolutions) }
 
     static func makeLive() -> AppContainer {
         let coreDataStack: CoreDataStack

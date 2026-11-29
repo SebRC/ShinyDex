@@ -11,10 +11,12 @@ final class EvolveCatchHandler {
     private let pokemonRepository: PokemonRepository
     private let abilities: PokemonAbilities
     private let genders: PokemonGenders
+    private let evolutions: Evolutions
 
-    init(catchRepository: CatchRepository, pokemonRepository: PokemonRepository, forms: PokemonForms = PokemonForms(), abilities: PokemonAbilities = PokemonAbilities(),
+    init(catchRepository: CatchRepository, pokemonRepository: PokemonRepository, evolutions: Evolutions, forms: PokemonForms = PokemonForms(), abilities: PokemonAbilities = PokemonAbilities(),
          genders: PokemonGenders = PokemonGenders()) {
         self.forms = forms
+        self.evolutions = evolutions
         self.genders = genders
         self.abilities = abilities
         self.catchRepository = catchRepository
@@ -30,7 +32,7 @@ final class EvolveCatchHandler {
         caught.ability = abilities.carryOver(caught.ability, from: previousForm, to: PokemonAbilities.Key(number: command.targetNumber, formId: caught.formId), in: caught.game)
         caught.number = command.targetNumber
         caught.gender = genders.resolve(caught.gender, for: command.targetNumber)
-        caught.evolvedFrom = originalNumber == command.targetNumber ? nil : originalNumber
+        caught.evolvedFrom = evolutions.isEarlierStage(originalNumber, of: command.targetNumber) ? originalNumber : nil
         catchRepository.update(caught)
         guard catchRepository.save() else { throw CatchUpdateError.saveFailed }
         let sync = CaughtBallSync(catchRepository: catchRepository, pokemonRepository: pokemonRepository)

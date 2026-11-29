@@ -10,8 +10,11 @@ final class PrepareDataHandler {
     private let moveRepository: MoveRepository
     private let resourceLoader: ResourceLoader
     private let keyValueStore: KeyValueStore
+    private let evolutions: Evolutions
 
-    init(pokemonRepository: PokemonRepository, catchRepository: CatchRepository, moveRepository: MoveRepository, resourceLoader: ResourceLoader, keyValueStore: KeyValueStore) {
+    init(pokemonRepository: PokemonRepository, catchRepository: CatchRepository, moveRepository: MoveRepository, resourceLoader: ResourceLoader, keyValueStore: KeyValueStore,
+         evolutions: Evolutions) {
+        self.evolutions = evolutions
         self.pokemonRepository = pokemonRepository
         self.catchRepository = catchRepository
         self.moveRepository = moveRepository
@@ -32,6 +35,20 @@ final class PrepareDataHandler {
         }
         backfillCatchesIfNeeded()
         convertLegacyPhases()
+        clearImpossibleCaughtAsStages()
+    }
+
+    private func clearImpossibleCaughtAsStages() {
+        guard !evolutions.evolvesFrom.isEmpty else { return }
+        let impossible = catchRepository.getAll().filter { caught in
+            caught.evolvedFrom.map { !evolutions.isEarlierStage($0, of: caught.number) } ?? false
+        }
+        guard !impossible.isEmpty else { return }
+        for caught in impossible {
+            caught.evolvedFrom = nil
+            catchRepository.update(caught)
+        }
+        catchRepository.save()
     }
 
     private func convertLegacyPhases() {

@@ -103,7 +103,7 @@ final class CatchPlaybackVC: UIViewController {
             return CatchPlaybackView.Find(sheet: sheet, ball: ball, foundAt: phase.foundAt ?? 0, gotAway: phase.caught.isFailed)
         } : []
         let subtitle = [caught.game.displayName, caught.formattedCaughtDate].compactMap { $0 }.joined(separator: " · ")
-        return CatchPlaybackView(style: style, title: caught.pokemonName, subtitle: subtitle, recap: makeRecap(), player: playerSheet, stages: stages,
+        return CatchPlaybackView(style: style, title: caught.pokemonName, subtitle: subtitle, recap: makeRecap(), badge: makeLuckBadge(), player: playerSheet, stages: stages,
                                  shinyBall: caught.isFailed ? nil : CatchPlaybackView.makeBallImage(named: caught.caughtBall),
                                  heldBallName: caught.isFailed ? nil : caught.caughtBall, regular: regular,
                                  encounters: playback.totalEncounters, gotAway: caught.isFailed, phases: phases,
@@ -119,6 +119,11 @@ final class CatchPlaybackVC: UIViewController {
         let fled = playback.phases.filter { $0.caught.isFailed }.count
         let phases = (playback.phases.count == 1 ? "1 phase along the way" : "\(playback.phases.count) phases along the way") + (fled > 0 ? ", \(fled) got away" : "")
         return ([outcome] + evolution + (playback.phases.isEmpty ? [] : [phases])).joined(separator: "\n")
+    }
+
+    fileprivate func makeLuckBadge() -> CatchPlaybackView.Badge? {
+        guard let chance = playback.chanceOfFindingSooner else { return nil }
+        return CatchPlaybackView.Badge(text: "\(CatchLuckText.summarize(chanceOfFindingSooner: chance)) of hunts", isHighlighted: chance <= 50)
     }
 
     fileprivate func replay() {
