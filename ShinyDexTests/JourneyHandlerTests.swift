@@ -205,6 +205,18 @@ final class JourneyHandlerTests: XCTestCase {
         XCTAssertEqual(getSettings.handle(GetJourneyPlaybackSettingsQuery(journeyId: otherJourney)), JourneyPlaybackSettings())
     }
 
+    func test_playbackSettings_recordThatTheyWereChanged() {
+        let store = InMemoryKeyValueStore()
+        let getCustomization = GetPlaybackCustomizationHandler(keyValueStore: store)
+
+        XCTAssertFalse(getCustomization.handle(GetPlaybackCustomizationQuery()).hasChangedSettings)
+
+        SaveJourneyPlaybackSettingsHandler(keyValueStore: store)
+            .handle(SaveJourneyPlaybackSettingsCommand(journeyId: JourneyID(rawValue: UUID()), settings: JourneyPlaybackSettings(scenery: "town")))
+
+        XCTAssertTrue(getCustomization.handle(GetPlaybackCustomizationQuery()).hasChangedSettings)
+    }
+
     func test_playbackSettings_canGoBackToTheSceneryWeather() {
         let store = InMemoryKeyValueStore()
         let id = JourneyID(rawValue: UUID())

@@ -128,6 +128,7 @@ struct JourneyPlaybackSettings: Equatable {
 
 enum JourneyPlaybackKeys {
     static let isPlayerFemale = "journeyPlaybackIsPlayerFemale"
+    static let hasChangedSettings = "journeyPlaybackHasChangedSettings"
 
     static func makeGameKey(for journeyId: JourneyID) -> String {
         return makeKey("game", for: journeyId)

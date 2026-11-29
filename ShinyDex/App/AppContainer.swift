@@ -133,7 +133,7 @@ final class AppContainer {
     var getAchievements: GetAchievementsHandler {
         GetAchievementsHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, huntRepository: huntRepository, yearlyGoalRepository: yearlyGoalRepository,
                                dailyEncountersRepository: dailyEncountersRepository, getJourneys: getJourneys, getBingoBoards: getBingoBoards, getBallNames: getBallNames,
-                               getAutomaticBackupStatus: getAutomaticBackupStatus, forms: forms, evolutions: evolutions, moveCategories: moveCategories)
+                               getAutomaticBackupStatus: getAutomaticBackupStatus, getPlaybackCustomization: getPlaybackCustomization, forms: forms, evolutions: evolutions, moveCategories: moveCategories)
     }
 
     var getAchievementDetails: GetAchievementDetailsHandler {
@@ -168,6 +168,7 @@ final class AppContainer {
     var choosePlaybackPlayer: ChoosePlaybackPlayerHandler { ChoosePlaybackPlayerHandler(keyValueStore: keyValueStore) }
     var getJourneyPlaybackSettings: GetJourneyPlaybackSettingsHandler { GetJourneyPlaybackSettingsHandler(keyValueStore: keyValueStore) }
     var saveJourneyPlaybackSettings: SaveJourneyPlaybackSettingsHandler { SaveJourneyPlaybackSettingsHandler(keyValueStore: keyValueStore) }
+    var getPlaybackCustomization: GetPlaybackCustomizationHandler { GetPlaybackCustomizationHandler(keyValueStore: keyValueStore) }
     var getLinkableCatches: GetLinkableCatchesHandler { GetLinkableCatchesHandler(journeyRepository: journeyRepository, catchRepository: catchRepository, pokemonRepository: pokemonRepository, evolutions: evolutions, forms: forms) }
     var createJourney: CreateJourneyHandler { CreateJourneyHandler(journeyRepository: journeyRepository) }
     var updateJourney: UpdateJourneyHandler { UpdateJourneyHandler(journeyRepository: journeyRepository) }

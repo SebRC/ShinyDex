@@ -171,6 +171,7 @@ final class JourneyPlaybackVC: UIViewController {
         showsCrown = settings.showsCrown
         reloadPlayback(includingPhases: settings.includesPhases)
         saveSettings()
+        AchievementAnnouncer.announceNewUnlocks(using: container)
     }
 
     fileprivate func saveSettings() {

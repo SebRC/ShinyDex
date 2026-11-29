@@ -44,6 +44,7 @@ final class GetAchievementsHandler {
     private let getBingoBoards: GetBingoBoardsHandler
     private let getBallNames: GetBallNamesHandler
     private let getAutomaticBackupStatus: GetAutomaticBackupStatusHandler
+    private let getPlaybackCustomization: GetPlaybackCustomizationHandler?
     private let forms: PokemonForms
     private let evolutions: Evolutions
     private let moveCategories: MoveCategories
@@ -52,7 +53,7 @@ final class GetAchievementsHandler {
 
     init(catchRepository: CatchRepository, pokemonRepository: PokemonRepository, huntRepository: HuntRepository, yearlyGoalRepository: YearlyGoalRepository,
          dailyEncountersRepository: DailyEncountersRepository, getJourneys: GetJourneysHandler, getBingoBoards: GetBingoBoardsHandler, getBallNames: GetBallNamesHandler,
-         getAutomaticBackupStatus: GetAutomaticBackupStatusHandler, forms: PokemonForms = PokemonForms(), evolutions: Evolutions = Evolutions(evolvesFrom: []),
+         getAutomaticBackupStatus: GetAutomaticBackupStatusHandler, getPlaybackCustomization: GetPlaybackCustomizationHandler? = nil, forms: PokemonForms = PokemonForms(), evolutions: Evolutions = Evolutions(evolvesFrom: []),
          moveCategories: MoveCategories = MoveCategories(), calendar: Calendar = .current, makeCurrentDate: @escaping () -> Date = Date.init) {
         self.catchRepository = catchRepository
         self.pokemonRepository = pokemonRepository
@@ -63,6 +64,7 @@ final class GetAchievementsHandler {
         self.getBingoBoards = getBingoBoards
         self.getBallNames = getBallNames
         self.getAutomaticBackupStatus = getAutomaticBackupStatus
+        self.getPlaybackCustomization = getPlaybackCustomization
         self.forms = forms
         self.evolutions = evolutions
         self.moveCategories = moveCategories
@@ -86,6 +88,7 @@ final class GetAchievementsHandler {
         facts.completedBingoLineCount = bingoBoards.reduce(0) { $0 + $1.completedLineCount }
         facts.blackoutBoardCount = bingoBoards.filter { $0.isBlackout }.count
         facts.hasAutomaticBackups = getAutomaticBackupStatus.handle(GetAutomaticBackupStatusQuery()).isOn
+        facts.hasChangedPlaybackSettings = getPlaybackCustomization?.handle(GetPlaybackCustomizationQuery()).hasChangedSettings ?? false
         facts.calendar = calendar
         return AchievementsOverview(achievements: AchievementRules.evaluate(facts))
     }

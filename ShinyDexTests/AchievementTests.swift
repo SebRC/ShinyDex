@@ -398,4 +398,9 @@ final class AchievementTests: XCTestCase {
         XCTAssertEqual(byKind[.ballCollector]?.value, 1)
         XCTAssertEqual(overview.unlockedCount, overview.achievements.filter { $0.isUnlocked }.count)
     }
+
+    func test_sceneStealer_unlocksOnceAPlaybackSettingIsChanged() {
+        XCTAssertEqual(evaluate([])[.sceneStealer]?.isUnlocked, false)
+        XCTAssertEqual(evaluate([]) { $0.hasChangedPlaybackSettings = true }[.sceneStealer]?.isUnlocked, true)
+    }
 }

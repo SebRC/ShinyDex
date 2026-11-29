@@ -387,6 +387,7 @@
 		D2DF3F434E546EECC3B4A017 /* AddPokemonToHunt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67C670E9309CAC503189BA5B /* AddPokemonToHunt.swift */; };
 		D2FC3417B991DCD8A25A8814 /* GetJourneyDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = 021ACBC44BBD8E25EC0FF10D /* GetJourneyDetails.swift */; };
 		B26900000000000000000004 /* ChoosePlaybackPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B26900000000000000000003 /* ChoosePlaybackPlayer.swift */; };
+		B2900000000000000000000A02 /* GetPlaybackCustomization.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2900000000000000000000A01 /* GetPlaybackCustomization.swift */; };
 		B28900000000000000000B02 /* SaveJourneyPlaybackSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28900000000000000000B01 /* SaveJourneyPlaybackSettings.swift */; };
 		B28900000000000000000A02 /* GetJourneyPlaybackSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28900000000000000000A01 /* GetJourneyPlaybackSettings.swift */; };
 		B28600000000000000000F02 /* ChooseHuntSuggestionMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28600000000000000000F01 /* ChooseHuntSuggestionMode.swift */; };
@@ -682,6 +683,7 @@
 		D9CAFDF673597290762643C1 /* CatchStatsCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatchStatsCell.swift; sourceTree = "<group>"; };
 		021ACBC44BBD8E25EC0FF10D /* GetJourneyDetails.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GetJourneyDetails.swift; sourceTree = "<group>"; };
 		B26900000000000000000003 /* ChoosePlaybackPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChoosePlaybackPlayer.swift; sourceTree = "<group>"; };
+		B2900000000000000000000A01 /* GetPlaybackCustomization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetPlaybackCustomization.swift; sourceTree = "<group>"; };
 		B28900000000000000000B01 /* SaveJourneyPlaybackSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveJourneyPlaybackSettings.swift; sourceTree = "<group>"; };
 		B28900000000000000000A01 /* GetJourneyPlaybackSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetJourneyPlaybackSettings.swift; sourceTree = "<group>"; };
 		B28600000000000000000F01 /* ChooseHuntSuggestionMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChooseHuntSuggestionMode.swift; sourceTree = "<group>"; };
@@ -1793,6 +1795,7 @@
 				8FFD756C635C42E39026A4B9 /* DeleteJourney.swift */,
 				021ACBC44BBD8E25EC0FF10D /* GetJourneyDetails.swift */,
 				B26900000000000000000003 /* ChoosePlaybackPlayer.swift */,
+				B2900000000000000000000A01 /* GetPlaybackCustomization.swift */,
 				B28900000000000000000B01 /* SaveJourneyPlaybackSettings.swift */,
 				B28900000000000000000A01 /* GetJourneyPlaybackSettings.swift */,
 				B28600000000000000000F01 /* ChooseHuntSuggestionMode.swift */,
@@ -2629,6 +2632,7 @@
 				9BD49C1FACE17BE1EE92FD24 /* DeleteJourney.swift in Sources */,
 				D2FC3417B991DCD8A25A8814 /* GetJourneyDetails.swift in Sources */,
 				B26900000000000000000004 /* ChoosePlaybackPlayer.swift in Sources */,
+				B2900000000000000000000A02 /* GetPlaybackCustomization.swift in Sources */,
 				B28900000000000000000B02 /* SaveJourneyPlaybackSettings.swift in Sources */,
 				B28900000000000000000A02 /* GetJourneyPlaybackSettings.swift in Sources */,
 				B28600000000000000000F02 /* ChooseHuntSuggestionMode.swift in Sources */,
