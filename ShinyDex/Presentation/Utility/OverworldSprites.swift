@@ -192,6 +192,7 @@ enum OverworldSprites {
             case .town:
                 art.trees = images(["scenery-town-teal", "scenery-town-pink", "scenery-town-purple", "scenery-town-brown", "scenery-town-green",
                                     "scenery-town-red", "scenery-town-thatch", "scenery-town-center", "scenery-town-mart"])
+                art.treesAreBuildings = true
                 art.treesStandOnBackdrop = true
                 art.treeSpacing = 14
                 art.treeDepthSteps = [0, 8, 15]
@@ -293,6 +294,7 @@ enum OverworldSprites {
     struct SceneryArt {
         var trees = [UIImage]()
         var treesAreDense = false
+        var treesAreBuildings = false
         var treesStandOnBackdrop = false
         var treeSpacing: CGFloat? = nil
         var treeDepthSteps: [CGFloat] = [0, -4, -8, -2, -10, -6]

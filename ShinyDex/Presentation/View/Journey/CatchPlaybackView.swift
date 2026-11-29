@@ -101,6 +101,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         static let maximumFollowerRows = 3
         static let tightestSpacingFactor: CGFloat = 0.5
         static let grassRise: CGFloat = 13
+        static let foregroundDrop: CGFloat = 4
         static let pathAbovePlayer: CGFloat = 16
         static let pathBelowPlayer: CGFloat = 6
         static let ballSize: CGFloat = 10
@@ -385,18 +386,34 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         let fitting = Metrics.pixelScales.first { bounds.width / $0 >= Metrics.visibleWorldWidth } ?? Metrics.pixelScales.last ?? 1
         let scale = (fitting * screenScale).rounded() / screenScale
         let position = style == .rain ? Metrics.rainPlayerPosition : Metrics.playerPosition
-        layout = Layout(pixelScale: scale, playerFeet: CGPoint(x: (bounds.width * position).rounded(), y: bounds.midY.rounded()))
-        arrangeFollowers()
         stage.transform = .identity
         stage.frame = bounds
         ground.frame = bounds
         weatherView.frame = bounds
-        ground.pixelScale = scale
         weatherView.pixelScale = scale
-        ground.pathTop = layout.playerFeet.y - (Metrics.pathAbovePlayer + Metrics.followerRowGap * CGFloat(layout.rowCount - 1)) * scale
+        ground.pixelScale = scale
+        layout = Layout(pixelScale: scale, playerFeet: CGPoint(x: (bounds.width * position).rounded(), y: bounds.midY.rounded()))
+        arrangeFollowers()
+        layoutPathAndText()
+        let missingArtRoom = subtitleLabel.frame.maxY + Spacing.extraSmall + ground.findArtHeightAbovePath() - ground.pathTop
+        let spareTextRoom = footerLabel.frame.minY - Spacing.large - counterLabel.frame.maxY
+        let drop = min(missingArtRoom, spareTextRoom).rounded()
+        if drop > 0 {
+            layout.playerFeet.y += drop
+            arrangeFollowers()
+            layoutPathAndText()
+        }
+        update()
+    }
+
+    fileprivate func layoutPathAndText() {
+        let scale = layout.pixelScale
+        ground.pathTop = layout.playerFeet.y - findPathHeightAbovePlayer()
         ground.pathBottom = layout.playerFeet.y + Metrics.pathBelowPlayer * scale
         let textWidth = bounds.width - Spacing.screenMargin * 2
         captionLabel.frame = CGRect(x: Spacing.screenMargin, y: ground.pathBottom + Spacing.large, width: textWidth, height: captionLabel.font.lineHeight.rounded(.up))
+        ground.artTop = subtitleLabel.frame.maxY + Spacing.extraSmall
+        ground.artBottom = captionLabel.frame.minY - Spacing.extraSmall
         let recapHeight = min(recapLabel.sizeThatFits(CGSize(width: textWidth, height: .greatestFiniteMagnitude)).height, (recapLabel.font.lineHeight * 3).rounded(.up))
         recapLabel.frame = CGRect(x: Spacing.screenMargin, y: captionLabel.frame.minY, width: textWidth, height: max(recapHeight, captionLabel.frame.height))
         var textBottom = recapLabel.frame.maxY
@@ -409,7 +426,10 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         counterCaptionLabel.frame = CGRect(x: Spacing.screenMargin, y: textBottom + Spacing.medium, width: textWidth,
                                            height: counterCaptionLabel.font.lineHeight.rounded(.up))
         counterLabel.frame = CGRect(x: Spacing.screenMargin, y: counterCaptionLabel.frame.maxY, width: textWidth, height: counterLabel.font.lineHeight.rounded(.up))
-        update()
+    }
+
+    fileprivate func findPathHeightAbovePlayer() -> CGFloat {
+        return (Metrics.pathAbovePlayer + Metrics.followerRowGap * CGFloat(layout.rowCount - 1)) * layout.pixelScale
     }
 
     override func willMove(toWindow newWindow: UIWindow?) {
@@ -497,7 +517,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         let time = min(elapsed, duration)
         let scale = layout.pixelScale
         let scroll = findScrollDistance(at: time)
-        ground.scrollDistance = scroll
+        ground.scrollDistance = style == .rain ? ground.findScrollCenteringBuildings() : scroll
         let sceneryTile = Metrics.sceneryTileWidth * scale
         let sceneryDistance = style == .run ? findScrollDistance(at: stopEnd) : bounds.width
         ground.sceneryLength = (sceneryDistance / CGFloat(max(ground.sceneries.count, 1)) / sceneryTile).rounded() * sceneryTile
@@ -573,7 +593,9 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         let scale = layout.pixelScale
         let appear = regularTimes[index]
         let worldX = bounds.width * Metrics.encounterPosition + CGFloat((index * 37) % 9 - 4) * scale + findScrollDistance(at: appear)
-        let feet = CGPoint(x: worldX - scroll, y: layout.playerFeet.y - (Metrics.grassRise - CGFloat(index % 2) * 2) * scale)
+        let isInForeground = index % 2 == 1
+        let laneY = isInForeground ? Metrics.foregroundDrop : -Metrics.grassRise + CGFloat(index % 4 / 2) * 2
+        let feet = CGPoint(x: worldX - scroll, y: layout.playerFeet.y + laneY * scale)
         view.isHidden = time < appear || feet.x < -view.bounds.width
         showIdle(view, at: time, stagger: Double(index) * 0.3)
         view.transform = .identity
