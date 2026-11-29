@@ -150,6 +150,7 @@
 		B18900000000000000000008 /* YearInReviewVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B18900000000000000000007 /* YearInReviewVC.swift */; };
 		B28300000000000000000D02 /* YearComparisonVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28300000000000000000D01 /* YearComparisonVC.swift */; };
 		B2690000000000000000000A /* JourneyPlaybackVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B26900000000000000000009 /* JourneyPlaybackVC.swift */; };
+		B2920000000000000000000C02 /* CatchPlaybackVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2920000000000000000000C01 /* CatchPlaybackVC.swift */; };
 		B28800000000000000000C02 /* PlaybackSettingsVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28800000000000000000C01 /* PlaybackSettingsVC.swift */; };
 		B18900000000000000000006 /* YearInReviewCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = B18900000000000000000005 /* YearInReviewCards.swift */; };
 		B18900000000000000000004 /* YearInReviewCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B18900000000000000000003 /* YearInReviewCardView.swift */; };
@@ -178,6 +179,7 @@
 		B2890000000000000000C202 /* PlaybackSparkleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2890000000000000000C201 /* PlaybackSparkleView.swift */; };
 		B2890000000000000000C102 /* PlaybackCrownView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2890000000000000000C101 /* PlaybackCrownView.swift */; };
 		B28800000000000000000B02 /* PlaybackPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28800000000000000000B01 /* PlaybackPreview.swift */; };
+		B2920000000000000000000D02 /* CatchPlaybackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2920000000000000000000D01 /* CatchPlaybackView.swift */; };
 		85DCEF784C08C4F4553019D4 /* PhaseCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 846C54DC045682F012780CE0 /* PhaseCell.swift */; };
 		1FFCDD849247F70D725F3423 /* TimelineCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16B01F4F455B934233CCF700 /* TimelineCell.swift */; };
 		1D7EFCF34FEFE2B8EFD457C9 /* CatchHeroCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = D91F8F567DA65E32E9D9FD97 /* CatchHeroCell.swift */; };
@@ -199,6 +201,8 @@
 		B28000000000000000000004 /* LogPhase.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28000000000000000000003 /* LogPhase.swift */; };
 		B28000000000000000000006 /* UnlinkPhase.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28000000000000000000005 /* UnlinkPhase.swift */; };
 		B28000000000000000000008 /* GetPhases.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28000000000000000000007 /* GetPhases.swift */; };
+		B2920000000000000000000B02 /* SaveCatchPlaybackSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2920000000000000000000B01 /* SaveCatchPlaybackSettings.swift */; };
+		B2920000000000000000000A02 /* GetCatchPlayback.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2920000000000000000000A01 /* GetCatchPlayback.swift */; };
 		B2800000000000000000000C /* ChangeCatchPhases.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2800000000000000000000B /* ChangeCatchPhases.swift */; };
 		B2800000000000000000000E /* GetPhaseCandidates.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2800000000000000000000D /* GetPhaseCandidates.swift */; };
 		287F283BAD79556704EFE666 /* LogCatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E8106095A92C68F1A3BBF01 /* LogCatch.swift */; };
@@ -403,6 +407,7 @@
 		E8431168EFED363AC1FD549E /* ClearHunts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F45120AF3E3DB5D52EBC2F3 /* ClearHunts.swift */; };
 		E99FDDED867FEC95076F5E93 /* GetMenuSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14D071513DB370706418AF14 /* GetMenuSummary.swift */; };
 		EAEFB0DF1012A6F6F13764B0 /* CatchRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 832943F8492A89E3B3A4977E /* CatchRules.swift */; };
+		B2920000000000000000000E02 /* CatchPhase.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2920000000000000000000E01 /* CatchPhase.swift */; };
 		D22000000000000000000B01 /* CatchPeriod.swift in Sources */ = {isa = PBXBuildFile; fileRef = D22000000000000000000F01 /* CatchPeriod.swift */; };
 		EB45740CE883690975FF3ED3 /* GetAllPokemon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 683E4E0867F1440ECDEABCDE /* GetAllPokemon.swift */; };
 		F363BCF9D47D0C696C09E5C8 /* ToastView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FD625845E4AACABFF6A1B98 /* ToastView.swift */; };
@@ -590,6 +595,8 @@
 		B28000000000000000000017 /* ShinyDex 17.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 17.xcdatamodel"; sourceTree = "<group>"; };
 		B28400000000000000000018 /* ShinyDex 18.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 18.xcdatamodel"; sourceTree = "<group>"; };
 		B28600000000000000000019 /* ShinyDex 19.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 19.xcdatamodel"; sourceTree = "<group>"; };
+		B29200000000000000000020 /* ShinyDex 20.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 20.xcdatamodel"; sourceTree = "<group>"; };
+		B29200000000000000000021 /* ShinyDex 21.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 21.xcdatamodel"; sourceTree = "<group>"; };
 		B20700000000000000000001 /* ShinyDex 15.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 15.xcdatamodel"; sourceTree = "<group>"; };
 		B20600000000000000000008 /* CatchAbilitiesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatchAbilitiesTests.swift; sourceTree = "<group>"; };
 		B20600000000000000000006 /* abilities.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = abilities.json; sourceTree = "<group>"; };
@@ -649,6 +656,7 @@
 		B18900000000000000000007 /* YearInReviewVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearInReviewVC.swift; sourceTree = "<group>"; };
 		B28300000000000000000D01 /* YearComparisonVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearComparisonVC.swift; sourceTree = "<group>"; };
 		B26900000000000000000009 /* JourneyPlaybackVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyPlaybackVC.swift; sourceTree = "<group>"; };
+		B2920000000000000000000C01 /* CatchPlaybackVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatchPlaybackVC.swift; sourceTree = "<group>"; };
 		B28800000000000000000C01 /* PlaybackSettingsVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackSettingsVC.swift; sourceTree = "<group>"; };
 		B18900000000000000000005 /* YearInReviewCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearInReviewCards.swift; sourceTree = "<group>"; };
 		B18900000000000000000003 /* YearInReviewCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearInReviewCardView.swift; sourceTree = "<group>"; };
@@ -677,6 +685,7 @@
 		B2890000000000000000C201 /* PlaybackSparkleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackSparkleView.swift; sourceTree = "<group>"; };
 		B2890000000000000000C101 /* PlaybackCrownView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackCrownView.swift; sourceTree = "<group>"; };
 		B28800000000000000000B01 /* PlaybackPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackPreview.swift; sourceTree = "<group>"; };
+		B2920000000000000000000D01 /* CatchPlaybackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatchPlaybackView.swift; sourceTree = "<group>"; };
 		846C54DC045682F012780CE0 /* PhaseCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhaseCell.swift; sourceTree = "<group>"; };
 		16B01F4F455B934233CCF700 /* TimelineCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineCell.swift; sourceTree = "<group>"; };
 		D91F8F567DA65E32E9D9FD97 /* CatchHeroCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatchHeroCell.swift; sourceTree = "<group>"; };
@@ -698,6 +707,8 @@
 		B28000000000000000000003 /* LogPhase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogPhase.swift; sourceTree = "<group>"; };
 		B28000000000000000000005 /* UnlinkPhase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnlinkPhase.swift; sourceTree = "<group>"; };
 		B28000000000000000000007 /* GetPhases.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetPhases.swift; sourceTree = "<group>"; };
+		B2920000000000000000000B01 /* SaveCatchPlaybackSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveCatchPlaybackSettings.swift; sourceTree = "<group>"; };
+		B2920000000000000000000A01 /* GetCatchPlayback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetCatchPlayback.swift; sourceTree = "<group>"; };
 		B2800000000000000000000B /* ChangeCatchPhases.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangeCatchPhases.swift; sourceTree = "<group>"; };
 		B2800000000000000000000D /* GetPhaseCandidates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetPhaseCandidates.swift; sourceTree = "<group>"; };
 		1E8106095A92C68F1A3BBF01 /* LogCatch.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LogCatch.swift; sourceTree = "<group>"; };
@@ -755,6 +766,7 @@
 		7F38366A50CF3D75831C7500 /* GetMoveOptions.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GetMoveOptions.swift; sourceTree = "<group>"; };
 		7F51D841B5CB5F12B0D0E8F1 /* JourneyDTOs.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = JourneyDTOs.swift; sourceTree = "<group>"; };
 		832943F8492A89E3B3A4977E /* CatchRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatchRules.swift; sourceTree = "<group>"; };
+		B2920000000000000000000E01 /* CatchPhase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatchPhase.swift; sourceTree = "<group>"; };
 		D22000000000000000000F01 /* CatchPeriod.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatchPeriod.swift; sourceTree = "<group>"; };
 		840CFD474B98C04E23A50454 /* GetHunts.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GetHunts.swift; sourceTree = "<group>"; };
 		8E683F8307A3C372FA0F24CA /* CatchRulesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatchRulesTests.swift; sourceTree = "<group>"; };
@@ -1194,6 +1206,7 @@
 				B2890000000000000000C201 /* PlaybackSparkleView.swift */,
 				B2890000000000000000C101 /* PlaybackCrownView.swift */,
 				B28800000000000000000B01 /* PlaybackPreview.swift */,
+				B2920000000000000000000D01 /* CatchPlaybackView.swift */,
 				846C54DC045682F012780CE0 /* PhaseCell.swift */,
 				16B01F4F455B934233CCF700 /* TimelineCell.swift */,
 			);
@@ -1313,6 +1326,7 @@
 				E0068511BD9BCD2B45F5D0F4 /* CatchOdds.swift */,
 				BA43C716A59684F5C0AFB7E3 /* CatchRepository.swift */,
 				832943F8492A89E3B3A4977E /* CatchRules.swift */,
+				B2920000000000000000000E01 /* CatchPhase.swift */,
 				D22000000000000000000F01 /* CatchPeriod.swift */,
 				B10C0A0000000000000000A2 /* CatchStats.swift */,
 				B10C0A0000000000000000E2 /* EffortValues.swift */,
@@ -1742,6 +1756,8 @@
 				B2800000000000000000000D /* GetPhaseCandidates.swift */,
 				B2800000000000000000000B /* ChangeCatchPhases.swift */,
 				B28000000000000000000007 /* GetPhases.swift */,
+				B2920000000000000000000B01 /* SaveCatchPlaybackSettings.swift */,
+				B2920000000000000000000A01 /* GetCatchPlayback.swift */,
 				B28000000000000000000005 /* UnlinkPhase.swift */,
 				B28000000000000000000003 /* LogPhase.swift */,
 				4B1591D4BEB645DCA01BA638 /* RemoveLatestCatch.swift */,
@@ -1892,6 +1908,7 @@
 				B18900000000000000000007 /* YearInReviewVC.swift */,
 				B28300000000000000000D01 /* YearComparisonVC.swift */,
 				B26900000000000000000009 /* JourneyPlaybackVC.swift */,
+				B2920000000000000000000C01 /* CatchPlaybackVC.swift */,
 				B28800000000000000000C01 /* PlaybackSettingsVC.swift */,
 				0DD551700000000000000006 /* OddsSimulatorVC.swift */,
 				B1B60A000000000000000017 /* BingoBoardVC.swift */,
@@ -2382,6 +2399,7 @@
 				B18900000000000000000008 /* YearInReviewVC.swift in Sources */,
 				B28300000000000000000D02 /* YearComparisonVC.swift in Sources */,
 				B2690000000000000000000A /* JourneyPlaybackVC.swift in Sources */,
+				B2920000000000000000000C02 /* CatchPlaybackVC.swift in Sources */,
 				B28800000000000000000C02 /* PlaybackSettingsVC.swift in Sources */,
 				B18900000000000000000006 /* YearInReviewCards.swift in Sources */,
 				B18900000000000000000004 /* YearInReviewCardView.swift in Sources */,
@@ -2481,6 +2499,7 @@
 				B2890000000000000000C202 /* PlaybackSparkleView.swift in Sources */,
 				B2890000000000000000C102 /* PlaybackCrownView.swift in Sources */,
 				B28800000000000000000B02 /* PlaybackPreview.swift in Sources */,
+				B2920000000000000000000D02 /* CatchPlaybackView.swift in Sources */,
 				85DCEF784C08C4F4553019D4 /* PhaseCell.swift in Sources */,
 				1FFCDD849247F70D725F3423 /* TimelineCell.swift in Sources */,
 				1D7EFCF34FEFE2B8EFD457C9 /* CatchHeroCell.swift in Sources */,
@@ -2488,6 +2507,7 @@
 				96FC07A723EF192400459450 /* ShinyDex.xcdatamodeld in Sources */,
 				74C3CC04D71A5395765FCEAA /* Catch.swift in Sources */,
 				EAEFB0DF1012A6F6F13764B0 /* CatchRules.swift in Sources */,
+				B2920000000000000000000E02 /* CatchPhase.swift in Sources */,
 				D22000000000000000000B01 /* CatchPeriod.swift in Sources */,
 				B10C0A0000000000000000E1 /* EffortValues.swift in Sources */,
 				B10C0A000000000000005004 /* IndividualValues.swift in Sources */,
@@ -2615,6 +2635,8 @@
 				B2800000000000000000000E /* GetPhaseCandidates.swift in Sources */,
 				B2800000000000000000000C /* ChangeCatchPhases.swift in Sources */,
 				B28000000000000000000008 /* GetPhases.swift in Sources */,
+				B2920000000000000000000B02 /* SaveCatchPlaybackSettings.swift in Sources */,
+				B2920000000000000000000A02 /* GetCatchPlayback.swift in Sources */,
 				B28000000000000000000006 /* UnlinkPhase.swift in Sources */,
 				B28000000000000000000004 /* LogPhase.swift in Sources */,
 				AC02C362C2FE7CA997D89DC4 /* RemoveLatestCatch.swift in Sources */,
@@ -2946,8 +2968,10 @@
 				B28000000000000000000017 /* ShinyDex 17.xcdatamodel */,
 				B28400000000000000000018 /* ShinyDex 18.xcdatamodel */,
 				B28600000000000000000019 /* ShinyDex 19.xcdatamodel */,
+				B29200000000000000000020 /* ShinyDex 20.xcdatamodel */,
+				B29200000000000000000021 /* ShinyDex 21.xcdatamodel */,
 			);
-			currentVersion = B28600000000000000000019 /* ShinyDex 19.xcdatamodel */;
+			currentVersion = B29200000000000000000021 /* ShinyDex 21.xcdatamodel */;
 			path = ShinyDex.xcdatamodeld;
 			sourceTree = "<group>";
 			versionGroupType = wrapper.xcdatamodel;

@@ -3,6 +3,7 @@ import UIKit
 enum PixelArt {
     fileprivate static let centeredImages = NSCache<NSString, UIImage>()
     fileprivate static let filledImages = NSCache<NSString, UIImage>()
+    fileprivate static let pixelatedImages = NSCache<NSString, UIImage>()
 
     static func makeCenteredImage(named name: String) -> UIImage? {
         if let cached = centeredImages.object(forKey: name as NSString) {
@@ -11,6 +12,16 @@ enum PixelArt {
         guard let centered = UIImage(named: name)?.centeringVisiblePixels() else { return nil }
         centeredImages.setObject(centered, forKey: name as NSString)
         return centered
+    }
+
+    static func makePixelatedImage(named name: String, sideInPixels: Int) -> UIImage? {
+        let key = "\(name)|\(sideInPixels)" as NSString
+        if let cached = pixelatedImages.object(forKey: key) {
+            return cached
+        }
+        guard let pixelated = UIImage(named: name)?.shrinkingVisiblePixels(toSide: sideInPixels) else { return nil }
+        pixelatedImages.setObject(pixelated, forKey: key)
+        return pixelated
     }
 
     static func makeFilledImage(named name: String, fillingFraction: CGFloat, maximumScale: CGFloat, canvasSize: CGSize? = nil) -> UIImage? {
@@ -77,6 +88,27 @@ extension UIImage {
             guard let visiblePixels = cgImage?.cropping(to: visibleRect.applying(CGAffineTransform(scaleX: self.scale, y: self.scale))) else { return }
             UIImage(cgImage: visiblePixels).draw(in: destination)
         }
+    }
+
+    func shrinkingVisiblePixels(toSide side: Int) -> UIImage? {
+        guard side > 0, let visibleRect = findVisiblePixelRect(),
+              let visiblePixels = cgImage?.cropping(to: visibleRect.applying(CGAffineTransform(scaleX: scale, y: scale))),
+              let context = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
+              let data = context.data?.assumingMemoryBound(to: UInt8.self) else { return nil }
+        context.interpolationQuality = .high
+        context.draw(visiblePixels, in: CGRect(x: 0, y: 0, width: side, height: side))
+        for offset in stride(from: 0, to: side * side * 4, by: 4) {
+            let alpha = Int(data[offset + 3])
+            guard alpha < 255 else { continue }
+            if alpha < 110 {
+                (0..<4).forEach { data[offset + $0] = 0 }
+            } else {
+                (0..<3).forEach { data[offset + $0] = UInt8(min(Int(data[offset + $0]) * 255 / alpha, 255)) }
+                data[offset + 3] = 255
+            }
+        }
+        return context.makeImage().map { UIImage(cgImage: $0) }
     }
 
     func findVisibleBottomFraction() -> CGFloat? {

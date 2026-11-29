@@ -63,10 +63,10 @@ final class PhasesTVC: UITableViewController {
         else {
             phaseTile.setCaption("Phases")
             phaseTile.setValue("\(list.phases.count)", isEmphasized: true)
-            encountersTile.setCaption("Final phase")
+            encountersTile.setCaption("Total")
         }
-        encountersTile.setValue(list.encountersAfterPhases.grouped)
-        encountersTile.setDetail(list.encountersAfterPhases == 1 ? "encounter" : "encounters")
+        encountersTile.setValue(list.tallyEncounters.grouped)
+        encountersTile.setDetail(list.tallyEncounters == 1 ? "encounter" : "encounters")
     }
 
     fileprivate func layOutHeader() {
@@ -170,7 +170,7 @@ final class PhasesTVC: UITableViewController {
         content.textProperties.font = UIFont.make(.body, weight: .semibold)
         content.textProperties.color = Color.textPrimary
         let encounters = phase.encounters == 1 ? "1 encounter" : "\(phase.encounters.grouped) encounters"
-        content.secondaryText = ([encounters, "found at \(phase.foundAt.grouped)"] + (phase.caught.isFailed ? ["got away"] : [])).joined(separator: " · ")
+        content.secondaryText = ([encounters] + (phase.foundAt.map { ["found at \($0.grouped)"] } ?? ["separate hunt"]) + (phase.caught.isFailed ? ["got away"] : [])).joined(separator: " · ")
         content.secondaryTextProperties.font = UIFont.make(.footnote)
         content.secondaryTextProperties.color = Color.textTertiary
         cell.contentConfiguration = content

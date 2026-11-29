@@ -213,7 +213,7 @@ final class CatchHandlerTests: XCTestCase {
         XCTAssertEqual(list.phases.map { $0.caught.number }, [bulbasaur])
         XCTAssertEqual(list.phases.map { $0.foundAt }, [300])
         XCTAssertEqual(list.phases.map { $0.encounters }, [300])
-        XCTAssertEqual(list.encountersAfterPhases, 700)
+        XCTAssertEqual(list.tallyEncounters, 700)
         XCTAssertTrue(list.isHunt)
         XCTAssertEqual(GetPokemonDetailsHandler(pokemonRepository: pokemon, catchRepository: catches, odds: OddsService(), probability: ProbabilityService())
             .handle(GetPokemonDetailsQuery(number: venusaur))?.encountersThisPhase, 700)
@@ -227,12 +227,12 @@ final class CatchHandlerTests: XCTestCase {
 
         let target = try XCTUnwrap(catches.getAll(number: venusaur).first)
         let phase = try XCTUnwrap(catches.getAll(number: bulbasaur).first)
-        XCTAssertEqual(target.phaseCatchIds, [phase.id])
+        XCTAssertEqual(target.phases, [CatchPhase(catchId: phase.id, foundAt: 300)])
         XCTAssertEqual(target.encounters, 1000)
         XCTAssertEqual(pokemon.get(number: venusaur)?.phases, [])
         let list = try XCTUnwrap(getPhases(.caught(CatchID(rawValue: target.id))))
         XCTAssertEqual(list.phases.map { $0.encounters }, [300])
-        XCTAssertEqual(list.encountersAfterPhases, 700)
+        XCTAssertEqual(list.tallyEncounters, 1000)
         XCTAssertFalse(list.isHunt)
         XCTAssertEqual(GetCatchDetailsHandler(catchRepository: catches, pokemonRepository: pokemon, evolutions: Evolutions(evolvesFrom: [-1, 0, 1]))
             .handle(GetCatchDetailsQuery(catchId: CatchID(rawValue: target.id)))?.phaseCount, 1)
@@ -314,5 +314,116 @@ final class CatchHandlerTests: XCTestCase {
         XCTAssertEqual(HuntPhase.decode(HuntPhase.encode(phases)), phases)
         XCTAssertNil(HuntPhase.encode([]))
         XCTAssertEqual(HuntPhase.decode("not-a-phase,also:bad"), [])
+    }
+
+    func test_catchPlayback_listsTheCatchWithItsPhases_andTheSavedSettings() throws {
+        huntVenusaur(encounters: 300)
+        logPhase(found: bulbasaur)
+        setVenusaurEncounters(1000)
+        log(venusaur, ball: "ultra", on: makeDay(4))
+        let store = InMemoryKeyValueStore()
+        let target = try XCTUnwrap(catches.getAll(number: venusaur).first)
+        let getPlayback = GetCatchPlaybackHandler(catchRepository: catches, pokemonRepository: pokemon, keyValueStore: store, evolutions: Evolutions(evolvesFrom: [-1, 0, 1]))
+
+        let playback = try XCTUnwrap(getPlayback.handle(GetCatchPlaybackQuery(catchId: CatchID(rawValue: target.id))))
+        XCTAssertEqual(playback.caught.pokemonName, "Venusaur")
+        XCTAssertEqual(playback.caught.encounters, 1000)
+        XCTAssertEqual(playback.phases.map { $0.caught.pokemonName }, ["Bulbasaur"])
+        XCTAssertEqual(playback.phases.map { $0.foundAt }, [300])
+        XCTAssertEqual(playback.settings, CatchPlaybackSettings())
+        XCTAssertEqual(playback.stages.map { $0.name }, ["Venusaur"])
+
+        SaveCatchPlaybackSettingsHandler(keyValueStore: store).handle(SaveCatchPlaybackSettingsCommand(settings: CatchPlaybackSettings(scenery: "beach", weather: "rain", includesPhases: false, style: "rain")))
+        XCTAssertEqual(getPlayback.handle(GetCatchPlaybackQuery(catchId: CatchID(rawValue: target.id)))?.settings,
+                       CatchPlaybackSettings(scenery: "beach", weather: "rain", includesPhases: false, style: "rain"))
+    }
+
+    func test_catchPlayback_ofAnEvolvedCatch_startsAtTheStageItWasCaughtAs() throws {
+        log(bulbasaur, ball: "poke", on: makeDay(2))
+        let caught = try XCTUnwrap(catches.getAll(number: bulbasaur).first)
+        let evolutions = Evolutions(evolvesFrom: [-1, 0, 1])
+        let evolve = EvolveCatchHandler(catchRepository: catches, pokemonRepository: pokemon)
+        try evolve.handle(EvolveCatchCommand(catchId: CatchID(rawValue: caught.id), targetNumber: ivysaur))
+        try evolve.handle(EvolveCatchCommand(catchId: CatchID(rawValue: caught.id), targetNumber: venusaur))
+
+        let playback = try XCTUnwrap(GetCatchPlaybackHandler(catchRepository: catches, pokemonRepository: pokemon, keyValueStore: InMemoryKeyValueStore(), evolutions: evolutions)
+            .handle(GetCatchPlaybackQuery(catchId: CatchID(rawValue: caught.id))))
+        XCTAssertEqual(playback.stages.map { $0.name }, ["Bulbasaur", "Ivysaur", "Venusaur"])
+    }
+
+    func test_caughtAs_marksAnEarlierStage_andCanBeReset() throws {
+        log(venusaur, ball: "poke", on: makeDay(2))
+        let caught = try XCTUnwrap(catches.getAll(number: venusaur).first)
+        let id = CatchID(rawValue: caught.id)
+        let evolutions = Evolutions(evolvesFrom: [-1, 0, 1])
+        let getDetails = { GetCatchDetailsHandler(catchRepository: self.catches, pokemonRepository: self.pokemon, evolutions: evolutions).handle(GetCatchDetailsQuery(catchId: id)) }
+        let update = UpdateCatchHandler(catchRepository: catches, pokemonRepository: pokemon)
+
+        XCTAssertEqual(getDetails()?.earlierStages.map { $0.name }, ["Bulbasaur", "Ivysaur"])
+        try update.handle(UpdateCatchCommand(catchId: id, change: .caughtAs(bulbasaur)))
+        XCTAssertEqual(getDetails()?.evolvedFromName, "Bulbasaur")
+        let playback = GetCatchPlaybackHandler(catchRepository: catches, pokemonRepository: pokemon, keyValueStore: InMemoryKeyValueStore(), evolutions: evolutions)
+            .handle(GetCatchPlaybackQuery(catchId: id))
+        XCTAssertEqual(playback?.stages.map { $0.name }, ["Bulbasaur", "Ivysaur", "Venusaur"])
+
+        try update.handle(UpdateCatchCommand(catchId: id, change: .caughtAs(venusaur)))
+        XCTAssertNil(getDetails()?.evolvedFromName)
+    }
+
+    func test_catchPlayback_addsPhasesFromAnEarlierHunt_toTheTotal() throws {
+        let target = Catch(number: venusaur, caughtBall: "ultra", game: .Platinum, huntMethod: .Encounters, encounters: 1000, isShinyCharmActive: false, caughtDate: makeDay(9))
+        target.encounterTotalAtFind = 5000
+        let duringHunt = Catch(number: bulbasaur, caughtBall: "poke", game: .Platinum, huntMethod: .Encounters, encounters: 300, isShinyCharmActive: false, caughtDate: makeDay(6))
+        duringHunt.encounterTotalAtFind = 4300
+        let earlierHunt = Catch(number: ivysaur, caughtBall: "great", game: .Platinum, huntMethod: .Encounters, encounters: 400, isShinyCharmActive: false, caughtDate: makeDay(2))
+        earlierHunt.encounterTotalAtFind = 2000
+        target.legacyPhaseCatchIds = [duringHunt.id, earlierHunt.id]
+        target.convertLegacyPhases(using: [duringHunt.id: duringHunt, earlierHunt.id: earlierHunt])
+        [target, duringHunt, earlierHunt].forEach { catches.insert($0) }
+        XCTAssertEqual(target.phases, [CatchPhase(catchId: duringHunt.id, foundAt: 300), CatchPhase(catchId: earlierHunt.id, foundAt: nil)])
+        XCTAssertFalse(target.hasLegacyPhases)
+
+        let playback = try XCTUnwrap(GetCatchPlaybackHandler(catchRepository: catches, pokemonRepository: pokemon, keyValueStore: InMemoryKeyValueStore(),
+                                                             evolutions: Evolutions(evolvesFrom: [-1, 0, 1])).handle(GetCatchPlaybackQuery(catchId: CatchID(rawValue: target.id))))
+
+        XCTAssertEqual(playback.totalEncounters, 1400)
+        XCTAssertEqual(playback.phases.map { $0.caught.pokemonName }, ["Ivysaur", "Bulbasaur"])
+        XCTAssertEqual(playback.phases.map { $0.foundAt }, [400, 700])
+    }
+
+    func test_catchPlayback_countsACatchLinkedAsAPhaseAfterwards_evenIfFoundDuringTheHunt() throws {
+        let target = Catch(number: venusaur, caughtBall: "ultra", game: .Platinum, huntMethod: .Encounters, encounters: 1000, isShinyCharmActive: false, caughtDate: makeDay(9))
+        target.encounterTotalAtFind = 5000
+        let foundDuringHunt = Catch(number: bulbasaur, caughtBall: "poke", game: .Platinum, huntMethod: .Encounters, encounters: 250, isShinyCharmActive: false, caughtDate: makeDay(6))
+        foundDuringHunt.encounterTotalAtFind = 4500
+        [target, foundDuringHunt].forEach { catches.insert($0) }
+        ChangeCatchPhasesHandler(catchRepository: catches, pokemonRepository: pokemon)
+            .handle(ChangeCatchPhasesCommand(catchId: CatchID(rawValue: target.id), change: .link(CatchID(rawValue: foundDuringHunt.id))))
+
+        let playback = try XCTUnwrap(GetCatchPlaybackHandler(catchRepository: catches, pokemonRepository: pokemon, keyValueStore: InMemoryKeyValueStore(),
+                                                             evolutions: Evolutions(evolvesFrom: [-1, 0, 1])).handle(GetCatchPlaybackQuery(catchId: CatchID(rawValue: target.id))))
+
+        XCTAssertEqual(playback.totalEncounters, 1250)
+        XCTAssertEqual(getPhases(.caught(CatchID(rawValue: target.id)))?.tallyEncounters, 1250)
+    }
+
+    func test_prepareData_convertsLinksStoredTheOldWay_onlyOnce() throws {
+        let target = Catch(number: venusaur, caughtBall: "ultra", game: .Platinum, huntMethod: .Encounters, encounters: 1000, isShinyCharmActive: false, caughtDate: makeDay(9))
+        let linked = Catch(number: bulbasaur, caughtBall: "poke", game: .Platinum, huntMethod: .Encounters, encounters: 250, isShinyCharmActive: false, caughtDate: makeDay(6))
+        let logged = Catch(number: ivysaur, caughtBall: "great", game: .Platinum, huntMethod: .Encounters, encounters: 300, isShinyCharmActive: false, caughtDate: makeDay(4))
+        target.legacyPhaseCatchIds = [linked.id, logged.id]
+        target.legacyLinkedPhaseCatchIds = [linked.id]
+        [target, linked, logged].forEach { catches.insert($0) }
+        let resources = StubResourceLoader()
+        resources.textResources["allGens"] = ["Bulbasaur", "Ivysaur", "Venusaur"]
+        let prepare = PrepareDataHandler(pokemonRepository: pokemon, catchRepository: catches, moveRepository: InMemoryMoveRepository(),
+                                         resourceLoader: resources, keyValueStore: InMemoryKeyValueStore())
+
+        prepare.handle(PrepareDataCommand())
+        prepare.handle(PrepareDataCommand())
+
+        let converted = try XCTUnwrap(catches.get(id: target.id))
+        XCTAssertEqual(converted.phases, [CatchPhase(catchId: linked.id, foundAt: nil), CatchPhase(catchId: logged.id, foundAt: 300)])
+        XCTAssertFalse(converted.hasLegacyPhases)
     }
 }

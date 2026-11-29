@@ -92,7 +92,7 @@ final class CatchReportTests: XCTestCase {
     func test_listsThePhasesFoundOnTheWay() {
         let phase = addCatch(of: zubat, encounters: 30, month: 1, day: 1)
         let caught = addCatch(of: ralts, encounters: 90, month: 1, day: 2)
-        caught.phaseCatchIds = [phase.id]
+        caught.phases = [CatchPhase(catchId: phase.id, foundAt: nil)]
         catches.update(caught)
 
         XCTAssertEqual(makeReport(for: caught)?.phases.map { $0.pokemonName }, ["Zubat"])

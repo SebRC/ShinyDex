@@ -6,6 +6,8 @@ struct OverworldSheet {
     let forwardFrame: Int
     var idleFrames = [Int]()
     var ballRaisingFrames = [Int]()
+    var heldBallCenters = [Int: CGPoint]()
+    var heldBallSide = 6
 
     var frameCount: Int {
         return image.width / image.height
@@ -18,6 +20,18 @@ struct OverworldSheet {
     func makeContentsRect(ofFrame frame: Int) -> CGRect {
         let width = 1 / CGFloat(frameCount)
         return CGRect(x: CGFloat(frame) * width, y: 0, width: width, height: 1)
+    }
+
+    func makeSilhouette() -> OverworldSheet {
+        let size = CGRect(x: 0, y: 0, width: image.width, height: image.height)
+        guard let context = CGContext(data: nil, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: image.width * 4,
+                                      space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return self }
+        context.clip(to: size, mask: image)
+        context.setFillColor(UIColor.white.cgColor)
+        context.fill(size)
+        guard let silhouette = context.makeImage() else { return self }
+        return OverworldSheet(image: silhouette, stepFrames: stepFrames, forwardFrame: forwardFrame, idleFrames: idleFrames, ballRaisingFrames: ballRaisingFrames,
+                              heldBallCenters: heldBallCenters, heldBallSide: heldBallSide)
     }
 
     func makeFrameImage(ofFrame frame: Int) -> UIImage? {
@@ -45,11 +59,19 @@ struct OverworldSheet {
 
 enum OverworldSprites {
     static func makeCompanionSheet(number: Int, formId: String?, gender: Gender?) -> OverworldSheet? {
+        return makeFollowerSheet(named: "follower", number: number, formId: formId, gender: gender)
+    }
+
+    static func makeRegularCompanionSheet(number: Int, formId: String?, gender: Gender?) -> OverworldSheet? {
+        return makeFollowerSheet(named: "follower-regular", number: number, formId: formId, gender: gender)
+    }
+
+    fileprivate static func makeFollowerSheet(named prefix: String, number: Int, formId: String?, gender: Gender?) -> OverworldSheet? {
         let dexNumber = number + 1
         let candidates = [
-            formId.map { "follower-\(dexNumber)-\($0)" },
-            gender == .female ? "follower-\(dexNumber)-female" : nil,
-            "follower-\(dexNumber)"
+            formId.map { "\(prefix)-\(dexNumber)-\($0)" },
+            gender == .female ? "\(prefix)-\(dexNumber)-female" : nil,
+            "\(prefix)-\(dexNumber)"
         ].compactMap { $0 }
         guard let image = candidates.lazy.compactMap({ UIImage(named: $0)?.cgImage }).first else { return nil }
         return OverworldSheet(image: image, stepFrames: [0, 1], forwardFrame: 2, idleFrames: [2, 3])
@@ -60,8 +82,23 @@ enum OverworldSprites {
         let sheet = OverworldSheet(image: image, stepFrames: [0, 1, 2, 3], forwardFrame: 4)
         let ballRaisingFrames = [5, 6]
         guard sheet.frameCount > ballRaisingFrames.last! else { return sheet }
-        return OverworldSheet(image: image, stepFrames: sheet.stepFrames, forwardFrame: sheet.forwardFrame, ballRaisingFrames: ballRaisingFrames)
+        let heldBall = heldBallSpots["\(style)-\(isFemale ? "female" : "male")"]
+        return OverworldSheet(image: image, stepFrames: sheet.stepFrames, forwardFrame: sheet.forwardFrame, ballRaisingFrames: ballRaisingFrames,
+                              heldBallCenters: heldBall?.centers ?? [:], heldBallSide: heldBall?.side ?? 6)
     }
+
+    fileprivate static let heldBallSpots: [String: (centers: [Int: CGPoint], side: Int)] = [
+        "emerald-female": ([5: CGPoint(x: 8.5, y: 18.5), 6: CGPoint(x: 7.5, y: 18.5)], 7),
+        "emerald-male": ([5: CGPoint(x: 8.5, y: 20), 6: CGPoint(x: 7.5, y: 19)], 7),
+        "rubysapphire-female": ([5: CGPoint(x: 8.5, y: 18.5), 6: CGPoint(x: 7.5, y: 18.5)], 7),
+        "rubysapphire-male": ([5: CGPoint(x: 8.5, y: 20), 6: CGPoint(x: 7.5, y: 19)], 7),
+        "fireredleafgreen-female": ([6: CGPoint(x: 9.5, y: 18)], 4),
+        "fireredleafgreen-male": ([5: CGPoint(x: 20.5, y: 22), 6: CGPoint(x: 21.5, y: 19)], 4),
+        "heartgoldsoulsilver-female": ([5: CGPoint(x: 7.5, y: 16.5), 6: CGPoint(x: 5.5, y: 16)], 5),
+        "heartgoldsoulsilver-male": ([5: CGPoint(x: 24, y: 16), 6: CGPoint(x: 23, y: 11)], 6),
+        "platinum-female": ([5: CGPoint(x: 23.5, y: 16), 6: CGPoint(x: 26, y: 16)], 6),
+        "platinum-male": ([5: CGPoint(x: 24.5, y: 16), 6: CGPoint(x: 23.5, y: 11)], 6)
+    ]
 
     enum Weather: String, CaseIterable {
         case clear

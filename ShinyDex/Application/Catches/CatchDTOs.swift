@@ -98,6 +98,7 @@ struct CatchDetails: Equatable {
     var moves: [MoveChoice] = []
     var gender = CatchGender(value: nil, choices: [.male, .female])
     var phaseCount = 0
+    var earlierStages: [NamedPokemon] = []
 }
 
 struct CatchSummaryMapper {

@@ -30,7 +30,8 @@ final class PersistenceRoundTripTests: XCTestCase {
         original.ability = "static"
         original.moves = [85, 98]
         original.level = 72
-        original.phaseCatchIds = [UUID(uuidString: "6B2D4A10-0000-4000-8000-000000000001")!]
+        original.phases = [CatchPhase(catchId: UUID(uuidString: "6B2D4A10-0000-4000-8000-000000000001")!, foundAt: 250),
+                           CatchPhase(catchId: UUID(uuidString: "6B2D4A10-0000-4000-8000-000000000002")!, foundAt: nil)]
         original.ivs = IndividualValues(encoded: "31,,31,0,31,31")
         original.encounterTotalAtFind = 98_765
         let repository = CoreDataCatchRepository(managedContext: store.context)
@@ -59,7 +60,7 @@ final class PersistenceRoundTripTests: XCTestCase {
         XCTAssertEqual(caught.ability, "static")
         XCTAssertEqual(caught.moves, [85, 98])
         XCTAssertEqual(caught.level, 72)
-        XCTAssertEqual(caught.phaseCatchIds, original.phaseCatchIds)
+        XCTAssertEqual(caught.phases, original.phases)
         XCTAssertEqual(caught.ivs, original.ivs)
         XCTAssertEqual(caught.encounterTotalAtFind, 98_765)
     }

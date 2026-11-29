@@ -44,6 +44,13 @@ struct BackupDocument: Codable {
         var moves: [Int]? = nil
         var level: Int? = nil
         var phaseCatchIds: [UUID]? = nil
+        var linkedPhaseCatchIds: [UUID]? = nil
+        var phases: [CatchPhaseRecord]? = nil
+    }
+
+    struct CatchPhaseRecord: Codable {
+        let catchId: UUID
+        var foundAt: Int? = nil
     }
 
     struct PhaseRecord: Codable {
@@ -198,7 +205,7 @@ extension BackupDocument {
                         evs: $0.evs.isEmpty ? nil : $0.evs.encoded, evolvedFrom: $0.evolvedFrom, nickname: $0.nickname,
                         gender: $0.gender, nature: $0.nature, ivs: $0.ivs.isEmpty ? nil : $0.ivs.encoded, formId: $0.formId,
                         encounterTotalAtFind: $0.encounterTotalAtFind, ability: $0.ability, moves: $0.moves.isEmpty ? nil : $0.moves, level: $0.level,
-                        phaseCatchIds: $0.phaseCatchIds.isEmpty ? nil : $0.phaseCatchIds)
+                        phases: $0.phases.isEmpty ? nil : $0.phases.map { CatchPhaseRecord(catchId: $0.catchId, foundAt: $0.foundAt) })
         }
         self.hunts = hunts.map {
             HuntRecord(id: $0.id, name: $0.name, pokemonNumbers: $0.indexes, priority: $0.priority, isCollapsed: $0.isCollapsed)
@@ -226,12 +233,16 @@ extension BackupDocument {
     }
 
     func makeCatches() -> [Catch] {
-        return catches.map {
+        let restored = catches.map {
             Catch(id: $0.id, number: $0.number, caughtBall: $0.caughtBall, game: $0.game, huntMethod: $0.huntMethod, encounters: $0.encounters,
                   isShinyCharmActive: $0.isShinyCharmActive, caughtDate: $0.caughtDate, isFailed: $0.isFailed, evs: EffortValues(encoded: $0.evs),
                   evolvedFrom: $0.evolvedFrom, nickname: $0.nickname, gender: $0.gender, nature: $0.nature, ivs: IndividualValues(encoded: $0.ivs), formId: $0.formId,
-                  encounterTotalAtFind: $0.encounterTotalAtFind, ability: $0.ability, moves: $0.moves ?? [], level: $0.level, phaseCatchIds: $0.phaseCatchIds ?? [])
+                  encounterTotalAtFind: $0.encounterTotalAtFind, ability: $0.ability, moves: $0.moves ?? [], level: $0.level, phases: ($0.phases ?? []).map { CatchPhase(catchId: $0.catchId, foundAt: $0.foundAt) },
+                  legacyPhaseCatchIds: $0.phases == nil ? $0.phaseCatchIds ?? [] : [], legacyLinkedPhaseCatchIds: $0.linkedPhaseCatchIds ?? [])
         }
+        let catchesById = Dictionary(restored.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        restored.forEach { $0.convertLegacyPhases(using: catchesById) }
+        return restored
     }
 
     func makeHunts() -> [Hunt] {

@@ -31,6 +31,19 @@ final class PrepareDataHandler {
             insertPokemon(names: names, from: allPokemon.count)
         }
         backfillCatchesIfNeeded()
+        convertLegacyPhases()
+    }
+
+    private func convertLegacyPhases() {
+        let catches = catchRepository.getAll()
+        let legacy = catches.filter { $0.hasLegacyPhases }
+        guard !legacy.isEmpty else { return }
+        let catchesById = Dictionary(catches.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        for caught in legacy {
+            caught.convertLegacyPhases(using: catchesById)
+            catchRepository.update(caught)
+        }
+        catchRepository.save()
     }
 
     private func insertPokemon(names: [String], from start: Int) {
