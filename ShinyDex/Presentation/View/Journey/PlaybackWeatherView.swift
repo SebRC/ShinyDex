@@ -8,6 +8,8 @@ final class PlaybackWeatherView: UIView {
     var pixelScale: CGFloat = 1
     var elapsed: CFTimeInterval = 0
     var weather = OverworldSprites.Weather.clear
+    var outgoingWeather = OverworldSprites.Weather.clear
+    var weatherProgress: CGFloat = 1
     var groundTop: CGFloat = 0
     var groundBottom: CGFloat = 0
 
@@ -23,7 +25,20 @@ final class PlaybackWeatherView: UIView {
     }
 
     override func draw(_ rect: CGRect) {
-        guard let context = UIGraphicsGetCurrentContext(), weather != .clear else { return }
+        guard let context = UIGraphicsGetCurrentContext() else { return }
+        guard weatherProgress < 1, outgoingWeather != weather else {
+            drawParticles(of: weather, alpha: 1, in: context)
+            return
+        }
+        drawParticles(of: outgoingWeather, alpha: 1 - weatherProgress, in: context)
+        drawParticles(of: weather, alpha: weatherProgress, in: context)
+    }
+
+    fileprivate func drawParticles(of weather: OverworldSprites.Weather, alpha: CGFloat, in context: CGContext) {
+        guard weather != .clear, alpha > 0 else { return }
+        context.saveGState()
+        context.setAlpha(alpha)
+        defer { context.restoreGState() }
         let time = CGFloat(elapsed)
         let pixel = max(pixelScale.rounded(), 1)
         let count = PlaybackWeatherView.particleCounts[weather] ?? 0

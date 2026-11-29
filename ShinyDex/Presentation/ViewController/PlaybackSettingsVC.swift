@@ -86,7 +86,7 @@ final class PlaybackSettingsVC: UIViewController {
         }
         if !sceneries.isEmpty {
             addSection("Scenery", content: makeGrid(sceneries.map { scenery in
-                makeTile(title: scenery.title, art: OverworldSprites.makeSceneryArt(game: settings.game, scenery: scenery), isSelected: scenery == settings.scenery) {
+                makeTile(title: scenery.title, sceneries: OverworldSprites.makeSceneryArts(game: settings.game, scenery: scenery), isSelected: scenery == settings.scenery) {
                     $0.scenery = scenery
                 }
             }))
@@ -131,14 +131,14 @@ final class PlaybackSettingsVC: UIViewController {
         return grid
     }
 
-    fileprivate func makeTile(title: String, art: OverworldSprites.SceneryArt? = nil, weather: OverworldSprites.Weather?? = nil, isPlayerFemale: Bool? = nil,
+    fileprivate func makeTile(title: String, sceneries: [OverworldSprites.SceneryArt]? = nil, weather: OverworldSprites.Weather?? = nil, isPlayerFemale: Bool? = nil,
                               game: Games? = nil, pixelScale: CGFloat? = nil, isSelected: Bool, change: @escaping (inout PlaybackSettings) -> Void) -> UIView {
         let previewGame = game ?? settings.game
         let previewScenery = OverworldSprites.findSceneries(for: previewGame).contains(settings.scenery) ? settings.scenery : OverworldSprites.findSceneries(for: previewGame).first ?? .none
-        let previewArt = art ?? OverworldSprites.makeSceneryArt(game: previewGame, scenery: previewScenery)
-        let previewWeather = (weather ?? settings.weather) ?? previewArt.weather
+        let previewSceneries = sceneries ?? Array(OverworldSprites.makeSceneryArts(game: previewGame, scenery: previewScenery).prefix(1))
+        let previewWeather = (weather ?? settings.weather) ?? previewSceneries.first?.weather ?? .clear
         let player = OverworldSprites.makePlayerSheet(game: previewGame, isFemale: isPlayerFemale ?? settings.isPlayerFemale)
-        let image = PlaybackPreview.makeImage(art: previewArt, weather: previewWeather, player: player, size: findTileImageSize(),
+        let image = PlaybackPreview.makeImage(sceneries: previewSceneries, weather: previewWeather, player: player, size: findTileImageSize(),
                                              pixelScale: pixelScale ?? sceneryPreviewScale, traits: traitCollection)
         let tile = PlaybackOptionTile(title: title, image: image)
         tile.isSelected = isSelected

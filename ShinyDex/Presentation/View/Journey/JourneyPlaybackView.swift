@@ -33,6 +33,7 @@ final class JourneyPlaybackView: UIView {
         static let counterPop: CFTimeInterval = 0.4
         static let crownDrop: CFTimeInterval = 0.45
         static let recordedEndHold: CFTimeInterval = 2.5
+        static let tourSceneryDuration: CFTimeInterval = 3
     }
 
     fileprivate enum Metrics {
@@ -57,6 +58,7 @@ final class JourneyPlaybackView: UIView {
         static let crownOverlap: CGFloat = 1
         static let headMinimumCoverage = 6
         static let crownDropHeight: CGFloat = 14
+        static let sceneryTileWidth: CGFloat = 32
     }
 
     fileprivate struct Formation {
@@ -109,12 +111,19 @@ final class JourneyPlaybackView: UIView {
         return duration + Timing.recordedEndHold
     }
 
+    fileprivate var tourDuration: CFTimeInterval {
+        guard ground.sceneries.count > 1 else { return 0 }
+        let screenCrossing = Double(bounds.width / (Metrics.runSpeed * formation.pixelScale))
+        return max(Timing.tourSceneryDuration, screenCrossing) * Double(ground.sceneries.count)
+    }
+
     fileprivate var joinInterval: CFTimeInterval {
-        return min(max(Timing.joiningBudget / Double(max(companions.count, 1)), Timing.shortestJoinInterval), Timing.longestJoinInterval)
+        let interval = min(max(Timing.joiningBudget / Double(max(companions.count, 1)), Timing.shortestJoinInterval), Timing.longestJoinInterval)
+        return max(interval, tourDuration / Double(max(companions.count, 1)))
     }
 
     fileprivate var stopStart: CFTimeInterval {
-        return findJoinStart(of: companions.count - 1) + Timing.joinTravel + Timing.runAfterLastJoin
+        return max(findJoinStart(of: companions.count - 1) + Timing.joinTravel + Timing.runAfterLastJoin, Timing.intro + tourDuration)
     }
 
     fileprivate var stopEnd: CFTimeInterval {
@@ -129,7 +138,7 @@ final class JourneyPlaybackView: UIView {
         return endCardStart + Timing.fade
     }
 
-    init(title: String, subtitle: String, player: OverworldSheet, companions: [Companion], recap: String? = nil, startDate: Date? = nil, scenery: OverworldSprites.SceneryArt = OverworldSprites.SceneryArt(),
+    init(title: String, subtitle: String, player: OverworldSheet, companions: [Companion], recap: String? = nil, startDate: Date? = nil, sceneries: [OverworldSprites.SceneryArt] = [OverworldSprites.SceneryArt()],
          weather: OverworldSprites.Weather? = nil) {
         self.player = OverworldSpriteView(sheet: player)
         self.companions = companions
@@ -144,7 +153,7 @@ final class JourneyPlaybackView: UIView {
         }
         showsDays = companions.contains { $0.day != nil }
         self.startDate = startDate
-        ground.art = scenery
+        ground.sceneries = sceneries
         weatherOverride = weather
         luckiestIndex = companions.firstIndex { $0.isLuckiest }
         luckiestHeadTop = luckiestIndex.map { index in
@@ -328,12 +337,22 @@ final class JourneyPlaybackView: UIView {
         let time = min(elapsed, duration)
         let isRunning = time < stopEnd
         ground.scrollDistance = findScrollDistance(at: time)
+        let sceneryTile = Metrics.sceneryTileWidth * formation.pixelScale
+        ground.sceneryLength = (findScrollDistance(at: stopEnd) / CGFloat(max(ground.sceneries.count, 1)) / sceneryTile).rounded() * sceneryTile
         ground.elapsed = elapsed
         ground.setNeedsDisplay()
         weatherView.elapsed = elapsed
         weatherView.groundTop = ground.pathTop
         weatherView.groundBottom = ground.pathBottom
-        weatherView.weather = weatherOverride ?? ground.art.weather
+        if let weatherOverride {
+            weatherView.weather = weatherOverride
+            weatherView.weatherProgress = 1
+        } else {
+            let transition = ground.findWeatherTransition()
+            weatherView.outgoingWeather = transition.from
+            weatherView.weather = transition.to
+            weatherView.weatherProgress = transition.progress
+        }
         weatherView.setNeedsDisplay()
 
         let playerStep = player.sheet.stepFrames[Int(time * Timing.playerStepsPerSecond) % player.sheet.stepFrames.count]

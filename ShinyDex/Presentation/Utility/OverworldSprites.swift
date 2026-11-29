@@ -83,7 +83,7 @@ enum OverworldSprites {
 
     enum Scenery: String, CaseIterable {
         case forest
-        case ecruteak
+        case fall = "ecruteak"
         case snow
         case route
         case meadow
@@ -92,12 +92,13 @@ enum OverworldSprites {
         case beach
         case cave
         case town
+        case tour
         case none
 
         var title: String {
             switch self {
             case .forest: return "Forest"
-            case .ecruteak: return "Ecruteak"
+            case .fall: return "Fall"
             case .snow: return "Snow"
             case .route: return "Route"
             case .meadow: return "Meadow"
@@ -106,15 +107,19 @@ enum OverworldSprites {
             case .beach: return "Beach"
             case .cave: return "Cave"
             case .town: return "Town"
+            case .tour: return "Tour"
             case .none: return "None"
             }
+        }
+
+        fileprivate var artName: String {
+            return self == .fall ? "fall" : rawValue
         }
 
         fileprivate func makeArt() -> SceneryArt {
             let image = { (name: String) in UIImage(named: name) }
             let images = { (names: [String]) in names.compactMap { UIImage(named: $0) } }
             let grass = image("scenery-route-ground")
-            let pondWater = image("scenery-lake-water")
             var art = SceneryArt()
             switch self {
             case .forest:
@@ -130,12 +135,12 @@ enum OverworldSprites {
                 art.belowPath = image("scenery-forest-ground")
                 art.belowPathRows = 1
                 art.weather = .fireflies
-            case .none, .ecruteak:
+            case .none, .tour, .fall:
                 art.backdrop = grass
                 art.backdropRows = 1
                 art.belowPath = grass
                 art.belowPathRows = 1
-                if self == .ecruteak {
+                if self == .fall {
                     art.trees = images(["tree-ecruteak-gold", "tree-ecruteak-gold", "tree-ecruteak-red"])
                     art.path = image("scenery-road-ecruteak")
                     art.pathTopEdge = image("scenery-edge-ecruteak-top")
@@ -152,9 +157,11 @@ enum OverworldSprites {
                                     "scenery-town-red", "scenery-town-thatch", "scenery-town-center", "scenery-town-mart"])
                 art.treesStandOnBackdrop = true
                 art.treeSpacing = 14
+                art.treeDepthSteps = [0, 8, 15]
+                art.treeWobble = 0
                 art.farTrees = images(["tree-heartgoldsoulsilver"])
                 art.backdrop = grass
-                art.backdropRows = 1
+                art.backdropRows = 2
                 art.path = image("scenery-road-dirt")
                 art.pathTopEdge = image("scenery-edge-dirt-top")
                 art.pathBottomEdge = image("scenery-edge-dirt-bottom")
@@ -166,7 +173,7 @@ enum OverworldSprites {
                 art.backdropRows = 2
                 art.path = image("scenery-snow-ground")
                 art.belowPath = image("scenery-snow-ground")
-                art.belowPathRows = 1
+                art.belowPathRows = 4
                 art.pathEdgeProps = images(["scenery-snow-clump", "scenery-snow-clump-small"])
                 art.weather = .snow
             case .route:
@@ -204,23 +211,23 @@ enum OverworldSprites {
                 art.belowPath = grass
                 art.belowPathRows = 1
             case .bridge:
-                art.backdrop = pondWater
+                art.backdrop = image("scenery-lake-deep")
                 art.backdropRows = 3
                 art.backdropParallax = 0.6
                 art.backdropDrift = 3
-                art.backdropSparkle = image("scenery-lake-sparkle")
+                art.backdropSparkle = image("scenery-lake-deep-sparkle")
                 art.backdropScatter = images(["scenery-bridge-rock"])
                 art.backdropScatterChance = 12
                 art.backdropScatterDrifts = false
                 art.path = image("scenery-bridge-logs")
                 art.pathTopEdge = image("scenery-edge-logs-top")
                 art.pathBottomEdge = image("scenery-edge-logs-bottom")
-                art.belowPath = pondWater
+                art.belowPath = image("scenery-lake-deep")
                 art.belowPathRows = 2
                 art.belowPathFlows = true
             case .beach:
                 art.backdrop = image("scenery-beach-sea")
-                art.backdropRows = 2
+                art.backdropRows = 3
                 art.backdropBottomEdge = image("scenery-edge-shore")
                 art.backdropParallax = 0.6
                 art.backdropDrift = 6
@@ -229,10 +236,10 @@ enum OverworldSprites {
                 art.path = image("scenery-beach-sand")
                 art.pathEdgeProps = images(["scenery-beach-grass"])
                 art.belowPath = image("scenery-beach-sand")
-                art.belowPathRows = 1
+                art.belowPathRows = 2
             case .cave:
                 art.backdrop = image("scenery-cave-wall")
-                art.backdropRows = 3
+                art.backdropRows = 6
                 art.backdropTop = image("scenery-cave-wall-top")
                 art.backdropProps = images(["scenery-cave-shrub", "scenery-cave-shrub", "scenery-cave-shrub", "scenery-cave-rock"])
                 art.shadesBackdropBase = true
@@ -251,6 +258,9 @@ enum OverworldSprites {
         var treesAreDense = false
         var treesStandOnBackdrop = false
         var treeSpacing: CGFloat? = nil
+        var treeDepthSteps: [CGFloat] = [0, -4, -8, -2, -10, -6]
+        var farTreeDepthSteps: [CGFloat] = [0, -5, -10, -3, -8]
+        var treeWobble = 4
         var farTrees = [UIImage]()
         var backdrop: UIImage? = nil
         var backdropRows = 0
@@ -274,13 +284,31 @@ enum OverworldSprites {
         var belowPathRows = 0
         var belowPathFlows = false
         var weather = Weather.clear
+        var entrance = SceneryEntranceArt()
     }
+
+    struct SceneryEntranceArt {
+        var upper: UIImage? = nil
+        var path: UIImage? = nil
+        var lower: UIImage? = nil
+
+        init() {}
+
+        init(from previous: Scenery, to next: Scenery) {
+            let name = "scenery-entrance-\(previous.artName)-\(next.artName)"
+            upper = UIImage(named: "\(name)-upper")
+            path = UIImage(named: "\(name)-path")
+            lower = UIImage(named: "\(name)-lower")
+        }
+    }
+
+    fileprivate static let tourOrder: [Scenery] = [.town, .route, .meadow, .forest, .fall, .lakeside, .bridge, .beach, .cave, .snow]
 
     static func findSceneries(for game: Games) -> [Scenery] {
         switch findPlayerStyle(of: game) {
-        case "heartgoldsoulsilver": return [.forest, .town, .ecruteak, .snow, .route, .meadow, .lakeside, .bridge, .beach, .cave, .none]
-        case "diamondpearl", "platinum": return [.snow, .town, .route, .meadow, .lakeside, .bridge, .beach, .cave, .none]
-        case "rubysapphire", "emerald", "fireredleafgreen": return [.forest, .town, .route, .meadow, .lakeside, .bridge, .beach, .cave, .ecruteak, .snow, .none]
+        case "heartgoldsoulsilver": return [.forest, .town, .fall, .snow, .route, .meadow, .lakeside, .bridge, .beach, .cave, .tour, .none]
+        case "diamondpearl", "platinum": return [.snow, .town, .fall, .route, .meadow, .lakeside, .bridge, .beach, .cave, .tour, .none]
+        case "rubysapphire", "emerald", "fireredleafgreen": return [.forest, .town, .route, .meadow, .lakeside, .bridge, .beach, .cave, .fall, .snow, .tour, .none]
         default: return []
         }
     }
@@ -288,6 +316,23 @@ enum OverworldSprites {
     static func makeSceneryArt(game: Games, scenery: Scenery) -> SceneryArt {
         guard findSceneries(for: game).contains(scenery) else { return SceneryArt() }
         return scenery.makeArt()
+    }
+
+    static func makeSceneryArts(game: Games, scenery: Scenery) -> [SceneryArt] {
+        guard scenery == .tour else { return [makeSceneryArt(game: game, scenery: scenery)] }
+        let sceneries = findTourSceneries(for: game)
+        return sceneries.enumerated().map { index, scenery in
+            var art = scenery.makeArt()
+            if index > 0 {
+                art.entrance = SceneryEntranceArt(from: sceneries[index - 1], to: scenery)
+            }
+            return art
+        }
+    }
+
+    static func findTourSceneries(for game: Games) -> [Scenery] {
+        let available = findSceneries(for: game)
+        return tourOrder.filter { available.contains($0) }
     }
 
     fileprivate static func findPlayerStyle(of game: Games) -> String? {

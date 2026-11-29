@@ -19,8 +19,9 @@ final class PlaybackGroundView: UIView {
     var pathBottom: CGFloat = 0
     var scrollDistance: CGFloat = 0
     var elapsed: CFTimeInterval = 0
-    var art = OverworldSprites.SceneryArt()
-
+    var sceneries = [OverworldSprites.SceneryArt()]
+    var sceneryLength: CGFloat = 0
+    fileprivate var art = OverworldSprites.SceneryArt()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -35,23 +36,112 @@ final class PlaybackGroundView: UIView {
 
     override func draw(_ rect: CGRect) {
         guard let context = UIGraphicsGetCurrentContext(), pathBottom > pathTop else { return }
-        drawScenery(in: context)
+        context.interpolationQuality = .none
+        for index in sceneries.indices {
+            let span = findSpan(of: index)
+            guard isVisible(span) else { continue }
+            art = sceneries[index]
+            drawFarTreeRow(in: context, groundLine: findTreeLine(), span: span)
+        }
+        for index in sceneries.indices {
+            let span = findSpan(of: index)
+            guard isVisible(span) else { continue }
+            art = sceneries[index]
+            drawScenery(in: context, span: span)
+        }
+        for index in sceneries.indices.dropFirst() {
+            drawEntrance(sceneries[index].entrance, at: findSceneryStart(of: index))
+        }
     }
 
-    fileprivate func drawScenery(in context: CGContext) {
-        let tile = PlaybackGroundView.tileSize * pixelScale
+    func findWeatherTransition() -> (from: OverworldSprites.Weather, to: OverworldSprites.Weather, progress: CGFloat) {
+        guard let first = sceneries.first else { return (.clear, .clear, 1) }
+        guard sceneries.count > 1, sceneryLength > 0, bounds.width > 0 else { return (first.weather, first.weather, 1) }
+        let distanceToRightEdge = scrollDistance + bounds.width
+        let index = min(max(Int((distanceToRightEdge / sceneryLength).rounded(.down)), 0), sceneries.count - 1)
+        let progress = min(max((distanceToRightEdge - CGFloat(index) * sceneryLength) / bounds.width, 0), 1)
+        return (sceneries[max(index - 1, 0)].weather, sceneries[index].weather, progress)
+    }
+
+    // MARK: Spans
+
+    fileprivate func findSpan(of index: Int) -> Range<CGFloat> {
+        return findSceneryStart(of: index)..<findSceneryStart(of: index + 1)
+    }
+
+    fileprivate func findSceneryStart(of index: Int) -> CGFloat {
+        guard index > 0 else { return -.infinity }
+        guard index < sceneries.count, sceneryLength > 0 else { return .infinity }
+        return snap(CGFloat(index) * sceneryLength - scrollDistance)
+    }
+
+    fileprivate func isVisible(_ span: Range<CGFloat>) -> Bool {
+        return span.upperBound > 0 && span.lowerBound < bounds.width
+    }
+
+    fileprivate func clip(_ context: CGContext, to span: Range<CGFloat>, draw: () -> Void) {
+        let left = max(span.lowerBound, -1)
+        let right = min(span.upperBound, bounds.width + 1)
+        context.saveGState()
+        context.clip(to: CGRect(x: left, y: bounds.minY, width: right - left, height: bounds.height))
+        draw()
+        context.restoreGState()
+    }
+
+    // MARK: Entrances
+
+    fileprivate func drawEntrance(_ entrance: OverworldSprites.SceneryEntranceArt, at seam: CGFloat) {
+        if let upper = entrance.upper {
+            let size = findDrawnSize(of: upper)
+            drawEntrancePiece(upper, in: CGRect(x: seam - size.width / 2, y: pathTop - size.height, width: size.width, height: size.height))
+        }
+        if let path = entrance.path {
+            let size = findDrawnSize(of: path)
+            drawTiles(path, in: CGRect(x: seam - size.width / 2, y: pathTop, width: size.width, height: pathBottom - pathTop), offset: size.width / 2 - seam)
+        }
+        if let lower = entrance.lower {
+            let size = findDrawnSize(of: lower)
+            drawEntrancePiece(lower, in: CGRect(x: seam - size.width / 2, y: pathBottom, width: size.width, height: size.height))
+        }
+    }
+
+    fileprivate func drawEntrancePiece(_ piece: UIImage, in rect: CGRect) {
+        guard rect.maxX > 0, rect.minX < bounds.width else { return }
+        piece.draw(in: CGRect(x: snap(rect.minX), y: snap(rect.minY), width: rect.width, height: rect.height))
+    }
+
+    fileprivate func snap(_ value: CGFloat) -> CGFloat {
+        let deviceScale = max(traitCollection.displayScale, 1)
+        return (value * deviceScale).rounded() / deviceScale
+    }
+
+    fileprivate func findDrawnSize(of image: UIImage) -> CGSize {
+        return CGSize(width: image.size.width * image.scale * pixelScale, height: image.size.height * image.scale * pixelScale)
+    }
+
+    // MARK: Scenery
+
+    fileprivate func findTreeLine() -> CGFloat {
         let line = max(pixelScale.rounded(), 1)
-        context.interpolationQuality = .none
-        let treeLine = pathTop - findBackdropHeight() + (art.backdrop == nil ? line : PlaybackGroundView.treeRootsInBackdrop * pixelScale)
+        return pathTop - findBackdropHeight() + (art.backdrop == nil ? line : PlaybackGroundView.treeRootsInBackdrop * pixelScale)
+    }
+
+    fileprivate func drawScenery(in context: CGContext, span: Range<CGFloat>) {
+        let treeLine = findTreeLine()
         let treesStandBehindBackdrop = art.backdrop != nil && !art.treesStandOnBackdrop
         if treesStandBehindBackdrop {
-            drawTreeRows(in: context, groundLine: treeLine)
+            drawNearTreeRow(in: context, groundLine: treeLine, span: span)
         }
-        drawBackdrop(in: context)
+        clip(context, to: span) { drawBackdrop(in: context) }
         if !treesStandBehindBackdrop {
-            drawTreeRows(in: context, groundLine: treeLine)
+            drawNearTreeRow(in: context, groundLine: treeLine, span: span)
         }
+        clip(context, to: span) { drawGround(in: context) }
+    }
 
+    fileprivate func drawGround(in context: CGContext) {
+        let tile = PlaybackGroundView.tileSize * pixelScale
+        let line = max(pixelScale.rounded(), 1)
         drawBackdropBottomEdge()
         drawBackdropProps(in: context, line: line)
         if let path = art.path {
@@ -71,7 +161,7 @@ final class PlaybackGroundView: UIView {
         let firstTile = Int((scrollDistance / tile).rounded(.down))
         let lastTile = firstTile + Int((bounds.width / tile).rounded(.up)) + 1
         for worldTile in firstTile...lastTile {
-            let x = (CGFloat(worldTile) * tile - scrollDistance).rounded()
+            let x = snap(CGFloat(worldTile) * tile - scrollDistance)
             Color.surfaceRaised.setFill()
             context.fill(CGRect(x: x, y: pathTop + line, width: line, height: pathBottom - pathTop - line * 2))
             let pattern = (worldTile &* 2654435761) & 0xFFFF
@@ -84,14 +174,18 @@ final class PlaybackGroundView: UIView {
         }
     }
 
-    fileprivate func drawTreeRows(in context: CGContext, groundLine: CGFloat) {
+    fileprivate func drawFarTreeRow(in context: CGContext, groundLine: CGFloat, span: Range<CGFloat>) {
         let farRise = art.treesAreDense ? PlaybackGroundView.denseFarTreeRise : PlaybackGroundView.farTreeRise
         let hasOwnFarRow = !art.farTrees.isEmpty
         drawSpriteTreeRow(hasOwnFarRow ? art.farTrees : art.trees, in: context, scroll: scrollDistance * PlaybackGroundView.farTreeParallax,
                           bottom: groundLine - farRise * pixelScale, alpha: art.treesAreDense || hasOwnFarRow ? PlaybackGroundView.denseFarTreeAlpha : PlaybackGroundView.farTreeAlpha,
-                          seed: 7, spacing: -PlaybackGroundView.spriteTreeOverlap, leavesGaps: !art.treesAreDense && !hasOwnFarRow)
+                          seed: 7, spacing: -PlaybackGroundView.spriteTreeOverlap, leavesGaps: !art.treesAreDense && !hasOwnFarRow, span: span,
+                          depthSteps: art.farTreeDepthSteps, wobble: art.treeWobble)
+    }
+
+    fileprivate func drawNearTreeRow(in context: CGContext, groundLine: CGFloat, span: Range<CGFloat>) {
         drawSpriteTreeRow(art.trees, in: context, scroll: scrollDistance, bottom: groundLine, alpha: 1, seed: 0,
-                          spacing: art.treeSpacing ?? -PlaybackGroundView.spriteTreeOverlap, leavesGaps: !art.treesAreDense)
+                          spacing: art.treeSpacing ?? -PlaybackGroundView.spriteTreeOverlap, leavesGaps: !art.treesAreDense, span: span, depthSteps: art.treeDepthSteps, wobble: art.treeWobble)
     }
 
     fileprivate func findBackdropHeight() -> CGFloat {
@@ -147,7 +241,7 @@ final class PlaybackGroundView: UIView {
                 let phase = CGFloat(pattern % 628) / 100
                 let alpha = max(sin(CGFloat(elapsed) * 2 + phase), 0)
                 guard alpha > 0.05 else { continue }
-                let x = (CGFloat(column) * tile - offset).rounded()
+                let x = snap(CGFloat(column) * tile - offset)
                 sparkle.draw(in: CGRect(x: x, y: band.minY + CGFloat(row) * tile, width: tile, height: tile), blendMode: .normal, alpha: alpha)
             }
         }
@@ -166,9 +260,9 @@ final class PlaybackGroundView: UIView {
                 let image = art.backdropScatter[(pattern >> 9) % art.backdropScatter.count]
                 let size = CGSize(width: image.size.width * image.scale * pixelScale, height: image.size.height * image.scale * pixelScale)
                 let jitter = CGPoint(x: CGFloat((pattern >> 3) % 7) - 3, y: CGFloat((pattern >> 6) % 5) - 2)
-                let x = (CGFloat(column) * tile - offset + jitter.x * pixelScale).rounded()
+                let x = snap(CGFloat(column) * tile - offset + jitter.x * pixelScale)
                 let centeredY = band.minY + CGFloat(row) * tile + (tile - size.height) / 2 + jitter.y * pixelScale
-                let y = min(max(centeredY, band.minY), band.maxY - size.height).rounded()
+                let y = snap(min(max(centeredY, band.minY), band.maxY - size.height))
                 image.draw(in: CGRect(x: x, y: y, width: size.width, height: size.height))
             }
         }
@@ -191,7 +285,7 @@ final class PlaybackGroundView: UIView {
     fileprivate func drawStrip(_ strip: UIImage?, centeredOn y: CGFloat, offset: CGFloat) {
         guard let strip = strip else { return }
         let height = strip.size.height * strip.scale * pixelScale
-        drawTiles(strip, in: CGRect(x: 0, y: (y - height / 2).rounded(), width: bounds.width, height: height), offset: offset)
+        drawTiles(strip, in: CGRect(x: 0, y: snap(y - height / 2), width: bounds.width, height: height), offset: offset)
     }
 
     fileprivate func drawBackdropProps(in context: CGContext, line: CGFloat) {
@@ -205,7 +299,7 @@ final class PlaybackGroundView: UIView {
             guard pattern % 3 == 0 else { continue }
             let prop = art.backdropProps[(pattern >> 9) % art.backdropProps.count]
             let size = CGSize(width: prop.size.width * prop.scale * pixelScale, height: prop.size.height * prop.scale * pixelScale)
-            let x = (CGFloat(slot) * step - scroll + CGFloat(pattern % 7) * pixelScale).rounded()
+            let x = snap(CGFloat(slot) * step - scroll + CGFloat(pattern % 7) * pixelScale)
             prop.draw(in: CGRect(x: x, y: pathTop + line - size.height, width: size.width, height: size.height))
         }
     }
@@ -230,7 +324,7 @@ final class PlaybackGroundView: UIView {
             guard pattern % 4 == 0 else { continue }
             let prop = art.pathEdgeProps[(pattern >> 9) % art.pathEdgeProps.count]
             let size = CGSize(width: prop.size.width * prop.scale * pixelScale, height: prop.size.height * prop.scale * pixelScale)
-            let x = (CGFloat(slot) * tile - scrollDistance).rounded()
+            let x = snap(CGFloat(slot) * tile - scrollDistance)
             let y = (pattern & 1) == 0 ? pathTop : pathBottom - size.height
             prop.draw(in: CGRect(x: x, y: y, width: size.width, height: size.height))
         }
@@ -245,7 +339,7 @@ final class PlaybackGroundView: UIView {
         let startX = -(offset.truncatingRemainder(dividingBy: size.width) + size.width).truncatingRemainder(dividingBy: size.width)
         var y = rect.minY
         while y < rect.maxY {
-            var x = startX.rounded()
+            var x = snap(startX)
             while x < rect.maxX {
                 image.draw(in: CGRect(x: x, y: y, width: size.width, height: size.height))
                 x += size.width
@@ -258,7 +352,7 @@ final class PlaybackGroundView: UIView {
     // MARK: Trees
 
     fileprivate func drawSpriteTreeRow(_ trees: [UIImage], in context: CGContext, scroll: CGFloat, bottom: CGFloat, alpha: CGFloat, seed: Int,
-                                       spacing: CGFloat, leavesGaps: Bool) {
+                                       spacing: CGFloat, leavesGaps: Bool, span: Range<CGFloat>, depthSteps: [CGFloat] = [0], wobble: Int = 0) {
         guard !trees.isEmpty else { return }
         let widest = trees.map { $0.size.width * $0.scale }.max() ?? 0
         let step = (widest + spacing) * pixelScale
@@ -266,14 +360,21 @@ final class PlaybackGroundView: UIView {
         let first = Int((scroll / step).rounded(.down)) - 1
         let last = first + Int((bounds.width / step).rounded(.up)) + 2
         context.interpolationQuality = .none
+        var placements = [(tree: UIImage, frame: CGRect)]()
         for slot in first...last {
             let pattern = ((slot &+ seed) &* 2654435761) & 0xFFFF
             guard !leavesGaps || pattern % 5 != 0 else { continue }
             let tree = trees[(pattern >> 9) % trees.count]
             let size = CGSize(width: tree.size.width * tree.scale * pixelScale, height: tree.size.height * tree.scale * pixelScale)
-            let x = (CGFloat(slot) * step - scroll + (widest * pixelScale - size.width) / 2).rounded()
-            let y = bottom + PlaybackGroundView.spriteTreeRootDepth * pixelScale - size.height
-            tree.draw(in: CGRect(x: x, y: y, width: size.width, height: size.height), blendMode: .normal, alpha: alpha)
+            let shift = CGFloat(PlaybackGroundView.mix(slot &* 31 &+ seed) % (wobble * 2 + 1) - wobble) * pixelScale
+            let x = snap(CGFloat(slot) * step - scroll + (widest * pixelScale - size.width) / 2 + shift)
+            guard span.contains(x + size.width / 2) else { continue }
+            let depth = depthSteps[PlaybackGroundView.mix(slot &+ seed) % max(depthSteps.count, 1)]
+            let y = bottom + (PlaybackGroundView.spriteTreeRootDepth + depth) * pixelScale - size.height
+            placements.append((tree, CGRect(x: x, y: y, width: size.width, height: size.height)))
+        }
+        for placement in placements.sorted(by: { ($0.frame.maxY, $0.frame.minX) < ($1.frame.maxY, $1.frame.minX) }) {
+            placement.tree.draw(in: placement.frame, blendMode: .normal, alpha: alpha)
         }
     }
 
