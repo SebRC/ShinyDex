@@ -61,6 +61,7 @@ enum AchievementKind: Hashable {
     case blackout
     case nicknamer
     case archivist
+    case sceneStealer
 
     case byTheBook
     case modernClassic

@@ -14,5 +14,6 @@ struct AchievementFacts {
     var completedBingoLineCount = 0
     var blackoutBoardCount = 0
     var hasAutomaticBackups = false
+    var hasChangedPlaybackSettings = false
     var calendar = Calendar.current
 }

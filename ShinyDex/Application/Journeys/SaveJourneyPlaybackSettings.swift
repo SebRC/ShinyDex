@@ -20,5 +20,6 @@ final class SaveJourneyPlaybackSettingsHandler {
         keyValueStore.setString(settings.weather, forKey: JourneyPlaybackKeys.makeWeatherKey(for: id))
         keyValueStore.set(!settings.showsCrown, forKey: JourneyPlaybackKeys.makeHidesCrownKey(for: id))
         keyValueStore.set(!settings.includesPhases, forKey: JourneyPlaybackKeys.makeExcludesPhasesKey(for: id))
+        keyValueStore.set(true, forKey: JourneyPlaybackKeys.hasChangedSettings)
     }
 }

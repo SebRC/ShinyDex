@@ -21,9 +21,6 @@ final class PlaybackGroundView: UIView {
     var elapsed: CFTimeInterval = 0
     var art = OverworldSprites.SceneryArt()
 
-    fileprivate var treeImages: [UIImage] {
-        return art.trees
-    }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -46,11 +43,12 @@ final class PlaybackGroundView: UIView {
         let line = max(pixelScale.rounded(), 1)
         context.interpolationQuality = .none
         let treeLine = pathTop - findBackdropHeight() + (art.backdrop == nil ? line : PlaybackGroundView.treeRootsInBackdrop * pixelScale)
-        if art.backdrop != nil {
+        let treesStandBehindBackdrop = art.backdrop != nil && !art.treesStandOnBackdrop
+        if treesStandBehindBackdrop {
             drawTreeRows(in: context, groundLine: treeLine)
         }
         drawBackdrop(in: context)
-        if art.backdrop == nil {
+        if !treesStandBehindBackdrop {
             drawTreeRows(in: context, groundLine: treeLine)
         }
 
@@ -77,7 +75,7 @@ final class PlaybackGroundView: UIView {
             Color.surfaceRaised.setFill()
             context.fill(CGRect(x: x, y: pathTop + line, width: line, height: pathBottom - pathTop - line * 2))
             let pattern = (worldTile &* 2654435761) & 0xFFFF
-            if treeImages.isEmpty && art.backdrop == nil && pattern % 3 == 0 {
+            if art.trees.isEmpty && art.backdrop == nil && pattern % 3 == 0 {
                 drawTuft(in: context, at: CGPoint(x: x + tile / 2, y: pathTop - tile / 2))
             }
             if pattern % 5 == 1 {
@@ -88,9 +86,12 @@ final class PlaybackGroundView: UIView {
 
     fileprivate func drawTreeRows(in context: CGContext, groundLine: CGFloat) {
         let farRise = art.treesAreDense ? PlaybackGroundView.denseFarTreeRise : PlaybackGroundView.farTreeRise
-        drawTreeRow(in: context, scroll: scrollDistance * PlaybackGroundView.farTreeParallax, bottom: groundLine - farRise * pixelScale,
-                    alpha: art.treesAreDense ? PlaybackGroundView.denseFarTreeAlpha : PlaybackGroundView.farTreeAlpha, seed: 7)
-        drawTreeRow(in: context, scroll: scrollDistance, bottom: groundLine, alpha: 1, seed: 0)
+        let hasOwnFarRow = !art.farTrees.isEmpty
+        drawSpriteTreeRow(hasOwnFarRow ? art.farTrees : art.trees, in: context, scroll: scrollDistance * PlaybackGroundView.farTreeParallax,
+                          bottom: groundLine - farRise * pixelScale, alpha: art.treesAreDense || hasOwnFarRow ? PlaybackGroundView.denseFarTreeAlpha : PlaybackGroundView.farTreeAlpha,
+                          seed: 7, spacing: -PlaybackGroundView.spriteTreeOverlap, leavesGaps: !art.treesAreDense && !hasOwnFarRow)
+        drawSpriteTreeRow(art.trees, in: context, scroll: scrollDistance, bottom: groundLine, alpha: 1, seed: 0,
+                          spacing: art.treeSpacing ?? -PlaybackGroundView.spriteTreeOverlap, leavesGaps: !art.treesAreDense)
     }
 
     fileprivate func findBackdropHeight() -> CGFloat {
@@ -256,24 +257,21 @@ final class PlaybackGroundView: UIView {
 
     // MARK: Trees
 
-    fileprivate func drawTreeRow(in context: CGContext, scroll: CGFloat, bottom: CGFloat, alpha: CGFloat, seed: Int) {
-        guard !treeImages.isEmpty else { return }
-        drawSpriteTreeRow(treeImages, in: context, scroll: scroll, bottom: bottom, alpha: alpha, seed: seed)
-    }
-
-    fileprivate func drawSpriteTreeRow(_ trees: [UIImage], in context: CGContext, scroll: CGFloat, bottom: CGFloat, alpha: CGFloat, seed: Int) {
+    fileprivate func drawSpriteTreeRow(_ trees: [UIImage], in context: CGContext, scroll: CGFloat, bottom: CGFloat, alpha: CGFloat, seed: Int,
+                                       spacing: CGFloat, leavesGaps: Bool) {
+        guard !trees.isEmpty else { return }
         let widest = trees.map { $0.size.width * $0.scale }.max() ?? 0
-        let step = (widest - PlaybackGroundView.spriteTreeOverlap) * pixelScale
+        let step = (widest + spacing) * pixelScale
         guard step > 0 else { return }
         let first = Int((scroll / step).rounded(.down)) - 1
         let last = first + Int((bounds.width / step).rounded(.up)) + 2
         context.interpolationQuality = .none
         for slot in first...last {
             let pattern = ((slot &+ seed) &* 2654435761) & 0xFFFF
-            guard art.treesAreDense || pattern % 5 != 0 else { continue }
+            guard !leavesGaps || pattern % 5 != 0 else { continue }
             let tree = trees[(pattern >> 9) % trees.count]
             let size = CGSize(width: tree.size.width * tree.scale * pixelScale, height: tree.size.height * tree.scale * pixelScale)
-            let x = (CGFloat(slot) * step - scroll).rounded()
+            let x = (CGFloat(slot) * step - scroll + (widest * pixelScale - size.width) / 2).rounded()
             let y = bottom + PlaybackGroundView.spriteTreeRootDepth * pixelScale - size.height
             tree.draw(in: CGRect(x: x, y: y, width: size.width, height: size.height), blendMode: .normal, alpha: alpha)
         }

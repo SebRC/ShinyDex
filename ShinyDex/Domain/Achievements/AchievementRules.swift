@@ -210,7 +210,8 @@ enum AchievementRules {
             Achievement(kind: .bingo, category: .features, targets: [1], value: facts.completedBingoLineCount),
             Achievement(kind: .blackout, category: .features, targets: [1], value: facts.blackoutBoardCount),
             makeTieredByDistinct(.nicknamer, .features, targets: [10], context.caught.filter { $0.nickname != nil }) { $0.id },
-            Achievement(kind: .archivist, category: .features, targets: [1], value: facts.hasAutomaticBackups ? 1 : 0)
+            Achievement(kind: .archivist, category: .features, targets: [1], value: facts.hasAutomaticBackups ? 1 : 0),
+            Achievement(kind: .sceneStealer, category: .features, targets: [1], value: facts.hasChangedPlaybackSettings ? 1 : 0)
         ]
     }
 
