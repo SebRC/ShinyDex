@@ -449,16 +449,21 @@
 		B1B60A00000000000000000A /* GetBingoBoards.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1B60A000000000000000009 /* GetBingoBoards.swift */; };
 		B1B60A0000000000000000F2 /* GetLinkableBingoCatches.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1B60A0000000000000000F1 /* GetLinkableBingoCatches.swift */; };
 		B1B60A00000000000000000C /* GetBingoBoardDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1B60A00000000000000000B /* GetBingoBoardDetails.swift */; };
+		0AA917801F70AE4030DE0702 /* GetBingoReplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AA917801F70AE4030DE0701 /* GetBingoReplay.swift */; };
 		B1B60A00000000000000000E /* CreateBingoBoard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1B60A00000000000000000D /* CreateBingoBoard.swift */; };
 		B1B60A000000000000000010 /* UpdateBingoBoard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1B60A00000000000000000F /* UpdateBingoBoard.swift */; };
 		B1B60A000000000000000012 /* DeleteBingoBoard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1B60A000000000000000011 /* DeleteBingoBoard.swift */; };
 		B1B60A000000000000000014 /* CoreDataBingoBoardRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1B60A000000000000000013 /* CoreDataBingoBoardRepository.swift */; };
 		B1B60A000000000000000016 /* BingoBoardsTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1B60A000000000000000015 /* BingoBoardsTVC.swift */; };
 		B1B60A000000000000000018 /* BingoBoardVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1B60A000000000000000017 /* BingoBoardVC.swift */; };
+		0D6D284B31DA2160DBCF4402 /* BingoPlaybackVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D6D284B31DA2160DBCF4401 /* BingoPlaybackVC.swift */; };
 		B1B60A00000000000000001B /* BingoSquareCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1B60A00000000000000001A /* BingoSquareCell.swift */; };
+		051120BA7C1BAC6FC8EA1D02 /* BingoPlaybackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 051120BA7C1BAC6FC8EA1D01 /* BingoPlaybackView.swift */; };
+		46592D67B41A3698010A3402 /* BingoSparkleBurstView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46592D67B41A3698010A3401 /* BingoSparkleBurstView.swift */; };
 		B1B60A00000000000000001D /* BingoProgressText.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1B60A00000000000000001C /* BingoProgressText.swift */; };
 		B1B60A00000000000000001F /* BingoBoardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1B60A00000000000000001E /* BingoBoardTests.swift */; };
 		B1B60A000000000000000021 /* BingoHandlerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1B60A000000000000000020 /* BingoHandlerTests.swift */; };
+		B4B309B88478D421E2FA8B02 /* BingoReplayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4B309B88478D421E2FA8B01 /* BingoReplayTests.swift */; };
 		BAC0B0000000000000000002 /* Backup.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAC0B0000000000000000001 /* Backup.swift */; };
 		BAC0B0000000000000000004 /* BackupRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAC0B0000000000000000003 /* BackupRepository.swift */; };
 		BAC0B0000000000000000006 /* BackupDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAC0B0000000000000000005 /* BackupDocument.swift */; };
@@ -995,16 +1000,21 @@
 		B1B60A000000000000000009 /* GetBingoBoards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetBingoBoards.swift; sourceTree = "<group>"; };
 		B1B60A0000000000000000F1 /* GetLinkableBingoCatches.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetLinkableBingoCatches.swift; sourceTree = "<group>"; };
 		B1B60A00000000000000000B /* GetBingoBoardDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetBingoBoardDetails.swift; sourceTree = "<group>"; };
+		0AA917801F70AE4030DE0701 /* GetBingoReplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetBingoReplay.swift; sourceTree = "<group>"; };
 		B1B60A00000000000000000D /* CreateBingoBoard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateBingoBoard.swift; sourceTree = "<group>"; };
 		B1B60A00000000000000000F /* UpdateBingoBoard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateBingoBoard.swift; sourceTree = "<group>"; };
 		B1B60A000000000000000011 /* DeleteBingoBoard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteBingoBoard.swift; sourceTree = "<group>"; };
 		B1B60A000000000000000013 /* CoreDataBingoBoardRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreDataBingoBoardRepository.swift; sourceTree = "<group>"; };
 		B1B60A000000000000000015 /* BingoBoardsTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BingoBoardsTVC.swift; sourceTree = "<group>"; };
 		B1B60A000000000000000017 /* BingoBoardVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BingoBoardVC.swift; sourceTree = "<group>"; };
+		0D6D284B31DA2160DBCF4401 /* BingoPlaybackVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BingoPlaybackVC.swift; sourceTree = "<group>"; };
 		B1B60A00000000000000001A /* BingoSquareCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BingoSquareCell.swift; sourceTree = "<group>"; };
+		051120BA7C1BAC6FC8EA1D01 /* BingoPlaybackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BingoPlaybackView.swift; sourceTree = "<group>"; };
+		46592D67B41A3698010A3401 /* BingoSparkleBurstView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BingoSparkleBurstView.swift; sourceTree = "<group>"; };
 		B1B60A00000000000000001C /* BingoProgressText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BingoProgressText.swift; sourceTree = "<group>"; };
 		B1B60A00000000000000001E /* BingoBoardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BingoBoardTests.swift; sourceTree = "<group>"; };
 		B1B60A000000000000000020 /* BingoHandlerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BingoHandlerTests.swift; sourceTree = "<group>"; };
+		B4B309B88478D421E2FA8B01 /* BingoReplayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BingoReplayTests.swift; sourceTree = "<group>"; };
 		B1B60A000000000000000022 /* ShinyDex 8.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 8.xcdatamodel"; sourceTree = "<group>"; };
 		F0E3D9000000000000000001 /* ShinyDex 9.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 9.xcdatamodel"; sourceTree = "<group>"; };
 		F0E3D9000000000000000002 /* ShinyDex 10.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 10.xcdatamodel"; sourceTree = "<group>"; };
@@ -1652,6 +1662,7 @@
 				BAC0B0000000000000000013 /* BackupHandlerTests.swift */,
 				BAC0B0000000000000000015 /* BackupPersistenceTests.swift */,
 				B1B60A000000000000000020 /* BingoHandlerTests.swift */,
+				B4B309B88478D421E2FA8B01 /* BingoReplayTests.swift */,
 				B1B60A00000000000000001E /* BingoBoardTests.swift */,
 				96C3CB6926618B620090186E /* PopupHandlerTests.swift */,
 				8E683F8307A3C372FA0F24CA /* CatchRulesTests.swift */,
@@ -2014,6 +2025,7 @@
 				B28800000000000000000C01 /* PlaybackSettingsVC.swift */,
 				0DD551700000000000000006 /* OddsSimulatorVC.swift */,
 				B1B60A000000000000000017 /* BingoBoardVC.swift */,
+				0D6D284B31DA2160DBCF4401 /* BingoPlaybackVC.swift */,
 				B10C0A000000000000005806 /* CatchStatsVC.swift */,
 				B28700000000000000000C01 /* CatchReportVC.swift */,
 				B27300000000000000000003 /* BattleReadinessVC.swift */,
@@ -2082,6 +2094,7 @@
 				B1B60A00000000000000000F /* UpdateBingoBoard.swift */,
 				B1B60A00000000000000000D /* CreateBingoBoard.swift */,
 				B1B60A00000000000000000B /* GetBingoBoardDetails.swift */,
+				0AA917801F70AE4030DE0701 /* GetBingoReplay.swift */,
 				B1B60A0000000000000000F1 /* GetLinkableBingoCatches.swift */,
 				B1B60A000000000000000009 /* GetBingoBoards.swift */,
 				B1B60A000000000000000007 /* BingoDTOs.swift */,
@@ -2095,6 +2108,8 @@
 			children = (
 				B1B60A00000000000000001C /* BingoProgressText.swift */,
 				B1B60A00000000000000001A /* BingoSquareCell.swift */,
+				051120BA7C1BAC6FC8EA1D01 /* BingoPlaybackView.swift */,
+				46592D67B41A3698010A3401 /* BingoSparkleBurstView.swift */,
 			);
 			name = Bingo;
 			path = Bingo;
@@ -2352,6 +2367,7 @@
 				BAC0B0000000000000000014 /* BackupHandlerTests.swift in Sources */,
 				BAC0B0000000000000000016 /* BackupPersistenceTests.swift in Sources */,
 				B1B60A000000000000000021 /* BingoHandlerTests.swift in Sources */,
+				B4B309B88478D421E2FA8B02 /* BingoReplayTests.swift in Sources */,
 				B1B60A00000000000000001F /* BingoBoardTests.swift in Sources */,
 				966B1ED426542D4000DF1FE0 /* SwitchStateServiceTests.swift in Sources */,
 				3E36A1E39062B67E59018BAE /* CatchRulesTests.swift in Sources */,
@@ -2571,13 +2587,17 @@
 				BAC0B0000000000000000012 /* BackupSettingsView.swift in Sources */,
 				B1B60A00000000000000001D /* BingoProgressText.swift in Sources */,
 				B1B60A00000000000000001B /* BingoSquareCell.swift in Sources */,
+				051120BA7C1BAC6FC8EA1D02 /* BingoPlaybackView.swift in Sources */,
+				46592D67B41A3698010A3402 /* BingoSparkleBurstView.swift in Sources */,
 				B1B60A000000000000000018 /* BingoBoardVC.swift in Sources */,
+				0D6D284B31DA2160DBCF4402 /* BingoPlaybackVC.swift in Sources */,
 				B1B60A000000000000000016 /* BingoBoardsTVC.swift in Sources */,
 				B1B60A000000000000000014 /* CoreDataBingoBoardRepository.swift in Sources */,
 				B1B60A000000000000000012 /* DeleteBingoBoard.swift in Sources */,
 				B1B60A000000000000000010 /* UpdateBingoBoard.swift in Sources */,
 				B1B60A00000000000000000E /* CreateBingoBoard.swift in Sources */,
 				B1B60A00000000000000000C /* GetBingoBoardDetails.swift in Sources */,
+				0AA917801F70AE4030DE0702 /* GetBingoReplay.swift in Sources */,
 				B1B60A0000000000000000F2 /* GetLinkableBingoCatches.swift in Sources */,
 				B1B60A00000000000000000A /* GetBingoBoards.swift in Sources */,
 				B1B60A000000000000000008 /* BingoDTOs.swift in Sources */,

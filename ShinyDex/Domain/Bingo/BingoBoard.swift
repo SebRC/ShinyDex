@@ -131,10 +131,10 @@ class BingoBoard {
     }
 
     func findCompletedLines(in catchesById: [UUID: Catch]) -> [[Int]] {
-        return makeLines().filter { line in line.allSatisfy { findLinkedCatch(at: $0, in: catchesById) != nil } }
+        return findLines().filter { line in line.allSatisfy { findLinkedCatch(at: $0, in: catchesById) != nil } }
     }
 
-    private func makeLines() -> [[Int]] {
+    func findLines() -> [[Int]] {
         let side = size.rawValue
         let positions = Array(0..<side)
         let rows = positions.map { row in positions.map { row * side + $0 } }

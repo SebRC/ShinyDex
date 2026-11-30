@@ -12,6 +12,7 @@ class BingoBoardVC: UIViewController, UICollectionViewDataSource, UICollectionVi
     fileprivate lazy var collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
     fileprivate var shuffleButton: UIBarButtonItem!
     fileprivate var fillButton: UIBarButtonItem!
+    fileprivate var playButton: UIBarButtonItem!
 
     init?(container: AppContainer, boardId: BingoBoardID) {
         guard let board = container.getBingoBoardDetails.handle(GetBingoBoardDetailsQuery(boardId: boardId)) else { return nil }
@@ -33,7 +34,9 @@ class BingoBoardVC: UIViewController, UICollectionViewDataSource, UICollectionVi
         shuffleButton.accessibilityLabel = "Shuffle Pokémon into random squares"
         fillButton = UIBarButtonItem(image: UIImage(systemName: "plus"), style: .plain, target: self, action: #selector(fillPressed))
         fillButton.accessibilityLabel = "Add Pokémon to empty squares"
-        navigationItem.rightBarButtonItems = [fillButton, shuffleButton]
+        playButton = UIBarButtonItem(image: UIImage(systemName: "play.circle"), style: .plain, target: self, action: #selector(playPressed))
+        playButton.accessibilityLabel = "Play bingo replay"
+        navigationItem.rightBarButtonItems = [fillButton, shuffleButton, playButton]
         setUpLayout()
         render()
     }
@@ -107,6 +110,7 @@ class BingoBoardVC: UIViewController, UICollectionViewDataSource, UICollectionVi
         progressLabel.textColor = board.completedLineCount > 0 ? Color.accent : Color.textTertiary
         shuffleButton.isEnabled = board.filledCount > 1
         fillButton.isEnabled = board.emptyCount > 0
+        playButton.isEnabled = BingoPlaybackVC.canPlay(board)
         collectionView.reloadData()
     }
 
@@ -267,6 +271,11 @@ class BingoBoardVC: UIViewController, UICollectionViewDataSource, UICollectionVi
             self?.update(.fillEmptyCells(picked.map { $0.number }))
         }
         present(picker.wrapInSheet(), animated: true)
+    }
+
+    @objc fileprivate func playPressed() {
+        guard let playbackVC = BingoPlaybackVC(container: container, boardId: boardId) else { return }
+        present(playbackVC.wrapInSheet(), animated: true)
     }
 
     @objc fileprivate func shufflePressed() {
