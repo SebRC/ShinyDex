@@ -7,6 +7,21 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B29500000000000000B60002 /* SafariLeadControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29500000000000000B60001 /* SafariLeadControls.swift */; };
+		B29500000000000000D20002 /* SafariLead.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29500000000000000D20001 /* SafariLead.swift */; };
+		B29500000000000000B50002 /* GetSafariObjectGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29500000000000000B50001 /* GetSafariObjectGuide.swift */; };
+		B29500000000000000B40002 /* SafariObjectGuideVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29500000000000000B40001 /* SafariObjectGuideVC.swift */; };
+		B29500000000000000B30002 /* SafariZoneCells.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29500000000000000B30001 /* SafariZoneCells.swift */; };
+		B29500000000000000B20002 /* SafariZone+Display.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29500000000000000B20001 /* SafariZone+Display.swift */; };
+		B29500000000000000B10102 /* SafariAreaVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29500000000000000B10101 /* SafariAreaVC.swift */; };
+		B29500000000000000B10002 /* SafariZoneVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29500000000000000B10001 /* SafariZoneVC.swift */; };
+		B29500000000000000F10002 /* safariZone.json in Resources */ = {isa = PBXBuildFile; fileRef = B29500000000000000F10001 /* safariZone.json */; };
+		B29500000000000000E10002 /* SafariZoneEncountersLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29500000000000000E10001 /* SafariZoneEncountersLoader.swift */; };
+		B29500000000000000A10202 /* UpdateSafariZone.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29500000000000000A10201 /* UpdateSafariZone.swift */; };
+		B29500000000000000A10102 /* GetSafariZone.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29500000000000000A10101 /* GetSafariZone.swift */; };
+		B29500000000000000A10002 /* SafariZoneDTOs.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29500000000000000A10001 /* SafariZoneDTOs.swift */; };
+		B29500000000000000D10102 /* SafariZonePlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29500000000000000D10101 /* SafariZonePlan.swift */; };
+		B29500000000000000D10002 /* SafariZone.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29500000000000000D10001 /* SafariZone.swift */; };
 		B28400000000000000002002 /* TypeCoverageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28400000000000000002001 /* TypeCoverageView.swift */; };
 		B28400000000000000001202 /* GetTeamCandidates.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28400000000000000001201 /* GetTeamCandidates.swift */; };
 		B28400000000000000001102 /* GetTeam.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28400000000000000001101 /* GetTeam.swift */; };
@@ -320,6 +335,7 @@
 		96FC083C23EF59C000459450 /* PokeballModalVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96FC083823EF59C000459450 /* PokeballModalVC.swift */; };
 		976627DD6264F773CE23D3E8 /* MoveDTOs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9772D44DFCFD54C5311B8229 /* MoveDTOs.swift */; };
 		9822C69A72301A237CECF56C /* CatchHandlerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E4791FBB126AD2D6201BFBB /* CatchHandlerTests.swift */; };
+		B29500000000000000C1000002 /* SafariZoneTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29500000000000000C1000001 /* SafariZoneTests.swift */; };
 		B28700000000000000000D02 /* CatchReportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28700000000000000000D01 /* CatchReportTests.swift */; };
 		993B357F56E2584D447C1F0E /* MoveTypes+Colors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52BF1598857635BFEA82CBE0 /* MoveTypes+Colors.swift */; };
 		B10C0A000000000000005102 /* IndividualValues+Colors.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10C0A000000000000005902 /* IndividualValues+Colors.swift */; };
@@ -507,6 +523,21 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		B29500000000000000B60001 /* SafariLeadControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariLeadControls.swift; sourceTree = "<group>"; };
+		B29500000000000000D20001 /* SafariLead.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariLead.swift; sourceTree = "<group>"; };
+		B29500000000000000B50001 /* GetSafariObjectGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetSafariObjectGuide.swift; sourceTree = "<group>"; };
+		B29500000000000000B40001 /* SafariObjectGuideVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariObjectGuideVC.swift; sourceTree = "<group>"; };
+		B29500000000000000B30001 /* SafariZoneCells.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariZoneCells.swift; sourceTree = "<group>"; };
+		B29500000000000000B20001 /* SafariZone+Display.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SafariZone+Display.swift"; sourceTree = "<group>"; };
+		B29500000000000000B10101 /* SafariAreaVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariAreaVC.swift; sourceTree = "<group>"; };
+		B29500000000000000B10001 /* SafariZoneVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariZoneVC.swift; sourceTree = "<group>"; };
+		B29500000000000000F10001 /* safariZone.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = safariZone.json; sourceTree = "<group>"; };
+		B29500000000000000E10001 /* SafariZoneEncountersLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariZoneEncountersLoader.swift; sourceTree = "<group>"; };
+		B29500000000000000A10201 /* UpdateSafariZone.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateSafariZone.swift; sourceTree = "<group>"; };
+		B29500000000000000A10101 /* GetSafariZone.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetSafariZone.swift; sourceTree = "<group>"; };
+		B29500000000000000A10001 /* SafariZoneDTOs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariZoneDTOs.swift; sourceTree = "<group>"; };
+		B29500000000000000D10101 /* SafariZonePlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariZonePlan.swift; sourceTree = "<group>"; };
+		B29500000000000000D10001 /* SafariZone.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariZone.swift; sourceTree = "<group>"; };
 		B28400000000000000002001 /* TypeCoverageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TypeCoverageView.swift; sourceTree = "<group>"; };
 		B28400000000000000001201 /* GetTeamCandidates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetTeamCandidates.swift; sourceTree = "<group>"; };
 		B28400000000000000001101 /* GetTeam.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetTeam.swift; sourceTree = "<group>"; };
@@ -751,6 +782,7 @@
 		B10C0A000000000000005902 /* IndividualValues+Colors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "IndividualValues+Colors.swift"; sourceTree = "<group>"; };
 		5721DCF8C2D96A9E57E5FF25 /* CreateHunt.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CreateHunt.swift; sourceTree = "<group>"; };
 		5E4791FBB126AD2D6201BFBB /* CatchHandlerTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CatchHandlerTests.swift; sourceTree = "<group>"; };
+		B29500000000000000C1000001 /* SafariZoneTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariZoneTests.swift; sourceTree = "<group>"; };
 		B28700000000000000000D01 /* CatchReportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatchReportTests.swift; sourceTree = "<group>"; };
 		5FD625845E4AACABFF6A1B98 /* ToastView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToastView.swift; sourceTree = "<group>"; };
 		62C6ADE756573C8E15C1872B /* GetActiveMoves.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GetActiveMoves.swift; sourceTree = "<group>"; };
@@ -1041,6 +1073,29 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		B29500000000000000A00000 /* SafariZone */ = {
+			isa = PBXGroup;
+			children = (
+				B29500000000000000A10001 /* SafariZoneDTOs.swift */,
+				B29500000000000000A10101 /* GetSafariZone.swift */,
+				B29500000000000000A10201 /* UpdateSafariZone.swift */,
+				B29500000000000000B50001 /* GetSafariObjectGuide.swift */,
+			);
+			name = SafariZone;
+			path = SafariZone;
+			sourceTree = "<group>";
+		};
+		B29500000000000000D00000 /* SafariZone */ = {
+			isa = PBXGroup;
+			children = (
+				B29500000000000000D10001 /* SafariZone.swift */,
+				B29500000000000000D10101 /* SafariZonePlan.swift */,
+				B29500000000000000D20001 /* SafariLead.swift */,
+			);
+			name = SafariZone;
+			path = SafariZone;
+			sourceTree = "<group>";
+		};
 		B28400000000000000000104 /* Teams */ = {
 			isa = PBXGroup;
 			children = (
@@ -1253,6 +1308,7 @@
 			isa = PBXGroup;
 			children = (
 				B21200000000000000001900 /* CatchRate+Display.swift */,
+				B29500000000000000B20001 /* SafariZone+Display.swift */,
 				B21200000000000000001100 /* Achievement+Display.swift */,
 				B21200000000000000000019 /* BattlerSummary+Display.swift */,
 				B28400000000000000002401 /* PokemonType+Display.swift */,
@@ -1394,6 +1450,7 @@
 		631E177776843970596D5BF0 /* Application */ = {
 			isa = PBXGroup;
 			children = (
+				B29500000000000000A00000 /* SafariZone */,
 				B2120000000000000000180B /* CatchRate */,
 				B21200000000000000001007 /* Achievements */,
 				B21200000000000000000014 /* Battlers */,
@@ -1515,6 +1572,7 @@
 				C6F1C056BAF4755A1AD1E2EC /* BundleResourceLoader.swift */,
 				E62D0E871083310DE6F7C4B3 /* UserDefaultsStore.swift */,
 				E9386CA1DC612CD31D04236B /* EvolutionsLoader.swift */,
+				B29500000000000000E10001 /* SafariZoneEncountersLoader.swift */,
 			);
 			name = Infrastructure;
 			path = Infrastructure;
@@ -1610,6 +1668,7 @@
 				2EE526EB510D8295C3E91B98 /* PokemonHandlerTests.swift */,
 				0C9C370A546E449E3F5222BE /* HuntHandlerTests.swift */,
 				5E4791FBB126AD2D6201BFBB /* CatchHandlerTests.swift */,
+				B29500000000000000C1000001 /* SafariZoneTests.swift */,
 				B28700000000000000000D01 /* CatchReportTests.swift */,
 				2B8D5AFF0A586B78AD354459 /* JourneyHandlerTests.swift */,
 				B28600000000000000000E01 /* HuntSuggestionTests.swift */,
@@ -1679,6 +1738,7 @@
 			isa = PBXGroup;
 			children = (
 				B21200000000000000001902 /* CatchRateControls.swift */,
+				B29500000000000000B60001 /* SafariLeadControls.swift */,
 				B19900000000000000000003 /* SectionHeader.swift */,
 				B19900000000000000000001 /* StatTile.swift */,
 				B27800000000000000000301 /* OddsCurveView.swift */,
@@ -1719,6 +1779,7 @@
 				96FC080F23EF58A500459450 /* PokeballCell.swift */,
 				96FC081023EF58A500459450 /* PokemonCell.swift */,
 				96435D4624561E1C00C45A00 /* PokemonPickerCell.swift */,
+				B29500000000000000B30001 /* SafariZoneCells.swift */,
 			);
 			name = Cells;
 			path = Cells;
@@ -1869,6 +1930,7 @@
 				B2120000000000000000180E /* catchData.json */,
 				B2120000000000000000001F /* baseStats.json */,
 				B20200000000000000000009 /* pokemonLocations.json */,
+				B29500000000000000F10001 /* safariZone.json */,
 				B17600000000000000000007 /* gameAvailability.json */,
 				B1860000000000000000000D /* ppPresets.json */,
 				B1260000000000000000000B /* bingoTemplates.json */,
@@ -1887,6 +1949,7 @@
 		F70DB0D9C3FE608FEF6A6DCB /* Domain */ = {
 			isa = PBXGroup;
 			children = (
+				B29500000000000000D00000 /* SafariZone */,
 				B21200000000000000001800 /* CatchRate */,
 				B21200000000000000001000 /* Achievements */,
 				B21200000000000000000001 /* Battlers */,
@@ -1914,6 +1977,9 @@
 			isa = PBXGroup;
 			children = (
 				B21200000000000000001904 /* CatchRateVC.swift */,
+				B29500000000000000B10101 /* SafariAreaVC.swift */,
+				B29500000000000000B10001 /* SafariZoneVC.swift */,
+				B29500000000000000B40001 /* SafariObjectGuideVC.swift */,
 				B18900000000000000000007 /* YearInReviewVC.swift */,
 				B28300000000000000000D01 /* YearComparisonVC.swift */,
 				B26900000000000000000009 /* JourneyPlaybackVC.swift */,
@@ -2165,6 +2231,7 @@
 				B2120000000000000000180F /* catchData.json in Resources */,
 				B21200000000000000000020 /* baseStats.json in Resources */,
 				B2020000000000000000000A /* pokemonLocations.json in Resources */,
+				B29500000000000000F10002 /* safariZone.json in Resources */,
 				B17600000000000000000008 /* gameAvailability.json in Resources */,
 				B1860000000000000000000E /* ppPresets.json in Resources */,
 				B1260000000000000000000C /* bingoTemplates.json in Resources */,
@@ -2296,6 +2363,7 @@
 				A938B4EFF40CFE805F668099 /* PokemonHandlerTests.swift in Sources */,
 				CAA975314595A527C863132D /* HuntHandlerTests.swift in Sources */,
 				9822C69A72301A237CECF56C /* CatchHandlerTests.swift in Sources */,
+				B29500000000000000C1000002 /* SafariZoneTests.swift in Sources */,
 				B28700000000000000000D02 /* CatchReportTests.swift in Sources */,
 				08766721C175F33F87C9175E /* JourneyHandlerTests.swift in Sources */,
 				B28600000000000000000E02 /* HuntSuggestionTests.swift in Sources */,
@@ -2698,6 +2766,20 @@
 				0F882A2D7976A02EC10CA1E5 /* Identifiers.swift in Sources */,
 				CEDF325709ECF5C7B0FF2686 /* PrepareData.swift in Sources */,
 				2EC631EA27265380D0FF9B08 /* CatchOdds.swift in Sources */,
+				B29500000000000000B60002 /* SafariLeadControls.swift in Sources */,
+				B29500000000000000D20002 /* SafariLead.swift in Sources */,
+				B29500000000000000B50002 /* GetSafariObjectGuide.swift in Sources */,
+				B29500000000000000B40002 /* SafariObjectGuideVC.swift in Sources */,
+				B29500000000000000B30002 /* SafariZoneCells.swift in Sources */,
+				B29500000000000000B20002 /* SafariZone+Display.swift in Sources */,
+				B29500000000000000B10102 /* SafariAreaVC.swift in Sources */,
+				B29500000000000000B10002 /* SafariZoneVC.swift in Sources */,
+				B29500000000000000E10002 /* SafariZoneEncountersLoader.swift in Sources */,
+				B29500000000000000A10202 /* UpdateSafariZone.swift in Sources */,
+				B29500000000000000A10102 /* GetSafariZone.swift in Sources */,
+				B29500000000000000A10002 /* SafariZoneDTOs.swift in Sources */,
+				B29500000000000000D10102 /* SafariZonePlan.swift in Sources */,
+				B29500000000000000D10002 /* SafariZone.swift in Sources */,
 				0E670FC77EA72A690C69C0B5 /* HuntConfiguration.swift in Sources */,
 				5CD9C94BE6E05D0EA4C285B3 /* PokedexRegions.swift in Sources */,
 				9E993BB22B744979B22D09C1 /* GetLocationLink.swift in Sources */,

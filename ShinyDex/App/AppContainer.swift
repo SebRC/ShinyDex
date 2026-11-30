@@ -7,6 +7,7 @@ final class AppContainer {
     let backupFolder: BackupFolder
     let gameAvailability: GameAvailability
     lazy var pokemonLocations = PokemonLocationsLoader.load(from: resourceLoader)
+    lazy var safariZoneEncounters = SafariZoneEncountersLoader.load(from: resourceLoader)
     lazy var learnsets = PokemonLearnsetsLoader.load(from: resourceLoader)
     lazy var baseStats = PokemonBaseStatsLoader.load(from: resourceLoader)
     lazy var moveCategories = MoveCategoriesLoader.load(from: resourceLoader)
@@ -70,6 +71,10 @@ final class AppContainer {
     var getPokemonDetails: GetPokemonDetailsHandler { GetPokemonDetailsHandler(pokemonRepository: pokemonRepository, catchRepository: catchRepository, odds: odds, probability: probability) }
     var getAllPokemon: GetAllPokemonHandler { GetAllPokemonHandler(pokemonRepository: pokemonRepository) }
     var getPokedex: GetPokedexHandler { GetPokedexHandler(pokemonRepository: pokemonRepository, catchRepository: catchRepository, availability: gameAvailability, journeyRepository: journeyRepository) }
+    var getSafariZone: GetSafariZoneHandler { GetSafariZoneHandler(keyValueStore: keyValueStore, pokemonRepository: pokemonRepository, encounters: safariZoneEncounters) }
+    var getSafariArea: GetSafariAreaHandler { GetSafariAreaHandler(keyValueStore: keyValueStore, pokemonRepository: pokemonRepository, encounters: safariZoneEncounters) }
+    var updateSafariZone: UpdateSafariZoneHandler { UpdateSafariZoneHandler(keyValueStore: keyValueStore) }
+    var getSafariObjectGuide: GetSafariObjectGuideHandler { GetSafariObjectGuideHandler() }
     var getPokemonLocations: GetPokemonLocationsHandler { GetPokemonLocationsHandler(pokemonRepository: pokemonRepository, locations: pokemonLocations, availability: gameAvailability, evolutions: evolutions) }
     var getLocationsOverview: GetLocationsOverviewHandler { GetLocationsOverviewHandler(pokemonRepository: pokemonRepository, getPokemonLocations: getPokemonLocations, getGameChoices: getGameChoices) }
     var getGameChoices: GetGameChoicesHandler { GetGameChoicesHandler(availability: gameAvailability) }

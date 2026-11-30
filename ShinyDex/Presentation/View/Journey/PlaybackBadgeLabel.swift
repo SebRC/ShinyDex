@@ -28,6 +28,12 @@ final class PlaybackBadgeLabel: UILabel {
         return CGSize(width: min(fitting.width + insets.left + insets.right, size.width), height: fitting.height + insets.top + insets.bottom)
     }
 
+    override var intrinsicContentSize: CGSize {
+        let insets = PlaybackBadgeLabel.insets
+        let size = super.intrinsicContentSize
+        return CGSize(width: size.width + insets.left + insets.right, height: size.height + insets.top + insets.bottom)
+    }
+
     override func layoutSubviews() {
         super.layoutSubviews()
         layer.cornerRadius = CornerRadius.capsule(height: bounds.height)
