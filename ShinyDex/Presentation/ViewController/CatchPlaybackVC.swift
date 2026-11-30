@@ -88,9 +88,13 @@ final class CatchPlaybackVC: UIViewController {
         let caught = playback.caught
         guard let playerSheet = OverworldSprites.makePlayerSheet(game: caught.game, isFemale: playback.isPlayerFemale),
               let shinySheet = OverworldSprites.makeCompanionSheet(number: caught.number, formId: caught.formId, gender: caught.gender) else { return nil }
-        let evolutionStages = playback.stages.compactMap { stage -> CatchPlaybackView.Stage? in
+        let evolutionStages = playback.stages.enumerated().compactMap { index, stage -> CatchPlaybackView.Stage? in
             let formId = stage.number == caught.number ? caught.formId : nil
-            return OverworldSprites.makeCompanionSheet(number: stage.number, formId: formId, gender: caught.gender).map { CatchPlaybackView.Stage(sheet: $0, name: stage.name) }
+            guard let sheet = OverworldSprites.makeCompanionSheet(number: stage.number, formId: formId, gender: caught.gender) else { return nil }
+            let evolution = index > 0 && playback.evolutions.indices.contains(index - 1) ? playback.evolutions[index - 1] : nil
+            let previousName = index > 0 ? playback.stages[index - 1].name : stage.name
+            return CatchPlaybackView.Stage(sheet: sheet, name: stage.name, moment: evolution.map(CatchPlaybackVC.makeMoment),
+                                           momentCaption: evolution.map { CatchPlaybackVC.describe($0, evolving: previousName) })
         }
         let stages = evolutionStages.count == playback.stages.count && !evolutionStages.isEmpty
             ? evolutionStages : [CatchPlaybackView.Stage(sheet: shinySheet, name: caught.pokemonName)]
@@ -107,7 +111,50 @@ final class CatchPlaybackVC: UIViewController {
                                  shinyBall: caught.isFailed ? nil : CatchPlaybackView.makeBallImage(named: caught.caughtBall),
                                  heldBallName: caught.isFailed ? nil : caught.caughtBall, regular: regular,
                                  encounters: playback.totalEncounters, gotAway: caught.isFailed, phases: phases,
-                                 sceneries: OverworldSprites.makeSceneryArts(game: caught.game, scenery: scenery), weather: weather)
+                                 sceneries: OverworldSprites.makeSceneryArts(game: caught.game, scenery: scenery), weather: weather,
+                                 opponent: regular ?? OverworldSprites.makeRegularCompanionSheet(number: CatchPlaybackVC.fallbackOpponentNumber, formId: nil, gender: nil))
+    }
+
+    // MARK: Evolution moments
+
+    fileprivate static let fallbackOpponentNumber = 18
+
+    fileprivate static func makeItemImage(_ id: String?) -> UIImage? {
+        return id.flatMap { UIImage(named: "item-\($0)") }
+    }
+
+    fileprivate static func makeMoment(_ evolution: CatchPlayback.Evolution) -> CatchPlaybackView.EvolutionMoment {
+        switch evolution.kind {
+        case .item: return .useItem(makeItemImage(evolution.itemId))
+        case .heldItem: return .battle(heldItem: makeItemImage(evolution.itemId))
+        case .friendship: return .friendship
+        case .trade: return .trade(heldItem: makeItemImage(evolution.itemId))
+        case .level, .other: return .battle(heldItem: nil)
+        }
+    }
+
+    fileprivate static func describe(_ evolution: CatchPlayback.Evolution, evolving name: String) -> String {
+        let time = evolution.timeOfDay.map { $0 == "night" ? " at night" : ($0 == "day" ? " during the day" : " at \($0)") } ?? ""
+        let item = evolution.itemName.map { "\(makeArticle(for: $0)) \($0)" }
+        let detail = evolution.detail.map { " \($0)" } ?? ""
+        switch evolution.kind {
+        case .item:
+            return "You used \(item ?? "an item") on \(name)!"
+        case .heldItem:
+            return "\(name) leveled up holding \(item ?? "an item")\(time)!"
+        case .friendship:
+            return "\(name) became very friendly with you\(time)!"
+        case .trade:
+            return item.map { "\(name) was traded holding \($0)!" } ?? "\(name) was traded!"
+        case .level:
+            return evolution.level.map { "\(name) grew to Lv. \($0)\(detail)\(time)!" } ?? "\(name) leveled up\(detail)\(time)!"
+        case .other:
+            return evolution.detail == nil ? "\(name) is ready to evolve!" : "\(name) leveled up\(detail)\(time)!"
+        }
+    }
+
+    fileprivate static func makeArticle(for word: String) -> String {
+        return "AEIOU".contains(word.prefix(1).uppercased()) ? "an" : "a"
     }
 
     fileprivate func makeRecap() -> String {

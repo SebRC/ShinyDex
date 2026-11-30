@@ -384,9 +384,16 @@ final class CatchHandlerTests: XCTestCase {
         try evolve.handle(EvolveCatchCommand(catchId: CatchID(rawValue: caught.id), targetNumber: ivysaur))
         try evolve.handle(EvolveCatchCommand(catchId: CatchID(rawValue: caught.id), targetNumber: venusaur))
 
-        let playback = try XCTUnwrap(GetCatchPlaybackHandler(catchRepository: catches, pokemonRepository: pokemon, keyValueStore: InMemoryKeyValueStore(), evolutions: evolutions)
+        let methods = EvolutionMethods(methodsByNumber: [ivysaur: EvolutionMethod(kind: .level, level: 16),
+                                                         venusaur: EvolutionMethod(kind: .item, item: EvolutionItem(id: "leaf-stone", name: "Leaf Stone"), timeOfDay: "day")])
+        let playback = try XCTUnwrap(GetCatchPlaybackHandler(catchRepository: catches, pokemonRepository: pokemon, keyValueStore: InMemoryKeyValueStore(), evolutions: evolutions,
+                                                             evolutionMethods: methods)
             .handle(GetCatchPlaybackQuery(catchId: CatchID(rawValue: caught.id))))
         XCTAssertEqual(playback.stages.map { $0.name }, ["Bulbasaur", "Ivysaur", "Venusaur"])
+        XCTAssertEqual(playback.evolutions, [
+            CatchPlayback.Evolution(kind: .level, level: 16, itemId: nil, itemName: nil, timeOfDay: nil, detail: nil),
+            CatchPlayback.Evolution(kind: .item, level: nil, itemId: "leaf-stone", itemName: "Leaf Stone", timeOfDay: "day", detail: nil)
+        ])
     }
 
     func test_caughtAs_marksAnEarlierStage_andCanBeReset() throws {
@@ -474,5 +481,16 @@ final class CatchHandlerTests: XCTestCase {
         let converted = try XCTUnwrap(catches.get(id: target.id))
         XCTAssertEqual(converted.phases, [CatchPhase(catchId: linked.id, foundAt: nil), CatchPhase(catchId: logged.id, foundAt: 300)])
         XCTAssertFalse(converted.hasLegacyPhases)
+    }
+
+    func test_bundledEvolutionMethods_knowItemsTradesFriendshipAndLevels() {
+        let methods = EvolutionMethodsLoader.load(from: BundleResourceLoader(bundle: Bundle(for: AppContainer.self)))
+
+        XCTAssertEqual(methods.findMethod(evolvingInto: 134), EvolutionMethod(kind: .item, item: EvolutionItem(id: "thunder-stone", name: "Thunder Stone")), "Jolteon")
+        XCTAssertEqual(methods.findMethod(evolvingInto: 93)?.kind, .trade, "Gengar")
+        XCTAssertEqual(methods.findMethod(evolvingInto: 195), EvolutionMethod(kind: .friendship, timeOfDay: "day"), "Espeon")
+        XCTAssertEqual(methods.findMethod(evolvingInto: 1), EvolutionMethod(kind: .level, level: 16), "Ivysaur")
+        XCTAssertEqual(methods.findMethod(evolvingInto: 471)?.item?.id, "razor-fang", "Gliscor")
+        XCTAssertNil(methods.findMethod(evolvingInto: 0), "Bulbasaur doesn't evolve from anything")
     }
 }
