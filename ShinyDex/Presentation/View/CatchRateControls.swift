@@ -322,7 +322,7 @@ final class CatchRateResultView: UIView {
     fileprivate let ballImageView = UIImageView()
     fileprivate let captionLabel = UILabel(style: .caption1, weight: .semibold, color: Color.textTertiary)
     fileprivate let ballLabel = UILabel(style: .title3, weight: .bold)
-    fileprivate let detailLabel = UILabel(style: .footnote, color: Color.textSecondary, lines: 2)
+    fileprivate let detailLabel = UILabel(style: .footnote, color: Color.textSecondary, lines: 3)
     fileprivate let chanceLabel = UILabel(style: .largeTitle, weight: .bold, color: Color.accent)
 
     override init(frame: CGRect) {
@@ -358,11 +358,27 @@ final class CatchRateResultView: UIView {
     }
 
     func update(best: BallCatchRate) {
+        captionLabel.text = "BEST BALL"
         ballImageView.image = UIImage(named: best.ball)
         ballLabel.text = best.ballName
         detailLabel.text = best.expectedThrowsText
         chanceLabel.text = best.formattedChance
         accessibilityLabel = "Best ball, \(best.ballName), \(best.formattedChance) per throw, \(best.expectedThrowsText)"
+    }
+
+    func update(chosen: BallCatchRate, best: BallCatchRate?) {
+        captionLabel.text = "YOUR BALL"
+        ballImageView.image = UIImage(named: chosen.ball)
+        ballLabel.text = chosen.ballName
+        let comparison: String
+        if let best = best, best.ball != chosen.ball, best.chance > chosen.chance {
+            comparison = "Best here: \(best.ballName), \(best.formattedChance)"
+        } else {
+            comparison = "The best ball for this situation"
+        }
+        detailLabel.text = "\(chosen.expectedThrowsText)\n\(comparison)"
+        chanceLabel.text = chosen.formattedChance
+        accessibilityLabel = "Your ball, \(chosen.ballName), \(chosen.formattedChance) per throw, \(chosen.expectedThrowsText), \(comparison)"
     }
 }
 
@@ -417,7 +433,7 @@ final class BallRateCell: UITableViewCell {
         fatalError("init(coder:) has not been implemented")
     }
 
-    func configure(rates: [BallCatchRate], isBest: Bool, isExpanded: Bool) {
+    func configure(rates: [BallCatchRate], isBest: Bool, isExpanded: Bool, isChosen: Bool = false) {
         guard let rate = rates.first else { return }
         ballImages.arrangedSubviews.forEach { $0.removeFromSuperview() }
         for shownRate in rates.prefix(BallRateCell.maximumBallImages) {
@@ -428,7 +444,7 @@ final class BallRateCell: UITableViewCell {
             ballImages.addArrangedSubview(imageView)
         }
         let isGroup = rates.count > 1
-        nameLabel.text = isGroup ? "\(rates.count) other balls" : rate.ballName
+        nameLabel.text = isGroup ? "\(rates.count) other balls" : (isChosen ? "\(rate.ballName) · Your ball" : rate.ballName)
         detailLabel.text = isGroup ? BallRateCell.describeGroup(rates, isExpanded: isExpanded) : (rate.bonus.alwaysCatches ? rate.expectedThrowsText : (rate.bonusSummary ?? "No bonus right now"))
         chanceLabel.text = rate.formattedChance
         chanceLabel.textColor = isBest ? Color.accent : Color.textPrimary

@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B29900000000000000A10002 /* PreferredCatchBall.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29900000000000000A10001 /* PreferredCatchBall.swift */; };
 		B29800000000000000B10002 /* PlaybackHeartsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29800000000000000B10001 /* PlaybackHeartsView.swift */; };
 		B29800000000000000F10002 /* evolutionMethods.json in Resources */ = {isa = PBXBuildFile; fileRef = B29800000000000000F10001 /* evolutionMethods.json */; };
 		B29800000000000000E10002 /* EvolutionMethodsLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29800000000000000E10001 /* EvolutionMethodsLoader.swift */; };
@@ -531,6 +532,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		B29900000000000000A10001 /* PreferredCatchBall.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferredCatchBall.swift; sourceTree = "<group>"; };
 		B29800000000000000B10001 /* PlaybackHeartsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackHeartsView.swift; sourceTree = "<group>"; };
 		B29800000000000000F10001 /* evolutionMethods.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = evolutionMethods.json; sourceTree = "<group>"; };
 		B29800000000000000E10001 /* EvolutionMethodsLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EvolutionMethodsLoader.swift; sourceTree = "<group>"; };
@@ -1160,6 +1162,7 @@
 			isa = PBXGroup;
 			children = (
 				B2120000000000000000180C /* GetCatchRates.swift */,
+				B29900000000000000A10001 /* PreferredCatchBall.swift */,
 			);
 			name = CatchRate;
 			path = CatchRate;
@@ -2792,6 +2795,7 @@
 				0F882A2D7976A02EC10CA1E5 /* Identifiers.swift in Sources */,
 				CEDF325709ECF5C7B0FF2686 /* PrepareData.swift in Sources */,
 				2EC631EA27265380D0FF9B08 /* CatchOdds.swift in Sources */,
+				B29900000000000000A10002 /* PreferredCatchBall.swift in Sources */,
 				B29800000000000000B10002 /* PlaybackHeartsView.swift in Sources */,
 				B29800000000000000E10002 /* EvolutionMethodsLoader.swift in Sources */,
 				B29800000000000000D10002 /* EvolutionMethods.swift in Sources */,
