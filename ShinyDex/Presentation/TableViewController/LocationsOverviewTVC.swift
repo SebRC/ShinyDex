@@ -196,6 +196,8 @@ fileprivate class GameLocationCell: UITableViewCell {
             return "Evolve from \(pokemon.name)"
         case .breedFrom(let pokemon):
             return "Breed from \(pokemon.name)"
+        case .tradeEvolveFrom(let pokemon):
+            return "Trade-evolve from \(pokemon.name)"
         case .tradeOnly:
             return "Trade only"
         case .unavailable:

@@ -104,9 +104,11 @@ final class PokemonLocationsTests: XCTestCase {
     }
 
     func test_tradeOnlyAndUnavailablePokemon_sayWhy() throws {
-        let availability = GameAvailability(dataByGame: [.Red: GameAvailability.GameData(catchable: [], tradeOnly: [charizard], isApproximate: false)])
+        let availability = GameAvailability(dataByGame: [.Red: GameAvailability.GameData(catchable: [], tradeOnly: [charizard, pichu], isApproximate: false)])
 
-        XCTAssertEqual(makeHandler(availability: availability).handle(GetPokemonLocationsQuery(number: charizard, game: .Red))?.guidance, .tradeOnly)
+        XCTAssertEqual(makeHandler(availability: availability).handle(GetPokemonLocationsQuery(number: charizard, game: .Red))?.guidance,
+                       .tradeEvolveFrom(NamedPokemon(number: charmeleon, name: "Charmeleon")))
+        XCTAssertEqual(makeHandler(availability: availability).handle(GetPokemonLocationsQuery(number: pichu, game: .Red))?.guidance, .tradeOnly)
         XCTAssertEqual(makeHandler(availability: availability).handle(GetPokemonLocationsQuery(number: charmander, game: .Red))?.guidance, .unavailable)
     }
 
@@ -115,6 +117,19 @@ final class PokemonLocationsTests: XCTestCase {
 
         XCTAssertFalse(result.hasLocationData)
         XCTAssertTrue(result.places.isEmpty)
+    }
+
+    func test_bundledData_linksTradeEvolutionsAndShinyLockedOnlyPokemon_toAHuntablePreEvolution() throws {
+        let resources = BundleResourceLoader(bundle: Bundle(for: AppContainer.self))
+        let handler = GetPokemonLocationsHandler(pokemonRepository: InMemoryPokemonRepository(names: resources.loadLines(ofTextResource: "allGens")),
+                                                 locations: PokemonLocationsLoader.load(from: resources), availability: GameAvailabilityLoader.load(from: resources),
+                                                 evolutions: EvolutionsLoader.load(from: resources))
+        let gengar = 93, haunter = 92, xatu = 177, natu = 176
+
+        XCTAssertEqual(handler.handle(GetPokemonLocationsQuery(number: gengar, game: .Heartgold))?.guidance, .tradeEvolveFrom(NamedPokemon(number: haunter, name: "Haunter")))
+        let xatuResult = try XCTUnwrap(handler.handle(GetPokemonLocationsQuery(number: xatu, game: .Heartgold)))
+        XCTAssertTrue(xatuResult.places.flatMap { $0.encounters }.allSatisfy { $0.isShinyLocked })
+        XCTAssertEqual(xatuResult.guidance, .evolveFrom(NamedPokemon(number: natu, name: "Natu")))
     }
 
     func test_bundledData_knowsWhereToFindPikachuAndMagikarpInRed() {

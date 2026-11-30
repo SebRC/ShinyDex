@@ -5,7 +5,7 @@ class LocationsTVC: UITableViewController {
         case game
         case hunt
         case relatedPokemon(NamedPokemon)
-        case encounter(PokemonLocationsResult.Encounter)
+        case encounter(PokemonLocationsResult.Encounter, area: String)
         case serebii
     }
 
@@ -61,14 +61,14 @@ class LocationsTVC: UITableViewController {
             gameRows.append(.hunt)
         }
         switch result.guidance {
-        case .evolveFrom(let pokemon), .breedFrom(let pokemon):
+        case .evolveFrom(let pokemon), .breedFrom(let pokemon), .tradeEvolveFrom(let pokemon):
             gameRows.append(.relatedPokemon(pokemon))
         default:
             break
         }
         var sections = [Section(title: nil, footer: LocationsTVC.makeSummary(for: result), rows: gameRows)]
         sections += result.places.map { place in
-            Section(title: place.area, footer: nil, rows: place.encounters.map { .encounter($0) })
+            Section(title: place.area, footer: nil, rows: place.encounters.map { .encounter($0, area: place.area) })
         }
         sections.append(Section(title: nil, footer: nil, rows: [.serebii]))
         return sections
@@ -98,6 +98,8 @@ class LocationsTVC: UITableViewController {
                 lines.append("\(name) isn't found directly in \(game). Evolve it from \(pokemon.name).")
             case .breedFrom(let pokemon):
                 lines.append("\(name) isn't found directly in \(game). Breed it from \(pokemon.name).")
+            case .tradeEvolveFrom(let pokemon):
+                lines.append("\(name) can't be caught in \(game). Catch \(pokemon.name) and evolve it by trading.")
             case .tradeOnly:
                 lines.append("\(name) can't be caught in \(game). It has to be traded in, or evolved by trading.")
             case .shinyLocked:
@@ -111,6 +113,16 @@ class LocationsTVC: UITableViewController {
         let encounters = result.places.flatMap { $0.encounters }
         if !encounters.isEmpty && encounters.allSatisfy({ $0.isShinyLocked }) {
             lines.append("Every encounter listed for \(name) in \(game) is shiny locked, so it can't be shiny hunted here.")
+            switch result.guidance {
+            case .evolveFrom(let pokemon):
+                lines.append("Hunt \(pokemon.name) instead and evolve it.")
+            case .tradeEvolveFrom(let pokemon):
+                lines.append("Hunt \(pokemon.name) instead and evolve it by trading.")
+            case .breedFrom(let pokemon):
+                lines.append("Breed it from \(pokemon.name) instead.")
+            default:
+                break
+            }
         }
         else if encounters.contains(where: { $0.isShinyLocked }) {
             lines.append("Shiny locked encounters can never be shiny, so they're listed last and can't be hunted.")
@@ -211,8 +223,8 @@ class LocationsTVC: UITableViewController {
             cell.textLabel?.textColor = Color.accent
             cell.imageView?.image = PokemonSprites.makeImage(pokemonName: pokemon.name)?.padded(to: CGSize(width: 52, height: 52)).withRenderingMode(.alwaysOriginal)
             return cell
-        case .encounter(let encounter):
-            let cell = makeCell(style: .subtitle, isTappable: false)
+        case .encounter(let encounter, _):
+            let cell = makeCell(style: .subtitle, isTappable: true)
             cell.textLabel?.text = encounter.method
             cell.textLabel?.textColor = encounter.isShinyLocked ? Color.textTertiary : Color.textPrimary
             cell.detailTextLabel?.attributedText = LocationsTVC.makeDetails(for: encounter)
@@ -295,7 +307,11 @@ class LocationsTVC: UITableViewController {
         case .serebii:
             guard let url = container.getLocationLink.handle(GetLocationLinkQuery(number: number)) else { return }
             navigationController?.pushViewController(LocationVC(url: url), animated: true)
-        case .game, .encounter:
+        case .encounter(let encounter, let area):
+            let query = GetLocationNeighboursQuery(number: number, game: game, area: area, method: encounter.method, condition: encounter.condition)
+            guard let neighbours = container.getLocationNeighbours.handle(query) else { return }
+            navigationController?.pushViewController(LocationNeighboursTVC(container: container, neighbours: neighbours, game: game), animated: true)
+        case .game:
             break
         }
     }

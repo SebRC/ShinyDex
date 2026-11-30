@@ -64,6 +64,7 @@ struct PokemonLocationsResult: Equatable {
         case none
         case evolveFrom(NamedPokemon)
         case breedFrom(NamedPokemon)
+        case tradeEvolveFrom(NamedPokemon)
         case shinyLocked
         case tradeOnly
         case unavailable
@@ -101,7 +102,7 @@ final class GetPokemonLocationsHandler {
                                       isApproximate: availability.isApproximate(query.game),
                                       hasLocationData: locations.hasData(for: query.game),
                                       places: GetPokemonLocationsHandler.groupByArea(found),
-                                      guidance: found.isEmpty ? findGuidance(for: query.number, in: query.game, availability: gameAvailability) : .none)
+                                      guidance: hasHuntableLocation(query.number, in: query.game) ? .none : findGuidance(for: query.number, in: query.game, availability: gameAvailability))
     }
 
     private func findGuidance(for number: Int, in game: Games, availability: GameChoice.Availability) -> PokemonLocationsResult.Guidance {
@@ -109,18 +110,26 @@ final class GetPokemonLocationsHandler {
         case .unavailable:
             return .unavailable
         case .tradeOnly:
-            return .tradeOnly
+            return findHuntableAncestor(of: number, in: game).map { .tradeEvolveFrom($0) } ?? .tradeOnly
         case .shinyLocked:
-            return .shinyLocked
+            return findHuntableAncestor(of: number, in: game).map { .evolveFrom($0) } ?? .shinyLocked
         case .catchable:
-            if let ancestor = findAncestors(of: number).first(where: { !locations.findLocations(of: $0, in: game).isEmpty }), let named = makeNamed(ancestor) {
-                return .evolveFrom(named)
+            if let ancestor = findHuntableAncestor(of: number, in: game) {
+                return .evolveFrom(ancestor)
             }
-            if let descendant = findDescendants(of: number).first(where: { !locations.findLocations(of: $0, in: game).isEmpty }), let named = makeNamed(descendant) {
+            if let descendant = findDescendants(of: number).first(where: { hasHuntableLocation($0, in: game) }), let named = makeNamed(descendant) {
                 return .breedFrom(named)
             }
             return .none
         }
+    }
+
+    private func hasHuntableLocation(_ number: Int, in game: Games) -> Bool {
+        return locations.findLocations(of: number, in: game).contains { !$0.isShinyLocked }
+    }
+
+    private func findHuntableAncestor(of number: Int, in game: Games) -> NamedPokemon? {
+        return findAncestors(of: number).first { hasHuntableLocation($0, in: game) }.flatMap(makeNamed)
     }
 
     private func findAncestors(of number: Int) -> [Int] {

@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B29700000000000000B10002 /* LocationNeighboursTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29700000000000000B10001 /* LocationNeighboursTVC.swift */; };
+		B29700000000000000A10002 /* GetLocationNeighbours.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29700000000000000A10001 /* GetLocationNeighbours.swift */; };
+		B29700000000000000D10002 /* EncounterCondition.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29700000000000000D10001 /* EncounterCondition.swift */; };
 		B29500000000000000B60002 /* SafariLeadControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29500000000000000B60001 /* SafariLeadControls.swift */; };
 		B29500000000000000D20002 /* SafariLead.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29500000000000000D20001 /* SafariLead.swift */; };
 		B29500000000000000B50002 /* GetSafariObjectGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29500000000000000B50001 /* GetSafariObjectGuide.swift */; };
@@ -335,7 +338,8 @@
 		96FC083C23EF59C000459450 /* PokeballModalVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96FC083823EF59C000459450 /* PokeballModalVC.swift */; };
 		976627DD6264F773CE23D3E8 /* MoveDTOs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9772D44DFCFD54C5311B8229 /* MoveDTOs.swift */; };
 		9822C69A72301A237CECF56C /* CatchHandlerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E4791FBB126AD2D6201BFBB /* CatchHandlerTests.swift */; };
-		B29500000000000000C1000002 /* SafariZoneTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29500000000000000C1000001 /* SafariZoneTests.swift */; };
+		B29500000000000000C10002 /* SafariZoneTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29500000000000000C10001 /* SafariZoneTests.swift */; };
+		B29700000000000000C10002 /* LocationNeighboursTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29700000000000000C10001 /* LocationNeighboursTests.swift */; };
 		B28700000000000000000D02 /* CatchReportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28700000000000000000D01 /* CatchReportTests.swift */; };
 		993B357F56E2584D447C1F0E /* MoveTypes+Colors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52BF1598857635BFEA82CBE0 /* MoveTypes+Colors.swift */; };
 		B10C0A000000000000005102 /* IndividualValues+Colors.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10C0A000000000000005902 /* IndividualValues+Colors.swift */; };
@@ -523,6 +527,9 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		B29700000000000000B10001 /* LocationNeighboursTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationNeighboursTVC.swift; sourceTree = "<group>"; };
+		B29700000000000000A10001 /* GetLocationNeighbours.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetLocationNeighbours.swift; sourceTree = "<group>"; };
+		B29700000000000000D10001 /* EncounterCondition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EncounterCondition.swift; sourceTree = "<group>"; };
 		B29500000000000000B60001 /* SafariLeadControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariLeadControls.swift; sourceTree = "<group>"; };
 		B29500000000000000D20001 /* SafariLead.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariLead.swift; sourceTree = "<group>"; };
 		B29500000000000000B50001 /* GetSafariObjectGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetSafariObjectGuide.swift; sourceTree = "<group>"; };
@@ -782,7 +789,8 @@
 		B10C0A000000000000005902 /* IndividualValues+Colors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "IndividualValues+Colors.swift"; sourceTree = "<group>"; };
 		5721DCF8C2D96A9E57E5FF25 /* CreateHunt.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CreateHunt.swift; sourceTree = "<group>"; };
 		5E4791FBB126AD2D6201BFBB /* CatchHandlerTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CatchHandlerTests.swift; sourceTree = "<group>"; };
-		B29500000000000000C1000001 /* SafariZoneTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariZoneTests.swift; sourceTree = "<group>"; };
+		B29500000000000000C10001 /* SafariZoneTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariZoneTests.swift; sourceTree = "<group>"; };
+		B29700000000000000C10001 /* LocationNeighboursTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationNeighboursTests.swift; sourceTree = "<group>"; };
 		B28700000000000000000D01 /* CatchReportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatchReportTests.swift; sourceTree = "<group>"; };
 		5FD625845E4AACABFF6A1B98 /* ToastView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToastView.swift; sourceTree = "<group>"; };
 		62C6ADE756573C8E15C1872B /* GetActiveMoves.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GetActiveMoves.swift; sourceTree = "<group>"; };
@@ -1218,6 +1226,7 @@
 			children = (
 				B20200000000000000000020 /* GetLocationsOverview.swift */,
 				B20200000000000000000005 /* GetPokemonLocations.swift */,
+				B29700000000000000A10001 /* GetLocationNeighbours.swift */,
 			);
 			path = Locations;
 			sourceTree = "<group>";
@@ -1226,6 +1235,7 @@
 			isa = PBXGroup;
 			children = (
 				B20200000000000000000001 /* PokemonLocations.swift */,
+				B29700000000000000D10001 /* EncounterCondition.swift */,
 			);
 			path = Location;
 			sourceTree = "<group>";
@@ -1668,7 +1678,8 @@
 				2EE526EB510D8295C3E91B98 /* PokemonHandlerTests.swift */,
 				0C9C370A546E449E3F5222BE /* HuntHandlerTests.swift */,
 				5E4791FBB126AD2D6201BFBB /* CatchHandlerTests.swift */,
-				B29500000000000000C1000001 /* SafariZoneTests.swift */,
+				B29500000000000000C10001 /* SafariZoneTests.swift */,
+				B29700000000000000C10001 /* LocationNeighboursTests.swift */,
 				B28700000000000000000D01 /* CatchReportTests.swift */,
 				2B8D5AFF0A586B78AD354459 /* JourneyHandlerTests.swift */,
 				B28600000000000000000E01 /* HuntSuggestionTests.swift */,
@@ -1850,6 +1861,7 @@
 				B27600000000000000000007 /* StatRankingTVC.swift */,
 				B20200000000000000000022 /* LocationsOverviewTVC.swift */,
 				B20200000000000000000007 /* LocationsTVC.swift */,
+				B29700000000000000B10001 /* LocationNeighboursTVC.swift */,
 				B20200000000000000000026 /* TechniquesInfoTVC.swift */,
 				B1870000000000000000000C /* EncounterHistoryTVC.swift */,
 				B20500000000000000000004 /* EncounterDayTVC.swift */,
@@ -2363,7 +2375,8 @@
 				A938B4EFF40CFE805F668099 /* PokemonHandlerTests.swift in Sources */,
 				CAA975314595A527C863132D /* HuntHandlerTests.swift in Sources */,
 				9822C69A72301A237CECF56C /* CatchHandlerTests.swift in Sources */,
-				B29500000000000000C1000002 /* SafariZoneTests.swift in Sources */,
+				B29500000000000000C10002 /* SafariZoneTests.swift in Sources */,
+				B29700000000000000C10002 /* LocationNeighboursTests.swift in Sources */,
 				B28700000000000000000D02 /* CatchReportTests.swift in Sources */,
 				08766721C175F33F87C9175E /* JourneyHandlerTests.swift in Sources */,
 				B28600000000000000000E02 /* HuntSuggestionTests.swift in Sources */,
@@ -2766,6 +2779,9 @@
 				0F882A2D7976A02EC10CA1E5 /* Identifiers.swift in Sources */,
 				CEDF325709ECF5C7B0FF2686 /* PrepareData.swift in Sources */,
 				2EC631EA27265380D0FF9B08 /* CatchOdds.swift in Sources */,
+				B29700000000000000B10002 /* LocationNeighboursTVC.swift in Sources */,
+				B29700000000000000A10002 /* GetLocationNeighbours.swift in Sources */,
+				B29700000000000000D10002 /* EncounterCondition.swift in Sources */,
 				B29500000000000000B60002 /* SafariLeadControls.swift in Sources */,
 				B29500000000000000D20002 /* SafariLead.swift in Sources */,
 				B29500000000000000B50002 /* GetSafariObjectGuide.swift in Sources */,
