@@ -12,6 +12,7 @@ final class CatchRateVC: UIViewController, UITableViewDataSource, UITableViewDel
         case pokemon
         case form
         case game
+        case ball
     }
 
     fileprivate enum SituationRow {
@@ -54,6 +55,7 @@ final class CatchRateVC: UIViewController, UITableViewDataSource, UITableViewDel
     fileprivate var formChoices: FormChoices?
     fileprivate var areConditionsExpanded = true
     fileprivate var expandedBallKeys = Set<String>()
+    fileprivate var chosenBall: String?
 
     fileprivate let tableView = UITableView(frame: .zero, style: .insetGrouped)
     fileprivate let resultView = CatchRateResultView()
@@ -90,6 +92,7 @@ final class CatchRateVC: UIViewController, UITableViewDataSource, UITableViewDel
         setUpLayout()
         connectControls()
         formChoices = number.flatMap { container.getPokemonForms.handle(GetPokemonFormsQuery(number: $0)) }
+        chosenBall = container.getPreferredCatchBall.handle(GetPreferredCatchBallQuery())
         recalculate(reloadingEverything: true)
     }
 
@@ -218,10 +221,10 @@ final class CatchRateVC: UIViewController, UITableViewDataSource, UITableViewDel
     }
 
     fileprivate func makeBallItems(from rates: [BallCatchRate]) -> [BallItem] {
-        let noBonusRates = rates.filter(CatchRateVC.hasNoBonus)
+        let noBonusRates = rates.filter { CatchRateVC.hasNoBonus($0) && $0.ball != chosenRate?.ball }
         var items = [BallItem]()
         for rate in rates {
-            if (!CatchRateVC.hasNoBonus(rate)) {
+            if (!CatchRateVC.hasNoBonus(rate) || rate.ball == chosenRate?.ball) {
                 items.append(.single(rate))
             }
             else if (rate.ball == noBonusRates.first?.ball) {
@@ -239,15 +242,21 @@ final class CatchRateVC: UIViewController, UITableViewDataSource, UITableViewDel
         return sheet?.rates.first { !$0.bonus.alwaysCatches }
     }
 
+    fileprivate var chosenRate: BallCatchRate? {
+        return chosenBall.flatMap { ball in sheet?.rates.first { $0.ball == ball } }
+    }
+
     fileprivate func refreshResult() {
-        if let best = bestRate {
+        if let chosen = chosenRate {
+            resultView.update(chosen: chosen, best: bestRate)
+        } else if let best = bestRate {
             resultView.update(best: best)
         }
-        resultContainer.isHidden = bestRate == nil
+        resultContainer.isHidden = bestRate == nil && chosenRate == nil
     }
 
     fileprivate var pokemonRows: [PokemonRow] {
-        return [.pokemon] + (formChoices == nil ? [] : [.form]) + [.game]
+        return [.pokemon] + (formChoices == nil ? [] : [.form]) + [.game] + (sheet == nil ? [] : [.ball])
     }
 
     fileprivate var conditionCells: [UITableViewCell] {
@@ -256,7 +265,8 @@ final class CatchRateVC: UIViewController, UITableViewDataSource, UITableViewDel
     }
 
     fileprivate var situationRows: [SituationRow] {
-        guard let balls = sheet.map({ Set($0.rates.map { $0.ball }) }) else { return [] }
+        guard let available = sheet.map({ Set($0.rates.map { $0.ball }) }) else { return [] }
+        let balls = chosenRate.map { Set([$0.ball]) } ?? available
         var rows = [SituationRow]()
         if (!balls.isDisjoint(with: ["quick", "timer"])) {
             rows.append(.turn)
@@ -370,7 +380,8 @@ final class CatchRateVC: UIViewController, UITableViewDataSource, UITableViewDel
             let cell = tableView.dequeueReusableCell(withIdentifier: BallRateCell.reuseIdentifier, for: indexPath) as! BallRateCell
             let item = ballItems[indexPath.row]
             let isBest = item.rates.contains { $0.ball == bestRate?.ball }
-            cell.configure(rates: item.rates, isBest: isBest, isExpanded: expandedBallKeys.contains(item.key))
+            cell.configure(rates: item.rates, isBest: isBest, isExpanded: expandedBallKeys.contains(item.key),
+                           isChosen: item.rates.count == 1 && item.rates.first?.ball == chosenRate?.ball)
             return cell
         }
     }
@@ -404,6 +415,11 @@ final class CatchRateVC: UIViewController, UITableViewDataSource, UITableViewDel
         case .game:
             cell.textLabel?.text = "Game"
             cell.detailTextLabel?.text = game.displayName
+        case .ball:
+            cell.textLabel?.text = "Your ball"
+            cell.detailTextLabel?.text = chosenRate.map { $0.ballName } ?? "Best ball"
+            cell.imageView?.image = chosenRate.flatMap { UIImage(named: $0.ball)?.resized(to: CGSize(width: 28, height: 28)) }
+            cell.imageView?.layer.magnificationFilter = .nearest
         }
         return cell
     }
@@ -424,6 +440,7 @@ final class CatchRateVC: UIViewController, UITableViewDataSource, UITableViewDel
             case .pokemon: showPokemonPicker()
             case .form: showFormPicker()
             case .game: showGamePicker()
+            case .ball: showBallPicker()
             }
         case .conditions:
             toggleConditions()
@@ -456,6 +473,24 @@ final class CatchRateVC: UIViewController, UITableViewDataSource, UITableViewDel
         let picker = FormPicker.make(pokemonName: sheet?.pokemonName, choices: choices, selectedFormId: formId) { [weak self] formId in
             self?.formId = formId
             self?.recalculate(reloadingEverything: true)
+        }
+        navigationController?.pushViewController(picker, animated: true)
+    }
+
+    fileprivate func showBallPicker() {
+        guard let rates = sheet?.rates.sorted(by: { BallGrid.getDisplayName(of: $0.ball) < BallGrid.getDisplayName(of: $1.ball) }) else { return }
+        let bestItem = IconGridItem(title: "Best", image: UIImage(systemName: "star.fill")?.withTintColor(Color.accent, renderingMode: .alwaysOriginal),
+                                    accessibilityLabel: "Best ball for the situation", detail: bestRate.map { $0.formattedChance })
+        let items = [bestItem] + rates.map { rate in
+            IconGridItem(title: BallGrid.getDisplayName(of: rate.ball), image: UIImage(named: rate.ball),
+                         accessibilityLabel: "\(rate.ballName), \(rate.formattedChance) per throw", detail: rate.formattedChance)
+        }
+        let currentIndex = chosenRate.flatMap { chosen in rates.firstIndex { $0.ball == chosen.ball }.map { $0 + 1 } } ?? 0
+        let picker = GridPickerVC(title: "Your ball", caption: "Chance per throw in this situation", items: items, currentIndex: currentIndex) { [weak self] index in
+            guard let self = self else { return }
+            self.chosenBall = index == 0 ? nil : rates[index - 1].ball
+            self.container.savePreferredCatchBall.handle(SavePreferredCatchBallCommand(ball: self.chosenBall))
+            self.recalculate(reloadingEverything: true)
         }
         navigationController?.pushViewController(picker, animated: true)
     }

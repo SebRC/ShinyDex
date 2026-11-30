@@ -73,6 +73,8 @@ final class AppContainer {
     var getAllPokemon: GetAllPokemonHandler { GetAllPokemonHandler(pokemonRepository: pokemonRepository) }
     var getPokedex: GetPokedexHandler { GetPokedexHandler(pokemonRepository: pokemonRepository, catchRepository: catchRepository, availability: gameAvailability, journeyRepository: journeyRepository) }
     var getLocationNeighbours: GetLocationNeighboursHandler { GetLocationNeighboursHandler(pokemonRepository: pokemonRepository, locations: pokemonLocations) }
+    var getPreferredCatchBall: GetPreferredCatchBallHandler { GetPreferredCatchBallHandler(keyValueStore: keyValueStore) }
+    var savePreferredCatchBall: SavePreferredCatchBallHandler { SavePreferredCatchBallHandler(keyValueStore: keyValueStore) }
     var getSafariZone: GetSafariZoneHandler { GetSafariZoneHandler(keyValueStore: keyValueStore, pokemonRepository: pokemonRepository, encounters: safariZoneEncounters) }
     var getSafariArea: GetSafariAreaHandler { GetSafariAreaHandler(keyValueStore: keyValueStore, pokemonRepository: pokemonRepository, encounters: safariZoneEncounters) }
     var updateSafariZone: UpdateSafariZoneHandler { UpdateSafariZoneHandler(keyValueStore: keyValueStore) }

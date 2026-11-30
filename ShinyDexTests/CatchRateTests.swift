@@ -176,4 +176,17 @@ final class CatchRateTests: XCTestCase {
         XCTAssertEqual(data.findProfile(of: 0, formId: nil)?.isInMoonStoneLine, false)
         XCTAssertEqual(data.findProfile(of: 142, formId: nil)?.weightInKilograms, 460)
     }
+
+    func test_preferredBall_isKeptUntilItIsCleared() {
+        let store = InMemoryKeyValueStore()
+        let get = GetPreferredCatchBallHandler(keyValueStore: store)
+        let save = SavePreferredCatchBallHandler(keyValueStore: store)
+        XCTAssertNil(get.handle(GetPreferredCatchBallQuery()))
+
+        save.handle(SavePreferredCatchBallCommand(ball: "dusk"))
+        XCTAssertEqual(get.handle(GetPreferredCatchBallQuery()), "dusk")
+
+        save.handle(SavePreferredCatchBallCommand(ball: nil))
+        XCTAssertNil(get.handle(GetPreferredCatchBallQuery()))
+    }
 }
