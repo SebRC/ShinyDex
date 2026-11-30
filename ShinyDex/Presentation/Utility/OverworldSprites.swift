@@ -172,7 +172,9 @@ enum OverworldSprites {
                 art.belowPath = image("scenery-forest-ground")
                 art.belowPathRows = 1
                 art.weather = .fireflies
-            case .none, .tour, .fall:
+            case .none:
+                break
+            case .tour, .fall:
                 art.backdrop = grass
                 art.backdropRows = 1
                 art.belowPath = grass
@@ -193,7 +195,6 @@ enum OverworldSprites {
                 art.trees = images(["scenery-town-teal", "scenery-town-pink", "scenery-town-purple", "scenery-town-brown", "scenery-town-green",
                                     "scenery-town-red", "scenery-town-thatch", "scenery-town-center", "scenery-town-mart"])
                 art.treesAreBuildings = true
-                art.treesStandOnBackdrop = true
                 art.treeSpacing = 14
                 art.treeDepthSteps = [0, 8, 15]
                 art.treeWobble = 0
@@ -210,6 +211,7 @@ enum OverworldSprites {
                 art.backdrop = image("scenery-snow-ground")
                 art.backdropRows = 2
                 art.path = image("scenery-snow-ground")
+                art.pathTopEdge = image("scenery-edge-snowbank")
                 art.belowPath = image("scenery-snow-ground")
                 art.belowPathRows = 4
                 art.pathEdgeProps = images(["scenery-snow-clump", "scenery-snow-clump-small"])
@@ -243,7 +245,7 @@ enum OverworldSprites {
                 art.backdropSparkle = image("scenery-lake-deep-sparkle")
                 art.backdropScatter = images(["scenery-lake-lilies"])
                 art.backdropScatterChance = 6
-                art.backdropBottomEdge = image("scenery-lake-shoreline")
+                art.backdropBottomEdgeFrames = images((0..<4).map { "scenery-lake-shoreline-\($0)" })
                 art.path = grass
                 art.pathEdgeProps = images(["scenery-grass-sprigs"])
                 art.belowPath = grass
@@ -266,7 +268,8 @@ enum OverworldSprites {
             case .beach:
                 art.backdrop = image("scenery-beach-sea")
                 art.backdropRows = 3
-                art.backdropBottomEdge = image("scenery-edge-shore")
+                art.backdropBottomEdgeFrames = images((0..<4).map { "scenery-edge-shore-\($0)" })
+                art.backdropPropsLift = 30
                 art.backdropParallax = 0.6
                 art.backdropDrift = 6
                 art.backdropSparkle = image("scenery-beach-sparkle")
@@ -279,11 +282,11 @@ enum OverworldSprites {
                 art.backdrop = image("scenery-cave-wall")
                 art.backdropRows = 6
                 art.backdropTop = image("scenery-cave-wall-top")
-                art.backdropProps = images(["scenery-cave-shrub", "scenery-cave-shrub", "scenery-cave-shrub", "scenery-cave-rock"])
+                art.backdropProps = images(["scenery-cave-shrub"])
                 art.shadesBackdropBase = true
                 art.path = image("scenery-cave-floor")
                 art.pathTopEdge = image("scenery-edge-cave-top")
-                art.pathBottomEdge = image("scenery-edge-cave-bottom")
+                art.pathBottomEdge = image("scenery-edge-cave-ledge")
                 art.belowPath = image("scenery-cave-water")
                 art.belowPathRows = 2
             }
@@ -295,7 +298,6 @@ enum OverworldSprites {
         var trees = [UIImage]()
         var treesAreDense = false
         var treesAreBuildings = false
-        var treesStandOnBackdrop = false
         var treeSpacing: CGFloat? = nil
         var treeDepthSteps: [CGFloat] = [0, -4, -8, -2, -10, -6]
         var farTreeDepthSteps: [CGFloat] = [0, -5, -10, -3, -8]
@@ -315,6 +317,8 @@ enum OverworldSprites {
         var shadesBackdropBase = false
         var backdropBottomRow: UIImage? = nil
         var backdropBottomEdge: UIImage? = nil
+        var backdropBottomEdgeFrames = [UIImage]()
+        var backdropPropsLift: CGFloat = 0
         var path: UIImage? = nil
         var pathTopEdge: UIImage? = nil
         var pathBottomEdge: UIImage? = nil
