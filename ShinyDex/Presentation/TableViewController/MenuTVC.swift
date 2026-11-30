@@ -17,6 +17,7 @@ class MenuTVC: UITableViewController {
         case battlers
         case achievements
         case catchRate
+        case safariZone
     }
 
     fileprivate enum MenuSection {
@@ -30,7 +31,7 @@ class MenuTVC: UITableViewController {
     fileprivate static let huntsIndex = 10
     fileprivate static let huntSpriteCount = 3
     fileprivate static let collectionIndices = [11, 13, 18, 14, 15]
-    fileprivate static let toolIndices = [17, 19, 16, 12]
+    fileprivate static let toolIndices = [17, 19, 16, 12, 20]
 
     let textResolver = TextResolver()
     fileprivate let container: AppContainer
@@ -91,6 +92,7 @@ class MenuTVC: UITableViewController {
         case 17: return .battlers
         case 18: return .achievements
         case 19: return .catchRate
+        case 20: return .safariZone
         default: return .pokedex(generation: index)
         }
     }
@@ -309,6 +311,8 @@ class MenuTVC: UITableViewController {
             viewController = AchievementsTVC(container: container)
         case .catchRate:
             viewController = CatchRateVC(container: container)
+        case .safariZone:
+            viewController = SafariZoneVC(container: container)
         }
         navigationController?.pushViewController(viewController, animated: true)
     }
@@ -325,6 +329,7 @@ class MenuTVC: UITableViewController {
         case 17: return "trophy.fill"
         case 18: return "medal.fill"
         case 19: return "circle.circle.fill"
+        case 20: return "binoculars.fill"
         default: return "questionmark"
         }
     }
