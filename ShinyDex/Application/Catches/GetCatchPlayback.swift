@@ -5,10 +5,29 @@ struct GetCatchPlaybackQuery {
 }
 
 struct CatchPlayback: Equatable {
+    struct Evolution: Equatable {
+        enum Kind: Equatable {
+            case level
+            case item
+            case heldItem
+            case friendship
+            case trade
+            case other
+        }
+
+        let kind: Kind
+        let level: Int?
+        let itemId: String?
+        let itemName: String?
+        let timeOfDay: String?
+        let detail: String?
+    }
+
     let caught: CatchSummary
     let totalEncounters: Int
     let chanceOfFindingSooner: Double?
     let stages: [NamedPokemon]
+    let evolutions: [Evolution?]
     let phases: [PhaseList.Phase]
     let isPlayerFemale: Bool
     let settings: CatchPlaybackSettings
@@ -33,11 +52,13 @@ final class GetCatchPlaybackHandler {
     private let pokemonRepository: PokemonRepository
     private let keyValueStore: KeyValueStore
     private let evolutions: Evolutions
+    private let evolutionMethods: EvolutionMethods
     private let forms: PokemonForms
     private let genders: PokemonGenders
 
     init(catchRepository: CatchRepository, pokemonRepository: PokemonRepository, keyValueStore: KeyValueStore, evolutions: Evolutions,
-         forms: PokemonForms = PokemonForms(), genders: PokemonGenders = PokemonGenders()) {
+         evolutionMethods: EvolutionMethods = EvolutionMethods(), forms: PokemonForms = PokemonForms(), genders: PokemonGenders = PokemonGenders()) {
+        self.evolutionMethods = evolutionMethods
         self.catchRepository = catchRepository
         self.pokemonRepository = pokemonRepository
         self.keyValueStore = keyValueStore
@@ -67,8 +88,22 @@ final class GetCatchPlaybackHandler {
                                              weather: keyValueStore.getString(forKey: CatchPlaybackKeys.weather),
                                              includesPhases: !keyValueStore.getBool(forKey: CatchPlaybackKeys.excludesPhases),
                                              style: keyValueStore.getString(forKey: CatchPlaybackKeys.style))
+        let stageEvolutions = stages.dropFirst().map { stage in evolutionMethods.findMethod(evolvingInto: stage.number).map(GetCatchPlaybackHandler.makeEvolution) }
         return CatchPlayback(caught: summary, totalEncounters: caught.encounters + earlierHuntEncounters,
-                             chanceOfFindingSooner: CatchOdds.calculateChanceOfFindingSooner(caught), stages: stages, phases: phases, isPlayerFemale: keyValueStore.getBool(forKey: JourneyPlaybackKeys.isPlayerFemale), settings: settings)
+                             chanceOfFindingSooner: CatchOdds.calculateChanceOfFindingSooner(caught), stages: stages, evolutions: stageEvolutions, phases: phases, isPlayerFemale: keyValueStore.getBool(forKey: JourneyPlaybackKeys.isPlayerFemale), settings: settings)
+    }
+
+    private static func makeEvolution(_ method: EvolutionMethod) -> CatchPlayback.Evolution {
+        let kind: CatchPlayback.Evolution.Kind
+        switch method.kind {
+        case .level: kind = .level
+        case .item: kind = .item
+        case .heldItem: kind = .heldItem
+        case .friendship: kind = .friendship
+        case .trade: kind = .trade
+        case .other: kind = .other
+        }
+        return CatchPlayback.Evolution(kind: kind, level: method.level, itemId: method.item?.id, itemName: method.item?.name, timeOfDay: method.timeOfDay, detail: method.detail)
     }
 
     private func findEvolutionPath(from original: Int, to current: Int) -> [Int] {

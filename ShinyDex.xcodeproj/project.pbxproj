@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B29800000000000000B10002 /* PlaybackHeartsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29800000000000000B10001 /* PlaybackHeartsView.swift */; };
+		B29800000000000000F10002 /* evolutionMethods.json in Resources */ = {isa = PBXBuildFile; fileRef = B29800000000000000F10001 /* evolutionMethods.json */; };
+		B29800000000000000E10002 /* EvolutionMethodsLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29800000000000000E10001 /* EvolutionMethodsLoader.swift */; };
+		B29800000000000000D10002 /* EvolutionMethods.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29800000000000000D10001 /* EvolutionMethods.swift */; };
 		B29700000000000000B10002 /* LocationNeighboursTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29700000000000000B10001 /* LocationNeighboursTVC.swift */; };
 		B29700000000000000A10002 /* GetLocationNeighbours.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29700000000000000A10001 /* GetLocationNeighbours.swift */; };
 		B29700000000000000D10002 /* EncounterCondition.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29700000000000000D10001 /* EncounterCondition.swift */; };
@@ -527,6 +531,10 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		B29800000000000000B10001 /* PlaybackHeartsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackHeartsView.swift; sourceTree = "<group>"; };
+		B29800000000000000F10001 /* evolutionMethods.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = evolutionMethods.json; sourceTree = "<group>"; };
+		B29800000000000000E10001 /* EvolutionMethodsLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EvolutionMethodsLoader.swift; sourceTree = "<group>"; };
+		B29800000000000000D10001 /* EvolutionMethods.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EvolutionMethods.swift; sourceTree = "<group>"; };
 		B29700000000000000B10001 /* LocationNeighboursTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationNeighboursTVC.swift; sourceTree = "<group>"; };
 		B29700000000000000A10001 /* GetLocationNeighbours.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetLocationNeighbours.swift; sourceTree = "<group>"; };
 		B29700000000000000D10001 /* EncounterCondition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EncounterCondition.swift; sourceTree = "<group>"; };
@@ -1275,6 +1283,7 @@
 				B2890000000000000000C401 /* PlaybackWeatherView.swift */,
 				B2890000000000000000C301 /* PlaybackGroundView.swift */,
 				B2890000000000000000C201 /* PlaybackSparkleView.swift */,
+				B29800000000000000B10001 /* PlaybackHeartsView.swift */,
 				B2930000000000000000A301 /* PixelStar.swift */,
 				B2930000000000000000A201 /* PlaybackBadgeLabel.swift */,
 				B2930000000000000000A101 /* PlaybackShinyBurstView.swift */,
@@ -1505,6 +1514,7 @@
 			isa = PBXGroup;
 			children = (
 				F0A1B2000000000000000001 /* PokemonForms.swift */,
+				B29800000000000000D10001 /* EvolutionMethods.swift */,
 				B20600000000000000000002 /* PokemonAbilities.swift */,
 				B20800000000000000000001 /* PokemonGenders.swift */,
 				B10C0A0000000000000000E4 /* Evolutions.swift */,
@@ -1582,6 +1592,7 @@
 				C6F1C056BAF4755A1AD1E2EC /* BundleResourceLoader.swift */,
 				E62D0E871083310DE6F7C4B3 /* UserDefaultsStore.swift */,
 				E9386CA1DC612CD31D04236B /* EvolutionsLoader.swift */,
+				B29800000000000000E10001 /* EvolutionMethodsLoader.swift */,
 				B29500000000000000E10001 /* SafariZoneEncountersLoader.swift */,
 			);
 			name = Infrastructure;
@@ -1942,6 +1953,7 @@
 				B2120000000000000000180E /* catchData.json */,
 				B2120000000000000000001F /* baseStats.json */,
 				B20200000000000000000009 /* pokemonLocations.json */,
+				B29800000000000000F10001 /* evolutionMethods.json */,
 				B29500000000000000F10001 /* safariZone.json */,
 				B17600000000000000000007 /* gameAvailability.json */,
 				B1860000000000000000000D /* ppPresets.json */,
@@ -2243,6 +2255,7 @@
 				B2120000000000000000180F /* catchData.json in Resources */,
 				B21200000000000000000020 /* baseStats.json in Resources */,
 				B2020000000000000000000A /* pokemonLocations.json in Resources */,
+				B29800000000000000F10002 /* evolutionMethods.json in Resources */,
 				B29500000000000000F10002 /* safariZone.json in Resources */,
 				B17600000000000000000008 /* gameAvailability.json in Resources */,
 				B1860000000000000000000E /* ppPresets.json in Resources */,
@@ -2779,6 +2792,9 @@
 				0F882A2D7976A02EC10CA1E5 /* Identifiers.swift in Sources */,
 				CEDF325709ECF5C7B0FF2686 /* PrepareData.swift in Sources */,
 				2EC631EA27265380D0FF9B08 /* CatchOdds.swift in Sources */,
+				B29800000000000000B10002 /* PlaybackHeartsView.swift in Sources */,
+				B29800000000000000E10002 /* EvolutionMethodsLoader.swift in Sources */,
+				B29800000000000000D10002 /* EvolutionMethods.swift in Sources */,
 				B29700000000000000B10002 /* LocationNeighboursTVC.swift in Sources */,
 				B29700000000000000A10002 /* GetLocationNeighbours.swift in Sources */,
 				B29700000000000000D10002 /* EncounterCondition.swift in Sources */,

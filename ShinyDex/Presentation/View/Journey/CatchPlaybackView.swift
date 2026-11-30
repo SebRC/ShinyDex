@@ -20,9 +20,18 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         var gotAway = false
     }
 
+    enum EvolutionMoment {
+        case useItem(UIImage?)
+        case battle(heldItem: UIImage?)
+        case friendship
+        case trade(heldItem: UIImage?)
+    }
+
     struct Stage {
         let sheet: OverworldSheet
         let name: String
+        var moment: EvolutionMoment? = nil
+        var momentCaption: String? = nil
     }
 
     struct Badge {
@@ -80,6 +89,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         static let whitening: CFTimeInterval = 0.3
         static let morph: CFTimeInterval = 2.2
         static let evolvedHold: CFTimeInterval = 1.2
+        static let evolutionMoment: CFTimeInterval = 2
         static let slowestFlicker: Double = 2
         static let fastestFlicker: Double = 14
     }
@@ -111,6 +121,11 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         static let shakeAngle: CGFloat = 0.5
         static let zoomPerShake: CGFloat = 0.07
         static let hopHeight: CGFloat = 6
+        static let momentItemSide: CGFloat = 14
+        static let itemArc: CGFloat = 12
+        static let opponentGap: CGFloat = 40
+        static let chargeDistance: CGFloat = 26
+        static let faintDrop: CGFloat = 10
         static let joinArc: CGFloat = 10
         static let fleeDistance: CGFloat = 220
         static let maximumEncounters = 12
@@ -152,6 +167,11 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
     fileprivate let shinySparkle = PlaybackSparkleView()
     fileprivate let shinyBurst = PlaybackShinyBurstView()
     fileprivate let heldBall = UIImageView()
+    fileprivate let momentItem = UIImageView()
+    fileprivate let momentSparkle = PlaybackSparkleView()
+    fileprivate let pokemonHearts = PlaybackHeartsView()
+    fileprivate let playerHearts = PlaybackHeartsView()
+    fileprivate let opponent: OverworldSpriteView?
     fileprivate let stages: [Stage]
     fileprivate let stageViews: [OverworldSpriteView]
     fileprivate let silhouetteViews: [OverworldSpriteView]
@@ -268,7 +288,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
     fileprivate var turnTime: CFTimeInterval {
         guard !gotAway else { return joinStart + Timing.turnPause }
         guard evolutionSteps > 0 else { return joinStart + Timing.joinWalk + Timing.turnPause }
-        return evolutionStart + Double(evolutionSteps) * evolutionStepLength + Timing.turnPause
+        return findEvolutionStepStart(evolutionSteps) + Timing.turnPause
     }
 
     fileprivate var endCardStart: CFTimeInterval {
@@ -280,7 +300,9 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
     }
 
     init(style: CatchPlaybackStyle, title: String, subtitle: String, recap: String?, badge: Badge?, player: OverworldSheet, stages: [Stage], shinyBall ball: UIImage?, heldBallName: String?,
-         regular: OverworldSheet?, encounters: Int, gotAway: Bool, phases: [Find], sceneries: [OverworldSprites.SceneryArt], weather: OverworldSprites.Weather?) {
+         regular: OverworldSheet?, encounters: Int, gotAway: Bool, phases: [Find], sceneries: [OverworldSprites.SceneryArt], weather: OverworldSprites.Weather?,
+         opponent: OverworldSheet? = nil) {
+        self.opponent = opponent.map { OverworldSpriteView(sheet: $0) }
         self.style = style
         self.player = OverworldSpriteView(sheet: player)
         self.stages = stages
@@ -337,6 +359,11 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         (stageViews + silhouetteViews).forEach(stage.addSubview)
         stage.addSubview(shinySparkle)
         stage.addSubview(shinyBurst)
+        momentItem.contentMode = .scaleAspectFit
+        momentItem.layer.magnificationFilter = .nearest
+        momentItem.isHidden = true
+        self.opponent?.isHidden = true
+        ([momentItem, momentSparkle, pokemonHearts, playerHearts] + [self.opponent].compactMap { $0 }).forEach(stage.addSubview)
         phaseBalls.forEach(stage.addSubview)
         phaseSparkles.forEach(stage.addSubview)
         weatherView.layer.zPosition = 10_000
@@ -535,6 +562,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
             updatePhase(index, at: time, scroll: scroll)
         }
         updateShiny(at: time, scroll: scroll)
+        updateMoment(at: time)
         updateZoom(at: time)
         updateCounter(at: time)
         updateLabels(at: time)
@@ -569,6 +597,9 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         player.transform = .identity
         place(player, feet: layout.playerFeet, hop: findHop(at: time, after: turnTime))
         placeHeldBall(onFrame: frame)
+        if findActiveMoment(at: time) != nil {
+            heldBall.isHidden = true
+        }
         let hits = style == .rain ? regularTimes.map { $0 + Timing.fall } + [shinyHitTime] + phases.indices.map { findPhaseTime($0) + Timing.fall } : []
         guard let progress = hits.lazy.map({ (time - $0) / Timing.bonk }).first(where: { $0 >= 0 && $0 < 1 }), !UIAccessibility.isReduceMotionEnabled else { return }
         let squash = 1 - (1 - Metrics.bonkSquash) * CGFloat(sin(.pi * progress))
@@ -821,20 +852,38 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         }
         let evolvedView = stageViews.last { !$0.isHidden } ?? shiny
         let sparkleTarget: UIView = time >= clickTime && time < releaseTime && !gotAway ? shinyBall : (shiny.isHidden ? evolvedView : shiny)
-        let evolved = (0..<evolutionSteps).map { findEvolutionStepStart($0) + Timing.evolvingNotice + Timing.whitening + Timing.morph }
+        let evolved = (0..<evolutionSteps).map { findNoticeStart($0) + Timing.evolvingNotice + Timing.whitening + Timing.morph }
         let triggers = gotAway ? [] : [clickTime] + evolved + [turnTime]
         placeSparkle(shinySparkle, over: sparkleTarget, progress: findSparkleProgress(at: time, triggers: triggers))
         placeBurst(over: shiny, progress: (time - burstTime) / Timing.shinyBurst)
     }
 
+    fileprivate func findMomentLength(ofStep step: Int) -> CFTimeInterval {
+        return stages.indices.contains(step + 1) && stages[step + 1].moment != nil ? Timing.evolutionMoment : 0
+    }
+
     fileprivate func findEvolutionStepStart(_ step: Int) -> CFTimeInterval {
-        return evolutionStart + Double(step) * evolutionStepLength
+        return evolutionStart + (0..<step).reduce(0) { $0 + findMomentLength(ofStep: $1) + evolutionStepLength }
+    }
+
+    fileprivate func findNoticeStart(_ step: Int) -> CFTimeInterval {
+        return findEvolutionStepStart(step) + findMomentLength(ofStep: step)
+    }
+
+    fileprivate func findActiveMoment(at time: CFTimeInterval) -> (step: Int, moment: EvolutionMoment, progress: CGFloat)? {
+        guard !gotAway else { return nil }
+        for step in 0..<evolutionSteps {
+            let start = findEvolutionStepStart(step)
+            let length = findMomentLength(ofStep: step)
+            guard length > 0, time >= start, time < start + length, let moment = stages[step + 1].moment else { continue }
+            return (step, moment, CGFloat((time - start) / length))
+        }
+        return nil
     }
 
     fileprivate func findEvolutionLook(at time: CFTimeInterval) -> (stage: Int, isSilhouette: Bool) {
         for step in 0..<evolutionSteps {
-            let start = findEvolutionStepStart(step)
-            let whitening = start + Timing.evolvingNotice
+            let whitening = findNoticeStart(step) + Timing.evolvingNotice
             let morphing = whitening + Timing.whitening
             let evolved = morphing + Timing.morph
             if time < whitening { return (step, false) }
@@ -845,7 +894,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
                 let flips = Int((time - morphing) * rate)
                 return (flips % 2 == 0 ? step : step + 1, true)
             }
-            if step == evolutionSteps - 1 || time < start + evolutionStepLength { return (step + 1, false) }
+            if step == evolutionSteps - 1 || time < findEvolutionStepStart(step + 1) { return (step + 1, false) }
         }
         return (evolutionSteps, false)
     }
@@ -919,8 +968,12 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
     fileprivate func updateLabels(at time: CFTimeInterval) {
         let appearance = style == .rain ? shinyHitTime : revealTime
         if let step = (0..<evolutionSteps).last(where: { findEvolutionStepStart($0) <= time }) {
-            let evolved = time >= findEvolutionStepStart(step) + Timing.evolvingNotice + Timing.whitening + Timing.morph
-            captionLabel.text = evolved ? "Congratulations! Your \(stages[step].name) evolved into \(stages[step + 1].name)!" : "What? \(stages[step].name) is evolving!"
+            let evolved = time >= findNoticeStart(step) + Timing.evolvingNotice + Timing.whitening + Timing.morph
+            if time < findNoticeStart(step), let caption = stages[step + 1].momentCaption {
+                captionLabel.text = caption
+            } else {
+                captionLabel.text = evolved ? "Congratulations! Your \(stages[step].name) evolved into \(stages[step + 1].name)!" : "What? \(stages[step].name) is evolving!"
+            }
         } else if time >= releaseTime {
             captionLabel.text = gotAway ? "Oh no! \(shinyName) broke free!" : "Gotcha! \(shinyName) was caught!"
         } else if time >= appearance {
@@ -939,6 +992,9 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
 
     fileprivate func findPlayerFrame(at time: CFTimeInterval) -> Int {
         let raising = player.sheet.ballRaisingFrames
+        if let active = findActiveMoment(at: time), case .useItem = active.moment, active.progress < 0.5, let raised = raising.last {
+            return raised
+        }
         if time < turnTime {
             let isThrowing = time >= throwTime - Timing.throwGesture / 2 && time < throwTime + Timing.throwGesture / 2
             return isThrowing ? raising.first ?? player.sheet.forwardFrame : player.sheet.forwardFrame
@@ -1010,6 +1066,125 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
 
     fileprivate func findSparkleProgress(at time: CFTimeInterval, triggers: [CFTimeInterval]) -> CGFloat? {
         return triggers.lazy.map { CGFloat((time - $0) / Timing.sparkle) }.first { $0 >= 0 && $0 < 1 }
+    }
+
+    // MARK: Evolution moments
+
+    fileprivate func updateMoment(at time: CFTimeInterval) {
+        [momentItem, momentSparkle, pokemonHearts, playerHearts].forEach { $0.isHidden = true }
+        opponent?.isHidden = true
+        guard let active = findActiveMoment(at: time), let pokemon = ([shiny] + stageViews).first(where: { !$0.isHidden }) else { return }
+        let progress = active.progress
+        switch active.moment {
+        case .useItem(let image):
+            updateItemUse(image, progress: progress, pokemon: pokemon)
+        case .battle(let heldItem):
+            updateBattle(progress: progress, pokemon: pokemon, time: time)
+            showHeldItem(heldItem, over: pokemon, time: time)
+        case .friendship:
+            updateFriendship(progress: progress, pokemon: pokemon)
+        case .trade(let heldItem):
+            updateTrade(progress: progress, pokemon: pokemon)
+            if progress > 0.6 {
+                showHeldItem(heldItem, over: pokemon, time: time)
+            }
+        }
+    }
+
+    fileprivate func findSlice(of progress: CGFloat, from start: CGFloat, to end: CGFloat) -> CGFloat {
+        return min(max((progress - start) / (end - start), 0), 1)
+    }
+
+    fileprivate func placeMomentItem(_ image: UIImage?, centeredOn center: CGPoint, sizeFactor: CGFloat = 1) {
+        guard let image = image else { return }
+        let side = Metrics.momentItemSide * layout.pixelScale * sizeFactor
+        momentItem.image = image
+        momentItem.isHidden = false
+        momentItem.frame = CGRect(x: (center.x - side / 2).rounded(), y: (center.y - side / 2).rounded(), width: side, height: side)
+        momentItem.layer.zPosition = player.layer.zPosition + 50
+    }
+
+    fileprivate func updateItemUse(_ image: UIImage?, progress: CGFloat, pokemon: OverworldSpriteView) {
+        let scale = layout.pixelScale
+        let raised = player.sheet.ballRaisingFrames.last
+        let hand = raised.flatMap { player.sheet.heldBallCenters[$0] }.map { CGPoint(x: player.frame.minX + $0.x * scale, y: player.frame.minY + $0.y * scale) }
+            ?? CGPoint(x: player.frame.midX, y: player.frame.minY)
+        let held = hand
+        let target = CGPoint(x: pokemon.frame.midX, y: pokemon.frame.midY)
+        if progress < 0.5 {
+            placeMomentItem(image, centeredOn: held)
+            placeSparkle(momentSparkle, over: momentItem, progress: progress >= 0.2 ? findSlice(of: progress, from: 0.2, to: 0.5) : nil)
+        } else if progress >= 0.5 && progress < 0.75 {
+            let flight = findSlice(of: progress, from: 0.5, to: 0.75)
+            let arc = -sin(.pi * flight) * Metrics.itemArc * scale
+            placeMomentItem(image, centeredOn: CGPoint(x: held.x + (target.x - held.x) * flight, y: held.y + (target.y - held.y) * flight + arc), sizeFactor: 1 - flight * 0.4)
+        } else if progress >= 0.75 {
+            placeSparkle(momentSparkle, over: pokemon, progress: findSlice(of: progress, from: 0.75, to: 1))
+        }
+    }
+
+    fileprivate func updateBattle(progress: CGFloat, pokemon: OverworldSpriteView, time: CFTimeInterval) {
+        let scale = layout.pixelScale
+        if let opponent = opponent, progress >= 0.05 && progress < 0.8 {
+            opponent.isHidden = false
+            opponent.transform = .identity
+            opponent.alpha = 1
+            showIdle(opponent, at: time, stagger: 0.2)
+            place(opponent, feet: CGPoint(x: pokemon.frame.midX + Metrics.opponentGap * scale, y: pokemon.frame.maxY), hop: 0)
+            popOut(opponent, progress: Double(findSlice(of: progress, from: 0.05, to: 0.17)))
+            if progress >= 0.38 && progress < 0.6 {
+                opponent.alpha = Int((progress - 0.38) * 40) % 2 == 0 ? 0.25 : 1
+            } else if progress >= 0.6 {
+                let faint = findSlice(of: progress, from: 0.6, to: 0.8)
+                opponent.transform = CGAffineTransform(translationX: 0, y: Metrics.faintDrop * scale * faint)
+                opponent.alpha = 1 - faint
+            }
+        }
+        if progress >= 0.25 && progress < 0.5 {
+            let charge = findSlice(of: progress, from: 0.25, to: 0.5)
+            pokemon.showFrame(pokemon.sheet.stepFrames[Int(charge * 8) % max(pokemon.sheet.stepFrames.count, 1)])
+            pokemon.center.x += sin(.pi * charge) * Metrics.chargeDistance * scale
+        }
+        if progress >= 0.8 {
+            placeSparkle(momentSparkle, over: pokemon, progress: findSlice(of: progress, from: 0.8, to: 1))
+        }
+    }
+
+    fileprivate func showHeldItem(_ image: UIImage?, over pokemon: OverworldSpriteView, time: CFTimeInterval) {
+        let bob = sin(CGFloat(time) * .pi * 2) * layout.pixelScale
+        placeMomentItem(image, centeredOn: CGPoint(x: pokemon.frame.midX, y: pokemon.frame.minY - Metrics.momentItemSide * layout.pixelScale * 0.4 + bob), sizeFactor: 0.8)
+    }
+
+    fileprivate func updateFriendship(progress: CGFloat, pokemon: OverworldSpriteView) {
+        let scale = layout.pixelScale
+        let hop = abs(sin(findSlice(of: progress, from: 0.1, to: 0.6) * .pi * 2)) * Metrics.hopHeight * scale
+        pokemon.center.y -= hop
+        for (hearts, target) in [(pokemonHearts, pokemon as UIView), (playerHearts, player as UIView)] {
+            let size = CGSize(width: PlaybackHeartsView.sizeInPixels.width * scale, height: PlaybackHeartsView.sizeInPixels.height * scale)
+            hearts.isHidden = false
+            hearts.frame = CGRect(x: target.frame.midX - size.width / 2, y: target.frame.midY - size.height, width: size.width, height: size.height)
+            hearts.layer.zPosition = player.layer.zPosition + 60
+            hearts.pixelScale = scale
+            hearts.progress = progress * (hearts === playerHearts ? 0.9 : 1)
+        }
+    }
+
+    fileprivate func updateTrade(progress: CGFloat, pokemon: OverworldSpriteView) {
+        let leaving = findSlice(of: progress, from: 0, to: 0.35)
+        let returning = findSlice(of: progress, from: 0.55, to: 0.9)
+        let size = progress < 0.35 ? 1 - leaving : (progress < 0.55 ? 0 : returning)
+        guard size > 0.02 else {
+            pokemon.isHidden = true
+            placeSparkle(momentSparkle, over: player, progress: progress < 0.55 ? findSlice(of: progress, from: 0.35, to: 0.55) : nil)
+            return
+        }
+        let isSpinning = progress < 0.9
+        let turns = Int((progress < 0.35 ? leaving : returning) * 10)
+        if isSpinning {
+            pokemon.showFrame(turns % 2 == 0 ? pokemon.sheet.forwardFrame : pokemon.sheet.stepFrames.first ?? pokemon.sheet.forwardFrame)
+        }
+        let flip: CGFloat = isSpinning && turns % 4 >= 2 ? -1 : 1
+        pokemon.transform = CGAffineTransform(translationX: 0, y: pokemon.bounds.height * (1 - size) / 2).scaledBy(x: size * flip, y: size)
     }
 
     fileprivate func placeBurst(over target: UIView, progress: CFTimeInterval) {
