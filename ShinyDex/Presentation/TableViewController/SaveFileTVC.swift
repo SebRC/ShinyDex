@@ -77,9 +77,9 @@ final class SaveFileTVC: UITableViewController {
         let stack = UIStackView(arrangedSubviews: [row])
         stack.axis = .vertical
         stack.spacing = Spacing.medium
-        let sheets = summary.game.hasOverworldSprites ? details.living.compactMap { OverworldSprites.makeCompanionSheet(number: $0.number, formId: $0.formId, gender: $0.gender) } : []
-        if !sheets.isEmpty {
-            let home = SaveFileHomeView(sheets: sheets)
+        let residents = summary.game.hasOverworldSprites ? details.living.compactMap(makeResident) : []
+        if !residents.isEmpty {
+            let home = SaveFileHomeView(residents: residents)
             home.heightAnchor.constraint(equalToConstant: SaveFileHomeView.height).isActive = true
             stack.addArrangedSubview(home)
         }
@@ -98,6 +98,11 @@ final class SaveFileTVC: UITableViewController {
         header.frame.size.height = header.systemLayoutSizeFitting(CGSize(width: width, height: UIView.layoutFittingCompressedSize.height),
                                                                   withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel).height
         return header
+    }
+
+    fileprivate func makeResident(from caught: CatchSummary) -> SaveFileHomeView.Resident? {
+        guard let sheet = OverworldSprites.makeCompanionSheet(number: caught.number, formId: caught.formId, gender: caught.gender) else { return nil }
+        return SaveFileHomeView.Resident(sheet: sheet, ball: CatchPlaybackView.makeBallImage(named: caught.caughtBall))
     }
 
     // MARK: Table view
