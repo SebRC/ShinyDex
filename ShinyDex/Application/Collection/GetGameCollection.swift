@@ -16,8 +16,9 @@ final class GetGameCollectionHandler {
     func handle(_ query: GetGameCollectionQuery) -> GameCollection {
         let saveFiles = saveFileRepository.getAll()
         let summaries = SaveFileSummaries(saveFiles: saveFiles, placements: catchPlacementRepository.getAll(), catches: catchRepository.getAll())
-        let byGame = Dictionary(grouping: summaries.makeSortedSummaries(of: saveFiles), by: { $0.game })
+        let sorted = summaries.makeSortedSummaries(of: saveFiles)
+        let byGame = Dictionary(grouping: sorted, by: { $0.game })
         let owned = Games.allCases.compactMap { game in byGame[game].map { GameCollection.OwnedGame(game: game, saveFiles: $0) } }
-        return GameCollection(ownedGames: owned)
+        return GameCollection(favourites: sorted.filter { $0.isFavourite }, ownedGames: owned)
     }
 }

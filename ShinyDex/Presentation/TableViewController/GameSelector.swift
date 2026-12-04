@@ -17,13 +17,7 @@ enum GameSelector {
 								  caption: String, onSelectGame: @escaping (Games) -> Void, onSelectSaveFile: @escaping (SaveFileSummary) -> Void) -> GridPickerVC {
 		let availability = Dictionary(choices.map { ($0.game, $0) }, uniquingKeysWith: { first, _ in first })
 		let files = saveFiles.filter { availability[$0.game] != nil }
-		let fileItems = files.map { file -> IconGridItem in
-			let isCatchable = availability[file.game]?.availability == .catchable
-			let trainerId = file.trainerId.map { "ID \(SaveFileSummary.formatTrainerId($0))" }
-			let label = ["\(file.title), \(file.game.displayName) save file", trainerId].compactMap { $0 }.joined(separator: ", ")
-			return IconGridItem(title: file.title, image: file.game.coverImage, accessibilityLabel: label,
-								isDimmed: !isCatchable, detail: trainerId ?? "\(file.game.displayName) file")
-		}
+		let fileItems = files.map { makeItem(for: $0, isDimmed: availability[$0.game]?.availability != .catchable) }
 		let currentIndex = selectedSaveFile.flatMap { selected in files.firstIndex { $0.id == selected } }
 			?? choices.firstIndex { $0.game == selectedGame }.map { $0 + files.count }
 		let legend = AvailabilityLegendView(pokemonName: pokemonName, showsShinyLock: choices.contains { $0.availability == .shinyLocked },
@@ -38,6 +32,13 @@ enum GameSelector {
 		}
 		picker.scrollsToCurrentItem = files.isEmpty
 		return picker
+	}
+
+	static func makeItem(for file: SaveFileSummary, isDimmed: Bool = false) -> IconGridItem {
+		let trainerId = file.trainerId.map { "ID \(SaveFileSummary.formatTrainerId($0))" }
+		let label = ["\(file.title), \(file.game.displayName) save file", trainerId, file.isFavourite ? "favourite" : nil].compactMap { $0 }.joined(separator: ", ")
+		return IconGridItem(title: file.title, image: file.game.coverImage, accessibilityLabel: label, isDimmed: isDimmed,
+							detail: trainerId ?? "\(file.game.displayName) file")
 	}
 
 	fileprivate static func makeItem(for choice: GameChoice) -> IconGridItem {

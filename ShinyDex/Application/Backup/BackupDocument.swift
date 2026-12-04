@@ -135,6 +135,7 @@ struct BackupDocument: Codable {
         let language: String?
         let journeyIds: [UUID]
         let createdDate: Date
+        var isFavourite: Bool? = nil
     }
 
     struct CatchPlacementRecord: Codable {
@@ -250,7 +251,7 @@ extension BackupDocument {
         self.teams = teams.map { TeamRecord(id: $0.id, name: $0.name, memberIds: $0.memberIds, createdDate: $0.createdDate) }
         self.saveFiles = saveFiles.map {
             SaveFileRecord(id: $0.id, game: $0.game.rawValue, label: $0.label, trainerName: $0.trainerName, trainerId: $0.trainerId, language: $0.language?.rawValue,
-                           journeyIds: $0.journeyIds, createdDate: $0.createdDate)
+                           journeyIds: $0.journeyIds, createdDate: $0.createdDate, isFavourite: $0.isFavourite)
         }
         self.catchPlacements = catchPlacements.map {
             CatchPlacementRecord(id: $0.id, catchId: $0.catchId, saveFileId: $0.saveFileId, kind: $0.kind.rawValue, date: $0.date)
@@ -320,7 +321,8 @@ extension BackupDocument {
             records.compactMap { record in
                 Games(rawValue: record.game).map { game in
                     SaveFile(id: record.id, game: game, label: record.label, trainerName: record.trainerName, trainerId: record.trainerId,
-                             language: record.language.flatMap(GameLanguage.init(rawValue:)), journeyIds: record.journeyIds, createdDate: record.createdDate)
+                             language: record.language.flatMap(GameLanguage.init(rawValue:)), journeyIds: record.journeyIds,
+                             isFavourite: record.isFavourite ?? false, createdDate: record.createdDate)
                 }
             }
         }

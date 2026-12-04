@@ -18,6 +18,7 @@ final class CoreDataSaveFileRepository: SaveFileRepository {
                             trainerId: (entity.value(forKey: "trainerId") as? NSNumber)?.intValue,
                             language: (entity.value(forKey: "language") as? String).flatMap(GameLanguage.init(rawValue:)),
                             journeyIds: SaveFile.decodeJourneyIds(entity.value(forKey: "journeyIds") as? String),
+                            isFavourite: entity.value(forKey: "isFavourite") as? Bool ?? false,
                             createdDate: entity.value(forKey: "createdDate") as? Date ?? Date(timeIntervalSince1970: 0))
         }
         .sorted { $0.createdDate < $1.createdDate }
@@ -32,6 +33,7 @@ final class CoreDataSaveFileRepository: SaveFileRepository {
         entity.setValue(saveFile.trainerId.map { NSNumber(value: $0) }, forKey: "trainerId")
         entity.setValue(saveFile.language?.rawValue, forKey: "language")
         entity.setValue(SaveFile.encodeJourneyIds(saveFile.journeyIds), forKey: "journeyIds")
+        entity.setValue(saveFile.isFavourite, forKey: "isFavourite")
         entity.setValue(saveFile.createdDate, forKey: "createdDate")
         store.saveContext()
     }

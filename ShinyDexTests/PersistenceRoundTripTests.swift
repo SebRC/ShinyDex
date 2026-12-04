@@ -502,6 +502,7 @@ final class PersistenceRoundTripTests: XCTestCase {
         var saveFile = SaveFile(game: .Heartgold, label: "Main", trainerName: "Lyra", trainerId: 54321, language: .german, journeyIds: [journeyId], createdDate: created)
         CoreDataSaveFileRepository(managedContext: store.context).save(saveFile)
         saveFile.label = "Living dex"
+        saveFile.isFavourite = true
         CoreDataSaveFileRepository(managedContext: store.context).save(saveFile)
         let bare = SaveFile(game: .Emerald, createdDate: created.addingTimeInterval(60))
         CoreDataSaveFileRepository(managedContext: store.context).save(bare)

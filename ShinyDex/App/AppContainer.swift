@@ -149,6 +149,7 @@ final class AppContainer {
     var getSaveFileDetails: GetSaveFileDetailsHandler { GetSaveFileDetailsHandler(saveFileRepository: saveFileRepository, catchPlacementRepository: catchPlacementRepository, catchRepository: catchRepository, pokemonRepository: pokemonRepository, journeyRepository: journeyRepository, forms: forms) }
     var createSaveFile: CreateSaveFileHandler { CreateSaveFileHandler(saveFileRepository: saveFileRepository) }
     var updateSaveFile: UpdateSaveFileHandler { UpdateSaveFileHandler(saveFileRepository: saveFileRepository) }
+    var setSaveFileFavourite: SetSaveFileFavouriteHandler { SetSaveFileFavouriteHandler(saveFileRepository: saveFileRepository) }
     var deleteSaveFile: DeleteSaveFileHandler { DeleteSaveFileHandler(saveFileRepository: saveFileRepository, catchPlacementRepository: catchPlacementRepository) }
     var getCatchWhereabouts: GetCatchWhereaboutsHandler { GetCatchWhereaboutsHandler(saveFileRepository: saveFileRepository, catchPlacementRepository: catchPlacementRepository, catchRepository: catchRepository) }
     var setCatchOrigin: SetCatchOriginHandler { SetCatchOriginHandler(saveFileRepository: saveFileRepository, catchPlacementRepository: catchPlacementRepository, catchRepository: catchRepository) }

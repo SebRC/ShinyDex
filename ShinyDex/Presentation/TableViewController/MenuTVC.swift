@@ -41,7 +41,7 @@ class MenuTVC: UITableViewController {
     fileprivate var achievements: AchievementsOverview?
     fileprivate var onThisDay = [OnThisDayCatch]()
     fileprivate var currentHunt: HuntSummary?
-    fileprivate var gameCollection = GameCollection(ownedGames: [])
+    fileprivate var gameCollection = GameCollection(favourites: [], ownedGames: [])
     fileprivate var sections = [MenuSection]()
 
     init(container: AppContainer) {

@@ -9,6 +9,7 @@ struct SaveFileSummary: Equatable {
     let language: GameLanguage?
     let livingCount: Int
     let caughtCount: Int
+    let isFavourite: Bool
 }
 
 struct GameCollection: Equatable {
@@ -17,6 +18,7 @@ struct GameCollection: Equatable {
         let saveFiles: [SaveFileSummary]
     }
 
+    let favourites: [SaveFileSummary]
     let ownedGames: [OwnedGame]
 
     var saveFileCount: Int {
@@ -72,7 +74,7 @@ struct SaveFileSummaries {
     func makeSummary(of saveFile: SaveFile) -> SaveFileSummary {
         return SaveFileSummary(id: SaveFileID(rawValue: saveFile.id), game: saveFile.game, label: saveFile.label, trainerName: saveFile.trainerName,
                                trainerId: saveFile.trainerId, language: saveFile.language, livingCount: log.findCatchIds(livingIn: saveFile.id).count,
-                               caughtCount: log.findCatchIds(caughtOn: saveFile.id).count)
+                               caughtCount: log.findCatchIds(caughtOn: saveFile.id).count, isFavourite: saveFile.isFavourite)
     }
 
     func findSummary(of id: UUID?) -> SaveFileSummary? {
@@ -81,6 +83,10 @@ struct SaveFileSummaries {
 
     func makeSortedSummaries(of files: [SaveFile]) -> [SaveFileSummary] {
         let gameOrder = Dictionary(uniqueKeysWithValues: Games.allCases.enumerated().map { ($1, $0) })
-        return files.sorted { (gameOrder[$0.game] ?? 0, $0.createdDate) < (gameOrder[$1.game] ?? 0, $1.createdDate) }.map(makeSummary)
+        return files.sorted { first, second in
+            let firstKey = (first.isFavourite ? 0 : 1, gameOrder[first.game] ?? 0, first.createdDate)
+            let secondKey = (second.isFavourite ? 0 : 1, gameOrder[second.game] ?? 0, second.createdDate)
+            return firstKey < secondKey
+        }.map(makeSummary)
     }
 }

@@ -94,7 +94,8 @@ final class BackupHandlerTests: XCTestCase {
         goals.save(YearlyGoal(year: 2025, target: 12))
         goals.save(YearlyGoal(year: 2026, target: 30))
         teams.save(Team(name: "Doubles", memberIds: [caught.id], createdDate: exportDate))
-        let platinum = SaveFile(game: .Platinum, label: "Main file", trainerName: "Dawn", trainerId: 12345, language: .english, createdDate: exportDate)
+        let platinum = SaveFile(game: .Platinum, label: "Main file", trainerName: "Dawn", trainerId: 12345, language: .english, isFavourite: true,
+                                createdDate: exportDate)
         let pearl = SaveFile(game: .Pearl, createdDate: exportDate)
         saveFiles.save(platinum)
         saveFiles.save(pearl)
