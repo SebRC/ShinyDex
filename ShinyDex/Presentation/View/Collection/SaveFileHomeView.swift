@@ -11,6 +11,11 @@ final class SaveFileHomeView: UIView {
         static let recallDuration: CFTimeInterval = 0.3
         static let releaseDuration: CFTimeInterval = 0.3
         static let sparkleDuration: CFTimeInterval = 0.6
+        static let wobbleShakeDuration: CFTimeInterval = 0.4
+        static let wobbleShakes: Double = 2
+        static let wobbleAngle: CGFloat = 0.35
+        static let shortestWobbleGap: CFTimeInterval = 2
+        static let longestWobbleGap: CFTimeInterval = 6
     }
 
     struct Resident {
@@ -36,6 +41,7 @@ final class SaveFileHomeView: UIView {
         var presence = Presence.out
         var sparkle: PlaybackSparkleView?
         var sparkleStartedAt: CFTimeInterval = 0
+        var nextWobbleAt: CFTimeInterval = 0
 
         init(resident: Resident, position: CGPoint, pauseUntil: CFTimeInterval) {
             sheet = resident.sheet
@@ -49,6 +55,7 @@ final class SaveFileHomeView: UIView {
             ballLayer.contents = resident.ball?.cgImage
             ballLayer.magnificationFilter = .nearest
             ballLayer.contentsGravity = .resize
+            ballLayer.anchorPoint = CGPoint(x: 0.5, y: 1)
             ballLayer.isHidden = true
         }
     }
@@ -198,7 +205,7 @@ final class SaveFileHomeView: UIView {
     fileprivate func recall(_ wanderer: Wanderer) {
         wanderer.target = wanderer.position
         guard !UIAccessibility.isReduceMotionEnabled else {
-            wanderer.presence = .inBall
+            settleInBall(wanderer)
             render()
             return
         }
@@ -208,10 +215,28 @@ final class SaveFileHomeView: UIView {
     fileprivate func release(_ wanderer: Wanderer) {
         guard !UIAccessibility.isReduceMotionEnabled else {
             wanderer.presence = .out
+            Haptics.playBulk()
             render()
             return
         }
         wanderer.presence = .releasing(since: clock)
+    }
+
+    fileprivate func settleInBall(_ wanderer: Wanderer) {
+        wanderer.presence = .inBall
+        scheduleWobble(of: wanderer)
+        Haptics.playBulk()
+    }
+
+    fileprivate func scheduleWobble(of wanderer: Wanderer) {
+        wanderer.nextWobbleAt = clock + Double.random(in: Motion.shortestWobbleGap...Motion.longestWobbleGap, using: &generator)
+    }
+
+    fileprivate func calculateWobbleAngle(of wanderer: Wanderer) -> CGFloat {
+        guard wanderer.presence == .inBall else { return 0 }
+        let shake = (clock - wanderer.nextWobbleAt) / Motion.wobbleShakeDuration
+        guard shake >= 0 && shake < Motion.wobbleShakes else { return 0 }
+        return CGFloat(sin(2 * .pi * shake)) * Motion.wobbleAngle
     }
 
     @objc fileprivate func tick(_ link: CADisplayLink) {
@@ -228,11 +253,14 @@ final class SaveFileHomeView: UIView {
     fileprivate func advancePresence(of wanderer: Wanderer) {
         switch wanderer.presence {
         case .recalling(let since) where clock - since >= Motion.recallDuration:
-            wanderer.presence = .inBall
+            settleInBall(wanderer)
+        case .inBall where clock >= wanderer.nextWobbleAt + Motion.wobbleShakes * Motion.wobbleShakeDuration:
+            scheduleWobble(of: wanderer)
         case .releasing(let since) where clock - since >= Motion.releaseDuration:
             wanderer.presence = .out
             wanderer.pauseUntil = clock + Motion.shortestPause
             startSparkle(over: wanderer)
+            Haptics.playBulk()
         default:
             break
         }
@@ -310,7 +338,8 @@ final class SaveFileHomeView: UIView {
             let side = CGFloat(CatchPlaybackView.ballSideInPixels) * pixelScale
             wanderer.ballLayer.isHidden = false
             wanderer.ballLayer.bounds = CGRect(x: 0, y: 0, width: side, height: side)
-            wanderer.ballLayer.position = CGPoint(x: wanderer.position.x, y: wanderer.position.y - side / 2)
+            wanderer.ballLayer.position = wanderer.position
+            wanderer.ballLayer.transform = CATransform3DMakeRotation(calculateWobbleAngle(of: wanderer), 0, 0, 1)
             wanderer.ballLayer.zPosition = wanderer.position.y + 1
         case .out, .releasing:
             wanderer.ballLayer.isHidden = true
