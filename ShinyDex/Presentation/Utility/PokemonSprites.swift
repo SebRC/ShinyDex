@@ -1,3 +1,4 @@
+import ImageIO
 import UIKit
 
 enum PixelArt {
@@ -48,6 +49,14 @@ enum PokemonSprites {
 
     fileprivate static func makeFilledImage(named name: String) -> UIImage? {
         return PixelArt.makeFilledImage(named: name, fillingFraction: fillingFraction, maximumScale: maximumScale)
+    }
+
+    static func makeLargeImage(pokemonName: String, formId: String? = nil) -> UIImage? {
+        let assetName = makeAssetName(pokemonName: pokemonName, formId: formId)
+        guard let asset = NSDataAsset(name: assetName) ?? NSDataAsset(name: pokemonName),
+              let source = CGImageSourceCreateWithData(asset.data as CFData, nil),
+              let frame = CGImageSourceCreateImageAtIndex(source, max(CGImageSourceGetCount(source) - 1, 0), nil) else { return makeImage(pokemonName: pokemonName, formId: formId) }
+        return UIImage(cgImage: frame)
     }
 
     static func makeAssetName(pokemonName: String, formId: String?) -> String {
