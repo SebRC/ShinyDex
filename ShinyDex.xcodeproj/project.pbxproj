@@ -7,6 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		DECEF6094033924B7BEEB138 /* HuntingScopeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFF984E8026AE2B09CB1C40D /* HuntingScopeTests.swift */; };
+		4C97B095D1E22B21C0FBD17D /* HuntingScopeTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDA1D3CF9987B88DFB8B9766 /* HuntingScopeTVC.swift */; };
+		498662F63D2536DE978A169D /* HuntingScopeSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFB950029004C33D72FCB0C0 /* HuntingScopeSettings.swift */; };
+		0395710FF730A29D3FB81F2E /* HuntingScopeReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABA304593E9BC40311E36F50 /* HuntingScopeReader.swift */; };
+		36A2DE4E07ED8AB32F8D6BA1 /* HuntingScope.swift in Sources */ = {isa = PBXBuildFile; fileRef = A09C1328883C3F944A253D22 /* HuntingScope.swift */; };
 		BB1BFF89134C44910181451A /* CatchSaveFileRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45F4D58BFF7515C39612DF43 /* CatchSaveFileRules.swift */; };
 		6E0C11D8B18C9E8E340E4CE8 /* SaveFileHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 523C6D17B893B7FED87917AD /* SaveFileHomeView.swift */; };
 		39014600585257B9B4F8883C /* SaveFileFormTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA9DDAE481D5B2E2708CB2E4 /* SaveFileFormTVC.swift */; };
@@ -560,6 +565,11 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		CFF984E8026AE2B09CB1C40D /* HuntingScopeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HuntingScopeTests.swift; sourceTree = "<group>"; };
+		EDA1D3CF9987B88DFB8B9766 /* HuntingScopeTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HuntingScopeTVC.swift; sourceTree = "<group>"; };
+		DFB950029004C33D72FCB0C0 /* HuntingScopeSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HuntingScopeSettings.swift; sourceTree = "<group>"; };
+		ABA304593E9BC40311E36F50 /* HuntingScopeReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HuntingScopeReader.swift; sourceTree = "<group>"; };
+		A09C1328883C3F944A253D22 /* HuntingScope.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HuntingScope.swift; sourceTree = "<group>"; };
 		45F4D58BFF7515C39612DF43 /* CatchSaveFileRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatchSaveFileRules.swift; sourceTree = "<group>"; };
 		523C6D17B893B7FED87917AD /* SaveFileHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveFileHomeView.swift; sourceTree = "<group>"; };
 		EA9DDAE481D5B2E2708CB2E4 /* SaveFileFormTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveFileFormTVC.swift; sourceTree = "<group>"; };
@@ -1148,6 +1158,25 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		29C79FE1184FC75B39627887 /* Scope */ = {
+			isa = PBXGroup;
+			children = (
+				DFB950029004C33D72FCB0C0 /* HuntingScopeSettings.swift */,
+				ABA304593E9BC40311E36F50 /* HuntingScopeReader.swift */,
+			);
+			name = Scope;
+			path = Scope;
+			sourceTree = "<group>";
+		};
+		F6D5F565A606743620AE4E88 /* Scope */ = {
+			isa = PBXGroup;
+			children = (
+				A09C1328883C3F944A253D22 /* HuntingScope.swift */,
+			);
+			name = Scope;
+			path = Scope;
+			sourceTree = "<group>";
+		};
 		88B75C37F49E3EC60FD57BD9 /* Collection */ = {
 			isa = PBXGroup;
 			children = (
@@ -1570,6 +1599,7 @@
 		631E177776843970596D5BF0 /* Application */ = {
 			isa = PBXGroup;
 			children = (
+				29C79FE1184FC75B39627887 /* Scope */,
 				7C3113DF9F8740340A9A0079 /* Collection */,
 				B29500000000000000A00000 /* SafariZone */,
 				B2120000000000000000180B /* CatchRate */,
@@ -1724,6 +1754,7 @@
 		961B5C4D2652837E00918D91 /* ShinyDexTests */ = {
 			isa = PBXGroup;
 			children = (
+				CFF984E8026AE2B09CB1C40D /* HuntingScopeTests.swift */,
 				5DA2907F5177EA6B523D248E /* SaveFileTests.swift */,
 				B21200000000000000001A00 /* CatchRateTests.swift */,
 				B21200000000000000001200 /* AchievementTests.swift */,
@@ -1968,6 +1999,7 @@
 		CC511102753E15BD6740B954 /* TableViewController */ = {
 			isa = PBXGroup;
 			children = (
+				EDA1D3CF9987B88DFB8B9766 /* HuntingScopeTVC.swift */,
 				EA9DDAE481D5B2E2708CB2E4 /* SaveFileFormTVC.swift */,
 				8E44ECA8AA2B4B1EEFC62F01 /* SaveFileTVC.swift */,
 				57C9B9B745A2EEE98AFF919F /* GameCollectionTVC.swift */,
@@ -2082,6 +2114,7 @@
 		F70DB0D9C3FE608FEF6A6DCB /* Domain */ = {
 			isa = PBXGroup;
 			children = (
+				F6D5F565A606743620AE4E88 /* Scope */,
 				60A0C48247E89D9DB5B2CD5E /* Collection */,
 				B29500000000000000D00000 /* SafariZone */,
 				B21200000000000000001800 /* CatchRate */,
@@ -2446,6 +2479,7 @@
 				B2020000000000000000000C /* PokemonLocationsTests.swift in Sources */,
 				B20200000000000000000025 /* LocationsOverviewTests.swift in Sources */,
 				B1760000000000000000000A /* GameAvailabilityTests.swift in Sources */,
+				DECEF6094033924B7BEEB138 /* HuntingScopeTests.swift in Sources */,
 				B20100000000000000000004 /* OnThisDayTests.swift in Sources */,
 				B19600000000000000000008 /* EncounterMilestoneTests.swift in Sources */,
 				B1950000000000000000000E /* AutomaticBackupTests.swift in Sources */,
@@ -2585,6 +2619,10 @@
 				6E0C11D8B18C9E8E340E4CE8 /* SaveFileHomeView.swift in Sources */,
 				39014600585257B9B4F8883C /* SaveFileFormTVC.swift in Sources */,
 				BBEB7C8774B8F84F8D2A7ABF /* SaveFileTVC.swift in Sources */,
+				4C97B095D1E22B21C0FBD17D /* HuntingScopeTVC.swift in Sources */,
+				498662F63D2536DE978A169D /* HuntingScopeSettings.swift in Sources */,
+				0395710FF730A29D3FB81F2E /* HuntingScopeReader.swift in Sources */,
+				36A2DE4E07ED8AB32F8D6BA1 /* HuntingScope.swift in Sources */,
 				7FB02F7E52D47654773D9CE5 /* GameCollectionTVC.swift in Sources */,
 				7071A9C4600D0CA6D04B6956 /* SaveFile+Display.swift in Sources */,
 				701D4EEB28DCE068C2B3A220 /* CoreDataSaveFileRepository.swift in Sources */,

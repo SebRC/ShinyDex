@@ -75,7 +75,7 @@ final class AppContainer {
     var getOddsCurve: GetOddsCurveHandler { GetOddsCurveHandler(pokemonRepository: pokemonRepository, odds: odds, probability: probability, getHuntForecast: getHuntForecast) }
     var getPokemonDetails: GetPokemonDetailsHandler { GetPokemonDetailsHandler(pokemonRepository: pokemonRepository, catchRepository: catchRepository, odds: odds, probability: probability) }
     var getAllPokemon: GetAllPokemonHandler { GetAllPokemonHandler(pokemonRepository: pokemonRepository) }
-    var getPokedex: GetPokedexHandler { GetPokedexHandler(pokemonRepository: pokemonRepository, catchRepository: catchRepository, availability: gameAvailability, journeyRepository: journeyRepository) }
+    var getPokedex: GetPokedexHandler { GetPokedexHandler(pokemonRepository: pokemonRepository, catchRepository: scopedCatchRepository, availability: gameAvailability, journeyRepository: journeyRepository) }
     var getLocationNeighbours: GetLocationNeighboursHandler { GetLocationNeighboursHandler(pokemonRepository: pokemonRepository, locations: pokemonLocations) }
     var getPreferredCatchBall: GetPreferredCatchBallHandler { GetPreferredCatchBallHandler(keyValueStore: keyValueStore) }
     var savePreferredCatchBall: SavePreferredCatchBallHandler { SavePreferredCatchBallHandler(keyValueStore: keyValueStore) }
@@ -85,7 +85,7 @@ final class AppContainer {
     var getSafariObjectGuide: GetSafariObjectGuideHandler { GetSafariObjectGuideHandler() }
     var getPokemonLocations: GetPokemonLocationsHandler { GetPokemonLocationsHandler(pokemonRepository: pokemonRepository, locations: pokemonLocations, availability: gameAvailability, evolutions: evolutions) }
     var getLocationsOverview: GetLocationsOverviewHandler { GetLocationsOverviewHandler(pokemonRepository: pokemonRepository, getPokemonLocations: getPokemonLocations, getGameChoices: getGameChoices) }
-    var getGameChoices: GetGameChoicesHandler { GetGameChoicesHandler(availability: gameAvailability) }
+    var getGameChoices: GetGameChoicesHandler { GetGameChoicesHandler(availability: gameAvailability, scopeReader: huntingScopeReader) }
     var previewHuntSettings: PreviewHuntSettingsHandler { PreviewHuntSettingsHandler(odds: odds) }
     var saveHuntSettings: SaveHuntSettingsHandler { SaveHuntSettingsHandler(pokemonRepository: pokemonRepository, odds: odds) }
     var applyHuntSettingsToAll: ApplyHuntSettingsToAllHandler { ApplyHuntSettingsToAllHandler(pokemonRepository: pokemonRepository, odds: odds) }
@@ -112,7 +112,7 @@ final class AppContainer {
 
     var getCatches: GetCatchesHandler { GetCatchesHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, forms: forms, genders: genders) }
     var getCatchDetails: GetCatchDetailsHandler { GetCatchDetailsHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, evolutions: evolutions, forms: forms, abilities: abilities, makeLearnsets: { [unowned self] in self.learnsets }, genders: genders) }
-    var getCatchStatistics: GetCatchStatisticsHandler { GetCatchStatisticsHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, ledgerRepository: encounterLedgerRepository, yearlyGoalRepository: yearlyGoalRepository, dailyEncountersRepository: dailyEncountersRepository, forms: forms, genders: genders) }
+    var getCatchStatistics: GetCatchStatisticsHandler { GetCatchStatisticsHandler(catchRepository: scopedCatchRepository, pokemonRepository: pokemonRepository, ledgerRepository: encounterLedgerRepository, yearlyGoalRepository: yearlyGoalRepository, dailyEncountersRepository: dailyEncountersRepository, forms: forms, genders: genders) }
     var getBallNames: GetBallNamesHandler { GetBallNamesHandler(resourceLoader: resourceLoader) }
     var getCatchReport: GetCatchReportHandler { GetCatchReportHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, dailyEncountersRepository: dailyEncountersRepository, forms: forms) }
     var logCatch: LogCatchHandler { LogCatchHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, ledgerRepository: encounterLedgerRepository, forms: forms, genders: genders, abilities: abilities, saveFileRules: catchSaveFileRules) }
@@ -135,6 +135,13 @@ final class AppContainer {
     var getTrainingPlan: GetTrainingPlanHandler { GetTrainingPlanHandler(catchRepository: catchRepository, baseStats: baseStats, moveCategories: moveCategories) }
     var rankBattlers: RankBattlersHandler { RankBattlersHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, forms: forms, baseStats: baseStats, moveCategories: moveCategories, abilities: abilities) }
     var teamMemberLookup: TeamMemberLookup { TeamMemberLookup(rankBattlers: rankBattlers, catchRepository: catchRepository, catchData: catchData, moveTyping: moveTyping, moveCategories: moveCategories) }
+    // MARK: Hunting scope
+
+    var huntingScopeReader: HuntingScopeReader { HuntingScopeReader(keyValueStore: keyValueStore, saveFileRepository: saveFileRepository) }
+    var scopedCatchRepository: ScopedCatchRepository { ScopedCatchRepository(catchRepository: catchRepository, scopeReader: huntingScopeReader) }
+    var getHuntingScope: GetHuntingScopeHandler { GetHuntingScopeHandler(scopeReader: huntingScopeReader, catchRepository: catchRepository) }
+    var saveHuntingScope: SaveHuntingScopeHandler { SaveHuntingScopeHandler(scopeReader: huntingScopeReader) }
+
     // MARK: Game collection
 
     var catchSaveFileRules: CatchSaveFileRules { CatchSaveFileRules(saveFileRepository: saveFileRepository, catchPlacementRepository: catchPlacementRepository) }
@@ -160,13 +167,14 @@ final class AppContainer {
     // MARK: Achievements
 
     var getAchievements: GetAchievementsHandler {
-        GetAchievementsHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, huntRepository: huntRepository, yearlyGoalRepository: yearlyGoalRepository,
+        GetAchievementsHandler(catchRepository: scopedCatchRepository, pokemonRepository: pokemonRepository, huntRepository: huntRepository, yearlyGoalRepository: yearlyGoalRepository,
                                dailyEncountersRepository: dailyEncountersRepository, getJourneys: getJourneys, getBingoBoards: getBingoBoards, getBallNames: getBallNames,
-                               getAutomaticBackupStatus: getAutomaticBackupStatus, getPlaybackCustomization: getPlaybackCustomization, forms: forms, evolutions: evolutions, moveCategories: moveCategories)
+                               getAutomaticBackupStatus: getAutomaticBackupStatus, getPlaybackCustomization: getPlaybackCustomization, forms: forms, evolutions: evolutions, moveCategories: moveCategories,
+                               scopeReader: huntingScopeReader)
     }
 
     var getAchievementDetails: GetAchievementDetailsHandler {
-        GetAchievementDetailsHandler(getAchievements: getAchievements, catchRepository: catchRepository, pokemonRepository: pokemonRepository, forms: forms, genders: genders)
+        GetAchievementDetailsHandler(getAchievements: getAchievements, catchRepository: scopedCatchRepository, pokemonRepository: pokemonRepository, forms: forms, genders: genders)
     }
     var claimNewAchievements: ClaimNewAchievementsHandler { ClaimNewAchievementsHandler(getAchievements: getAchievements, keyValueStore: keyValueStore) }
 
@@ -236,7 +244,7 @@ final class AppContainer {
     // MARK: Menu and startup
 
     var getOnThisDay: GetOnThisDayHandler { GetOnThisDayHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, forms: forms) }
-    var getMenuSummary: GetMenuSummaryHandler { GetMenuSummaryHandler(getHunts: getHunts, getJourneys: getJourneys, getBingoBoards: getBingoBoards, catchRepository: catchRepository) }
+    var getMenuSummary: GetMenuSummaryHandler { GetMenuSummaryHandler(getHunts: getHunts, getJourneys: getJourneys, getBingoBoards: getBingoBoards, catchRepository: scopedCatchRepository) }
     var prepareData: PrepareDataHandler { PrepareDataHandler(pokemonRepository: pokemonRepository, catchRepository: catchRepository, moveRepository: moveRepository, resourceLoader: resourceLoader, keyValueStore: keyValueStore, evolutions: evolutions) }
 
     static func makeLive() -> AppContainer {

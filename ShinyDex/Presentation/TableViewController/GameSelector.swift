@@ -19,8 +19,10 @@ enum GameSelector {
 		let files = saveFiles.filter { availability[$0.game] != nil }
 		let fileItems = files.map { file -> IconGridItem in
 			let isCatchable = availability[file.game]?.availability == .catchable
-			return IconGridItem(title: file.title, image: file.game.coverImage, accessibilityLabel: "\(file.title), \(file.game.displayName) save file",
-								isDimmed: !isCatchable, detail: "\(file.game.displayName) file")
+			let trainerId = file.trainerId.map { "ID \(SaveFileSummary.formatTrainerId($0))" }
+			let label = ["\(file.title), \(file.game.displayName) save file", trainerId].compactMap { $0 }.joined(separator: ", ")
+			return IconGridItem(title: file.title, image: file.game.coverImage, accessibilityLabel: label,
+								isDimmed: !isCatchable, detail: trainerId ?? "\(file.game.displayName) file")
 		}
 		let currentIndex = selectedSaveFile.flatMap { selected in files.firstIndex { $0.id == selected } }
 			?? choices.firstIndex { $0.game == selectedGame }.map { $0 + files.count }

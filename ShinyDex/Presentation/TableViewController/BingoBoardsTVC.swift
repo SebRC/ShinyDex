@@ -123,7 +123,7 @@ class BingoBoardsTVC: UITableViewController {
     fileprivate func presentRegionOptions(for size: BingoBoardSize) {
         let sheet = UIAlertController(title: "Random from", message: nil, preferredStyle: .actionSheet)
         sheet.addAction(UIAlertAction(title: "Every region", style: .default) { [weak self] _ in self?.presentCaughtOptions(for: size, region: nil) })
-        for region in 0...9 {
+        for region in container.getHuntingScope.handle(GetHuntingScopeQuery()).regions {
             sheet.addAction(UIAlertAction(title: TextResolver().getGenTitle(gen: region), style: .default) { [weak self] _ in self?.presentCaughtOptions(for: size, region: region) })
         }
         presentSheet(sheet)

@@ -9,6 +9,7 @@ class GameSettingsContainer: UIView {
     var onSettingsChanged: ((HuntSettings) -> Void)?
     var gameSettingsCells: [GameSettingsCell]?
     var onApply: ((Int?) -> Void)?
+    var regionsInScope = Array(PokedexRegions.all)
 
     let shinyCharmCell = GameSettingsCell(title: "Shiny Charm", description: "Available from generation 5 and onwards", icon: PixelArt.makeCenteredImage(named: "Charm"), tag: 3)
     let lureCell = GameSettingsCell(title: "Lure", description: "Only available in Let's Go Pikachu & Eevee.", icon: PixelArt.makeCenteredImage(named: HuntMethod.Lure.rawValue), tag: 8)
@@ -179,7 +180,8 @@ class GameSettingsContainer: UIView {
             cell.setAvailable(cell.actionSwitch.isEnabled)
         }
         if (available.isEmpty) {
-            noMethodsLabel.text = "\(settings.game.displayName) only has random encounters at base odds."
+            noMethodsLabel.text = switchStateService.isFullOddsOnly ? "Full odds mode only counts random encounters without the Shiny Charm."
+                : "\(settings.game.displayName) only has random encounters at base odds."
             let wrapper = UIView()
             wrapper.addAutoLayoutSubviews(noMethodsLabel)
             noMethodsLabel.pinEdges(to: wrapper, insets: UIEdgeInsets(top: 14, left: 14, bottom: 14, right: 14))
@@ -187,7 +189,7 @@ class GameSettingsContainer: UIView {
         }
         GameSettingsContainer.fill(methodsCard, with: available)
         GameSettingsContainer.fill(unavailableCard, with: unavailable)
-        unavailableHeader.text = "NOT AVAILABLE IN \(settings.game.displayName.uppercased())"
+        unavailableHeader.text = switchStateService.isFullOddsOnly ? "OFF IN FULL ODDS MODE" : "NOT AVAILABLE IN \(settings.game.displayName.uppercased())"
         unavailableHeader.isHidden = unavailable.isEmpty
         unavailableCard.isHidden = unavailable.isEmpty
         shinyCharmCell.setAvailable(shinyCharmCell.actionSwitch.isEnabled)
@@ -386,7 +388,7 @@ class GameSettingsContainer: UIView {
     fileprivate func makeApplyMenuItems() -> [UIMenuElement] {
         let gameGeneration = GamesList.games[settings.game]?.generation ?? 0
         let all = UIAction(title: "All Pokémon", image: UIImage(systemName: "square.stack.3d.down.right")) { [weak self] _ in self?.onApply?(nil) }
-        let regions = PokedexRegions.all.map { region -> UIAction in
+        let regions = regionsInScope.map { region -> UIAction in
             let action = UIAction(title: "\(TextResolver().getGenTitle(gen: region)) Pokémon") { [weak self] _ in self?.onApply?(region) }
             if PokedexRegions.findGeneration(ofRegion: region) > gameGeneration {
                 action.attributes = .disabled

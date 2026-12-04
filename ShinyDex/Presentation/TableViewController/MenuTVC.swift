@@ -37,6 +37,7 @@ class MenuTVC: UITableViewController {
     let textResolver = TextResolver()
     fileprivate let container: AppContainer
     fileprivate var summary: MenuSummary?
+    fileprivate var regionsInScope = Array(PokedexRegions.all)
     fileprivate var achievements: AchievementsOverview?
     fileprivate var onThisDay = [OnThisDayCatch]()
     fileprivate var currentHunt: HuntSummary?
@@ -74,6 +75,7 @@ class MenuTVC: UITableViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         summary = container.getMenuSummary.handle(GetMenuSummaryQuery())
+        regionsInScope = container.getHuntingScope.handle(GetHuntingScopeQuery()).regions
         AchievementAnnouncer.announceNewUnlocks(using: container)
         achievements = container.getAchievements.handle(GetAchievementsQuery())
         onThisDay = container.getOnThisDay.handle(GetOnThisDayQuery())
@@ -132,7 +134,8 @@ class MenuTVC: UITableViewController {
         case .onThisDay: return "On this day"
         case .hunting: return "Hunting"
         case .pokedex:
-            guard let progress = summary?.regionProgress.values else { return "Pokédex" }
+            guard let regionProgress = summary?.regionProgress else { return "Pokédex" }
+            let progress = regionsInScope.compactMap { regionProgress[$0] }
             let caught = progress.reduce(0) { $0 + $1.caught }
             let total = progress.reduce(0) { $0 + $1.total }
             return "Pokédex · \(caught.grouped)/\(total.grouped)"
@@ -210,7 +213,7 @@ class MenuTVC: UITableViewController {
     }
 
     fileprivate func makeRegions() -> [RegionStripCell.Region] {
-        return PokedexRegions.all.map { region in
+        return regionsInScope.map { region in
             let progress = summary?.regionProgress[region]
             return RegionStripCell.Region(index: region, title: textResolver.getGenTitle(gen: region), image: makeRegionImage(for: region),
                                           caught: progress?.caught ?? 0, total: progress?.total ?? 0)
