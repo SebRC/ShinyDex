@@ -22,10 +22,11 @@ struct SaveFile: Equatable {
     var trainerId: Int?
     var language: GameLanguage?
     var journeyIds: [UUID]
+    var isFavourite: Bool
     let createdDate: Date
 
     init(id: UUID = UUID(), game: Games, label: String? = nil, trainerName: String? = nil, trainerId: Int? = nil, language: GameLanguage? = nil,
-         journeyIds: [UUID] = [], createdDate: Date = Date()) {
+         journeyIds: [UUID] = [], isFavourite: Bool = false, createdDate: Date = Date()) {
         self.id = id
         self.game = game
         self.label = SaveFile.normalizeLabel(label, for: game)
@@ -33,6 +34,7 @@ struct SaveFile: Equatable {
         self.trainerId = SaveFile.normalizeTrainerId(trainerId)
         self.language = language
         self.journeyIds = SaveFile.normalizeJourneyIds(journeyIds)
+        self.isFavourite = isFavourite
         self.createdDate = createdDate
     }
 

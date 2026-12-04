@@ -12,6 +12,7 @@ final class SaveFileTVC: UITableViewController {
     fileprivate let saveFileId: SaveFileID
     fileprivate var details: SaveFileDetails
     fileprivate var sections = [Section]()
+    fileprivate let favouriteButton = UIBarButtonItem()
 
     init?(container: AppContainer, saveFileId: SaveFileID) {
         guard let details = container.getSaveFileDetails.handle(GetSaveFileDetailsQuery(saveFileId: saveFileId)) else { return nil }
@@ -30,7 +31,9 @@ final class SaveFileTVC: UITableViewController {
         navigationItem.largeTitleDisplayMode = .never
         let editButton = UIBarButtonItem(image: UIImage(systemName: "pencil"), style: .plain, target: self, action: #selector(editPressed))
         editButton.accessibilityLabel = "Edit save file"
-        navigationItem.rightBarButtonItem = editButton
+        favouriteButton.target = self
+        favouriteButton.action = #selector(favouritePressed)
+        navigationItem.rightBarButtonItems = [editButton, favouriteButton]
         tableView.backgroundColor = Color.background
         tableView.separatorColor = Color.separator
         tableView.register(CatchCell.self, forCellReuseIdentifier: CatchCell.reuseIdentifier)
@@ -48,6 +51,7 @@ final class SaveFileTVC: UITableViewController {
         }
         details = updated
         title = details.summary.title
+        updateFavouriteButton()
         sections = [.living, .caughtHere] + (details.journeys.isEmpty ? [] : [.journeys]) + [.delete]
         tableView.tableHeaderView = makeHeader()
         tableView.reloadData()
@@ -185,6 +189,20 @@ final class SaveFileTVC: UITableViewController {
         default:
             break
         }
+    }
+
+    fileprivate func updateFavouriteButton() {
+        let isFavourite = details.summary.isFavourite
+        favouriteButton.image = UIImage(systemName: isFavourite ? "star.fill" : "star")
+        favouriteButton.accessibilityLabel = isFavourite ? "Remove from favourites" : "Add to favourites"
+    }
+
+    @objc fileprivate func favouritePressed() {
+        container.setSaveFileFavourite.handle(SetSaveFileFavouriteCommand(saveFileId: saveFileId, isFavourite: !details.summary.isFavourite))
+        Haptics.tap()
+        guard let updated = container.getSaveFileDetails.handle(GetSaveFileDetailsQuery(saveFileId: saveFileId)) else { return }
+        details = updated
+        updateFavouriteButton()
     }
 
     @objc fileprivate func editPressed() {

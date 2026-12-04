@@ -477,7 +477,7 @@ class CatchDetailTVC: UITableViewController {
             phases.onChange = { [weak self] in self?.reloadRows() }
             navigationController?.pushViewController(phases, animated: true)
         case .livesIn:
-            showMoveActions(from: tableView.cellForRow(at: indexPath))
+            showMovePicker()
         }
     }
 
@@ -566,29 +566,38 @@ class CatchDetailTVC: UITableViewController {
         AchievementAnnouncer.announceNewUnlocks(using: container)
     }
 
-    fileprivate func showMoveActions(from cell: UITableViewCell?) {
+    fileprivate func showMovePicker() {
         guard let whereabouts = whereabouts else { return }
-        let sheet = UIAlertController(title: "Lives in", message: makeHistoryText(for: whereabouts), preferredStyle: .actionSheet)
-        for choice in whereabouts.moveChoices {
-            sheet.addAction(UIAlertAction(title: "Move to \(choice.titleWithGame)", style: .default) { [weak self] _ in
-                guard let self = self else { return }
-                self.container.moveCatch.handle(MoveCatchCommand(catchId: self.catchId, saveFileId: choice.id))
-                Haptics.tap()
-                self.reloadRows()
-            })
+        let saveFiles = whereabouts.saveFiles
+        let homeIndex = whereabouts.home.flatMap { home in saveFiles.firstIndex { $0.id == home.id } }
+        let picker = GridPickerVC(title: "Lives In", caption: "Move to", items: saveFiles.map { GameSelector.makeItem(for: $0) }, columns: 3,
+                                  currentIndex: homeIndex, legend: makeHistoryLegend(for: whereabouts)) { [weak self] index in
+            guard let self = self, index != homeIndex else { return }
+            self.container.moveCatch.handle(MoveCatchCommand(catchId: self.catchId, saveFileId: saveFiles[index].id))
+            self.reloadRows()
         }
         if whereabouts.canUndoMove {
-            sheet.addAction(UIAlertAction(title: "Undo Last Move", style: .destructive) { [weak self] _ in
+            picker.gridView.actions = [IconGridAction(title: "Undo Last Move", symbol: "arrow.uturn.left", isDestructive: true)]
+            picker.gridView.onAction = { [weak self, weak picker] _ in
                 guard let self = self else { return }
                 self.container.moveCatch.handle(UndoCatchMoveCommand(catchId: self.catchId))
+                Haptics.tap()
                 self.reloadRows()
-            })
+                picker?.navigationController?.popViewController(animated: true)
+            }
         }
-        sheet.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-        sheet.view.tintColor = Color.accent
-        sheet.popoverPresentationController?.sourceView = cell
-        sheet.popoverPresentationController?.sourceRect = cell?.bounds ?? .zero
-        present(sheet, animated: true)
+        navigationController?.pushViewController(picker, animated: true)
+    }
+
+    fileprivate func makeHistoryLegend(for whereabouts: CatchWhereabouts) -> UIView {
+        let card = UIView()
+        card.backgroundColor = Color.surface
+        card.layer.cornerRadius = CornerRadius.standard
+        let label = UILabel(style: .footnote, color: Color.textSecondary, lines: 0)
+        label.text = makeHistoryText(for: whereabouts)
+        card.addAutoLayoutSubviews(label)
+        label.pinEdges(to: card, insets: UIEdgeInsets(top: Spacing.medium, left: Spacing.large, bottom: Spacing.medium, right: Spacing.large))
+        return card
     }
 
     fileprivate func makeHistoryText(for whereabouts: CatchWhereabouts) -> String? {

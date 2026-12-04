@@ -96,8 +96,12 @@ final class StoreMigrationTests: XCTestCase {
         try assertUpgradeKeepsData(fromVersion: "ShinyDex 21")
     }
 
-    func test_reopeningVersion22_keepsAllData() throws {
+    func test_upgradeFromVersion22_keepsAllData() throws {
         try assertUpgradeKeepsData(fromVersion: "ShinyDex 22")
+    }
+
+    func test_reopeningVersion23_keepsAllData() throws {
+        try assertUpgradeKeepsData(fromVersion: "ShinyDex 23")
     }
 
     private func assertUpgradeKeepsData(fromVersion version: String, file: StaticString = #filePath, line: UInt = #line) throws {

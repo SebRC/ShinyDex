@@ -77,6 +77,27 @@ final class SaveFileTests: XCTestCase {
         XCTAssertEqual(collection.saveFileCount, 3)
     }
 
+    func test_favourites_comeFirst_inTheCollectionAndWhenPickingAFile_andSurviveEditing() {
+        let emerald = createSaveFile(.Emerald)
+        let platinum = createSaveFile(.Platinum, SaveFileFields(label: "Shiny file"))
+        let favourite = SetSaveFileFavouriteHandler(saveFileRepository: saveFiles)
+        favourite.handle(SetSaveFileFavouriteCommand(saveFileId: platinum, isFavourite: true))
+        UpdateSaveFileHandler(saveFileRepository: saveFiles).handle(UpdateSaveFileCommand(saveFileId: platinum, fields: SaveFileFields(label: "Living dex")))
+        let catchId = logCatch(0)
+
+        let collection = getCollection()
+
+        XCTAssertEqual(collection.favourites.map { $0.label }, ["Living dex"])
+        XCTAssertEqual(collection.ownedGames.map { $0.game }, [.Emerald, .Platinum])
+        XCTAssertEqual(collection.saveFileCount, 2)
+        XCTAssertEqual(getWhereabouts(catchId)?.saveFiles.map { $0.id }, [platinum, emerald])
+
+        favourite.handle(SetSaveFileFavouriteCommand(saveFileId: platinum, isFavourite: false))
+
+        XCTAssertEqual(getCollection().favourites, [])
+        XCTAssertEqual(getWhereabouts(catchId)?.saveFiles.map { $0.id }, [emerald, platinum])
+    }
+
     func test_origin_mustBeAFileOfTheCatchesGame_andCanBeCleared() {
         let platinum = createSaveFile(.Platinum)
         let emerald = createSaveFile(.Emerald)
