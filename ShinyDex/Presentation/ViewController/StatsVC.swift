@@ -76,7 +76,7 @@ class StatsVC: UIViewController {
             UsageGridItem(title: BallGrid.getDisplayName(of: ball), image: UIImage(named: ball), count: ballCounts[ball] ?? 0, filter: .ball(ball))
         }, total: stats.caughtCount)
         addUsage(title: "Games", rows: stats.gameUsage.prefix(6).map { usage in
-            UsageRow(title: usage.key.displayName, image: GamesList.games[usage.key].flatMap { PixelArt.makeCenteredImage(named: $0.coverPokemon) }, count: usage.count, filter: .game(usage.key))
+            UsageRow(title: usage.key.displayName, image: usage.key.makeIcon(side: UsageRowView.iconSide), count: usage.count, filter: .game(usage.key))
         }, total: stats.caughtCount)
         addUsage(title: "Methods", rows: stats.methodUsage.map { usage in
             UsageRow(title: usage.key.rawValue, image: PixelArt.makeCenteredImage(named: usage.key.rawValue), count: usage.count, filter: .method(usage.key))

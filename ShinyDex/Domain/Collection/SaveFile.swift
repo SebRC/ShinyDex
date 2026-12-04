@@ -23,10 +23,11 @@ struct SaveFile: Equatable {
     var language: GameLanguage?
     var journeyIds: [UUID]
     var isFavourite: Bool
+    var completedMilestones: [String: Date]
     let createdDate: Date
 
     init(id: UUID = UUID(), game: Games, label: String? = nil, trainerName: String? = nil, trainerId: Int? = nil, language: GameLanguage? = nil,
-         journeyIds: [UUID] = [], isFavourite: Bool = false, createdDate: Date = Date()) {
+         journeyIds: [UUID] = [], isFavourite: Bool = false, completedMilestones: [String: Date] = [:], createdDate: Date = Date()) {
         self.id = id
         self.game = game
         self.label = SaveFile.normalizeLabel(label, for: game)
@@ -35,7 +36,21 @@ struct SaveFile: Equatable {
         self.language = language
         self.journeyIds = SaveFile.normalizeJourneyIds(journeyIds)
         self.isFavourite = isFavourite
+        self.completedMilestones = completedMilestones
         self.createdDate = createdDate
+    }
+
+    var completedMilestoneIds: Set<String> {
+        return Set(completedMilestones.keys)
+    }
+
+    mutating func setMilestone(_ id: String, isCompleted: Bool, on date: Date) {
+        if isCompleted {
+            completedMilestones[id] = completedMilestones[id] ?? date
+        }
+        else {
+            completedMilestones[id] = nil
+        }
     }
 
     static func normalizeLabel(_ label: String?, for game: Games) -> String {
@@ -67,5 +82,17 @@ struct SaveFile: Equatable {
 
     static func decodeJourneyIds(_ text: String?) -> [UUID] {
         return (text ?? "").split(separator: ",").compactMap { UUID(uuidString: String($0)) }
+    }
+
+    static func encodeCompletedMilestones(_ milestones: [String: Date]) -> String? {
+        guard !milestones.isEmpty else { return nil }
+        let secondsById = milestones.mapValues { $0.timeIntervalSince1970 }
+        return (try? JSONSerialization.data(withJSONObject: secondsById, options: [.sortedKeys])).flatMap { String(data: $0, encoding: .utf8) }
+    }
+
+    static func decodeCompletedMilestones(_ text: String?) -> [String: Date] {
+        guard let data = text?.data(using: .utf8),
+              let secondsById = (try? JSONSerialization.jsonObject(with: data)) as? [String: Double] else { return [:] }
+        return secondsById.mapValues { Date(timeIntervalSince1970: $0) }
     }
 }

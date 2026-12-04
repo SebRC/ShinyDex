@@ -104,7 +104,7 @@ class LocationsOverviewTVC: UITableViewController {
 
 fileprivate class GameLocationCell: UITableViewCell {
     static let reuseIdentifier = "gameLocationCell"
-    fileprivate static let iconSize: CGFloat = 44
+    static let iconSize: CGFloat = 44
 
     fileprivate let iconImageView = UIImageView()
     fileprivate let gameLabel = UILabel(style: .body, weight: .semibold, color: Color.textPrimary)
@@ -155,7 +155,7 @@ fileprivate class GameLocationCell: UITableViewCell {
     }
 
     func configure(summary: LocationsOverview.GameSummary, isHuntingGame: Bool) {
-        iconImageView.image = GamesList.games[summary.game].flatMap { PixelArt.makeCenteredImage(named: $0.coverPokemon) }
+        iconImageView.image = summary.game.makeIcon(side: GameLocationCell.iconSize)
         gameLabel.text = summary.game.displayName
         huntingLabel.text = isHuntingGame ? " HUNTING " : nil
         huntingLabel.isHidden = !isHuntingGame

@@ -150,7 +150,7 @@ struct YearInReviewCards {
         }
         guard !rows.isEmpty else { return nil }
         return YearInReviewCardView.Content(eyebrow: "Favourites",
-                                            image: review.favouriteGame.flatMap { GamesList.games[$0.key] }.flatMap { PixelArt.makeCenteredImage(named: $0.coverPokemon) },
+                                            image: review.favouriteGame.flatMap { $0.key.makeIcon(side: YearInReviewCardView.imageSize) },
                                             headline: "\(review.year)",
                                             title: "Your go-to picks",
                                             message: nil,

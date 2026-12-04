@@ -36,7 +36,7 @@ class GameSettingsHostVC: UIViewController {
         }
         applyHuntingScope()
         gameSettingsContainer.setExplanationLabelText()
-        gameSettingsContainer.setGame(coverPokemon: GamesList.games[gameSettingsContainer.settings.game]?.coverPokemon ?? "charizard")
+        gameSettingsContainer.updateGame()
         gameSettingsContainer.onApply = { [weak self] region in self?.confirmApply(toRegion: region) }
         gameSettingsContainer.gameButton.addTarget(self, action: #selector(gameButtonPressed), for: .touchUpInside)
 
@@ -80,7 +80,7 @@ class GameSettingsHostVC: UIViewController {
             guard let self = self else { return }
             let preview = self.container.previewHuntSettings.handle(PreviewHuntSettingsQuery(settings: self.gameSettingsContainer.settings, chain: self.chain, selectingGame: game))
             self.save(preview.settings)
-            self.gameSettingsContainer.updateUI(updatedSettings: preview.settings, coverPokemon: GamesList.games[game]?.coverPokemon ?? "charizard")
+            self.gameSettingsContainer.updateUI(updatedSettings: preview.settings)
         }
         navigationController?.pushViewController(selector, animated: true)
     }

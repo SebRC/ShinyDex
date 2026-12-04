@@ -11,6 +11,8 @@ final class StoreMigrationTests: XCTestCase {
     private let journeyCreatedDate = Date(timeIntervalSinceReferenceDate: 750_000_000)
     private let bingoBoardId = UUID(uuidString: "5E8B2C61-7A3D-4F90-9B14-C2D6E8F0A177")!
     private let activeMovesJson = #"[{"name":"Spore","maxPP":24,"remainingPP":3,"type":"grass"}]"#
+    private let saveFileId = UUID(uuidString: "9B3D5F71-2C48-4E6A-8D10-F4A6C8E0B255")!
+    private let badgeDate = Date(timeIntervalSince1970: 1_764_000_000)
 
     func test_upgradeFromVersion1_keepsAllData() throws {
         try assertUpgradeKeepsData(fromVersion: "ShinyDex")
@@ -100,8 +102,12 @@ final class StoreMigrationTests: XCTestCase {
         try assertUpgradeKeepsData(fromVersion: "ShinyDex 22")
     }
 
-    func test_reopeningVersion23_keepsAllData() throws {
+    func test_upgradeFromVersion23_keepsAllData() throws {
         try assertUpgradeKeepsData(fromVersion: "ShinyDex 23")
+    }
+
+    func test_reopeningVersion24_keepsAllData() throws {
+        try assertUpgradeKeepsData(fromVersion: "ShinyDex 24")
     }
 
     private func assertUpgradeKeepsData(fromVersion version: String, file: StaticString = #filePath, line: UInt = #line) throws {
@@ -128,6 +134,9 @@ final class StoreMigrationTests: XCTestCase {
             assertBingoBoard(in: context, file: file, line: line)
         }
         assertProgress(in: context, oldModel: oldModel, file: file, line: line)
+        if let saveFileEntity = oldModel.entitiesByName["SaveFileEntity"] {
+            assertSaveFile(in: context, oldEntity: saveFileEntity, file: file, line: line)
+        }
 
         try stack.close()
     }
@@ -179,6 +188,11 @@ final class StoreMigrationTests: XCTestCase {
         ])
         insert("YearlyGoalEntity", into: context, values: [
             "year": 2026, "target": 25,
+        ])
+        insert("SaveFileEntity", into: context, values: [
+            "id": saveFileId, "game": Games.Heartgold.rawValue, "label": "Main", "trainerName": "Lyra", "trainerId": 4321,
+            "createdDate": journeyCreatedDate, "isFavourite": true,
+            "completedMilestones": #"{"zephyr-badge":\#(badgeDate.timeIntervalSince1970)}"#,
         ])
 
         try context.save()
@@ -301,6 +315,20 @@ final class StoreMigrationTests: XCTestCase {
         let expectedCountsByPokemon = dayEntity?.attributesByName["pokemonCounts"] != nil ? [279: 70, 280: 7] : [:]
         let expectedDays = dayEntity != nil ? [DailyEncounters(day: EncounterDay(year: 2026, month: 11, day: 21), count: 77, countsByPokemon: expectedCountsByPokemon)] : []
         XCTAssertEqual(days, expectedDays, file: file, line: line)
+    }
+
+    private func assertSaveFile(in context: NSManagedObjectContext, oldEntity: NSEntityDescription, file: StaticString, line: UInt) {
+        let saveFiles = CoreDataSaveFileRepository(managedContext: context).getAll()
+        XCTAssertEqual(saveFiles.count, 1, file: file, line: line)
+        guard let saveFile = saveFiles.first else { return }
+        XCTAssertEqual(saveFile.id, saveFileId, file: file, line: line)
+        XCTAssertEqual(saveFile.game, .Heartgold, file: file, line: line)
+        XCTAssertEqual(saveFile.label, "Main", file: file, line: line)
+        XCTAssertEqual(saveFile.trainerName, "Lyra", file: file, line: line)
+        XCTAssertEqual(saveFile.trainerId, 4321, file: file, line: line)
+        XCTAssertEqual(saveFile.isFavourite, oldEntity.attributesByName["isFavourite"] != nil, file: file, line: line)
+        let expectedMilestones = oldEntity.attributesByName["completedMilestones"] != nil ? ["zephyr-badge": badgeDate] : [:]
+        XCTAssertEqual(saveFile.completedMilestones, expectedMilestones, file: file, line: line)
     }
 
     private func assertJourney(in context: NSManagedObjectContext, file: StaticString, line: UInt) {

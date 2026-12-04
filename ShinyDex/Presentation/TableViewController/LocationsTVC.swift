@@ -205,7 +205,7 @@ class LocationsTVC: UITableViewController {
             let cell = makeCell(style: .value1, isTappable: false)
             cell.textLabel?.text = "Game"
             cell.detailTextLabel?.text = game.displayName
-            cell.imageView?.image = GamesList.games[game].flatMap { PixelArt.makeCenteredImage(named: $0.coverPokemon) }?.padded(to: CGSize(width: 52, height: 52)).withRenderingMode(.alwaysOriginal)
+            cell.imageView?.image = game.makeIcon(side: 52)?.withRenderingMode(.alwaysOriginal)
             return cell
         case .hunt:
             let isHuntingGame = huntingGame == game

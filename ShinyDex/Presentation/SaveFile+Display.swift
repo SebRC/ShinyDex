@@ -19,6 +19,22 @@ extension Games {
         return GamesList.games[self].flatMap { PixelArt.makeCenteredImage(named: $0.coverPokemon) }
     }
 
+    static let iconSide: CGFloat = 56
+    static let gridIconSide: CGFloat = 64
+
+    var homeMenuIconName: String {
+        let slug = rawValue.lowercased().replacingOccurrences(of: " ", with: "-").filter { $0.isLetter || $0.isNumber || $0 == "-" }
+        return slug + "-home-icon"
+    }
+
+    var icon: UIImage? {
+        return makeIcon(side: Games.iconSide)
+    }
+
+    func makeIcon(side: CGFloat) -> UIImage? {
+        return PixelArt.makeCrispImage(named: homeMenuIconName, side: side) ?? coverImage
+    }
+
     var hasOverworldSprites: Bool {
         return (3...4).contains(GamesList.games[self]?.generation ?? 0)
     }

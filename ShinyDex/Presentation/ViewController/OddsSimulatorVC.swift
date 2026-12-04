@@ -166,7 +166,7 @@ class OddsSimulatorVC: UIViewController {
             self?.refresh()
         }
         gameSettingsContainer.applyButton.isHidden = true
-        gameSettingsContainer.setGame(coverPokemon: GamesList.games[settings.game]?.coverPokemon ?? "charizard")
+        gameSettingsContainer.updateGame()
         gameSettingsContainer.resolveUIObjectsState()
         gameSettingsContainer.setShinyOddsLabelText()
         gameSettingsContainer.explanationLabel.text = "Try any game and method. Nothing here changes your Pokémon or hunts."
@@ -178,7 +178,7 @@ class OddsSimulatorVC: UIViewController {
             guard let self = self else { return }
             let simulation = self.container.simulateOdds.handle(SimulateOddsQuery(settings: self.settings, encounters: self.encounters, selectingGame: game))
             self.settings = simulation.settings
-            self.gameSettingsContainer.updateUI(updatedSettings: simulation.settings, coverPokemon: GamesList.games[game]?.coverPokemon ?? "charizard")
+            self.gameSettingsContainer.updateUI(updatedSettings: simulation.settings)
             self.refresh()
         }
         navigationController?.pushViewController(selector, animated: true)

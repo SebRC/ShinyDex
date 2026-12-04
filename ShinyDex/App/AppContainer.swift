@@ -14,6 +14,7 @@ final class AppContainer {
     lazy var moveCategories = MoveCategoriesLoader.load(from: resourceLoader)
     lazy var catchData = PokemonCatchDataLoader.load(from: resourceLoader)
     lazy var moveTyping = MoveTypingLoader.load(from: resourceLoader)
+    lazy var milestoneCatalog = MilestoneCatalogLoader.load(from: resourceLoader)
     let locationLinkProvider: LocationLinkProvider
     let evolutions: Evolutions
     let forms: PokemonForms
@@ -150,6 +151,8 @@ final class AppContainer {
     var createSaveFile: CreateSaveFileHandler { CreateSaveFileHandler(saveFileRepository: saveFileRepository) }
     var updateSaveFile: UpdateSaveFileHandler { UpdateSaveFileHandler(saveFileRepository: saveFileRepository) }
     var setSaveFileFavourite: SetSaveFileFavouriteHandler { SetSaveFileFavouriteHandler(saveFileRepository: saveFileRepository) }
+    var getSaveFileProgress: GetSaveFileProgressHandler { GetSaveFileProgressHandler(saveFileRepository: saveFileRepository, catalog: milestoneCatalog) }
+    var setSaveFileMilestone: SetSaveFileMilestoneHandler { SetSaveFileMilestoneHandler(saveFileRepository: saveFileRepository, catalog: milestoneCatalog) }
     var deleteSaveFile: DeleteSaveFileHandler { DeleteSaveFileHandler(saveFileRepository: saveFileRepository, catchPlacementRepository: catchPlacementRepository) }
     var getCatchWhereabouts: GetCatchWhereaboutsHandler { GetCatchWhereaboutsHandler(saveFileRepository: saveFileRepository, catchPlacementRepository: catchPlacementRepository, catchRepository: catchRepository) }
     var setCatchOrigin: SetCatchOriginHandler { SetCatchOriginHandler(saveFileRepository: saveFileRepository, catchPlacementRepository: catchPlacementRepository, catchRepository: catchRepository) }

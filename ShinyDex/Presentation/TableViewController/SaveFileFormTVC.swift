@@ -64,7 +64,7 @@ final class SaveFileFormTVC: UITableViewController, UITextFieldDelegate {
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         switch rows[indexPath.row] {
         case .game:
-            return makeValueCell(title: "Game", value: game?.displayName ?? "Choose", image: game?.coverImage)
+            return makeValueCell(title: "Game", value: game?.displayName ?? "Choose", image: game?.icon)
         case .language:
             return makeValueCell(title: "Language", value: fields.language?.title ?? "Not set", image: nil)
         case .label:

@@ -95,7 +95,7 @@ final class BackupHandlerTests: XCTestCase {
         goals.save(YearlyGoal(year: 2026, target: 30))
         teams.save(Team(name: "Doubles", memberIds: [caught.id], createdDate: exportDate))
         let platinum = SaveFile(game: .Platinum, label: "Main file", trainerName: "Dawn", trainerId: 12345, language: .english, isFavourite: true,
-                                createdDate: exportDate)
+                                completedMilestones: ["coal-badge": exportDate, "champion": exportDate.addingTimeInterval(86_400)], createdDate: exportDate)
         let pearl = SaveFile(game: .Pearl, createdDate: exportDate)
         saveFiles.save(platinum)
         saveFiles.save(pearl)
@@ -220,6 +220,22 @@ final class BackupHandlerTests: XCTestCase {
         XCTAssertNil(backup.saveFiles, "Missing save files keep the current ones")
         XCTAssertNil(backup.catchPlacements, "Missing placements keep the current ones")
         XCTAssertTrue(backup.catches.allSatisfy { $0.encounterTotalAtFind == nil })
+    }
+
+    func test_restore_ofSaveFilesFromBeforeProgress_startsThemWithNoMilestones() throws {
+        _ = seedEverything()
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: try export().data) as? [String: Any])
+        json["saveFiles"] = (json["saveFiles"] as? [[String: Any]])?.map { record in
+            var record = record
+            record["completedMilestones"] = nil
+            return record
+        }
+
+        try restore(try JSONSerialization.data(withJSONObject: json))
+
+        let restored = try XCTUnwrap(backups.restored?.saveFiles)
+        XCTAssertEqual(restored.count, 2)
+        XCTAssertTrue(restored.allSatisfy { $0.completedMilestones.isEmpty })
     }
 
     // MARK: Pokémon hunt state
