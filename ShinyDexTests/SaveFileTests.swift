@@ -1,0 +1,257 @@
+import XCTest
+@testable import ShinyDex
+
+final class SaveFileTests: XCTestCase {
+    private var pokemon: InMemoryPokemonRepository!
+    private var catches: InMemoryCatchRepository!
+    private var saveFiles: InMemorySaveFileRepository!
+    private var placements: InMemoryCatchPlacementRepository!
+    private var journeys: InMemoryJourneyRepository!
+    private var now = Date(timeIntervalSince1970: 1_700_000_000)
+
+    override func setUp() {
+        pokemon = InMemoryPokemonRepository(names: ["Bulbasaur", "Ivysaur", "Venusaur", "Charmander"])
+        catches = InMemoryCatchRepository()
+        saveFiles = InMemorySaveFileRepository()
+        placements = InMemoryCatchPlacementRepository()
+        journeys = InMemoryJourneyRepository()
+    }
+
+    private func createSaveFile(_ game: Games, _ fields: SaveFileFields = SaveFileFields()) -> SaveFileID {
+        defer { now = now.addingTimeInterval(60) }
+        return CreateSaveFileHandler(saveFileRepository: saveFiles, makeCurrentDate: { self.now }).handle(CreateSaveFileCommand(game: game, fields: fields))
+    }
+
+    private func logCatch(_ number: Int, in game: Games = .Platinum, isFailed: Bool = false) -> CatchID {
+        let caught = Catch(pokemon: pokemon.get(number: number)!, caughtBall: "poke", caughtDate: now, isFailed: isFailed)
+        caught.game = game
+        catches.insert(caught)
+        return CatchID(rawValue: caught.id)
+    }
+
+    private func setOrigin(_ catchId: CatchID, _ saveFileId: SaveFileID?) {
+        SetCatchOriginHandler(saveFileRepository: saveFiles, catchPlacementRepository: placements, catchRepository: catches, makeCurrentDate: { self.now })
+            .handle(SetCatchOriginCommand(catchId: catchId, saveFileId: saveFileId))
+    }
+
+    private var mover: MoveCatchHandler {
+        return MoveCatchHandler(saveFileRepository: saveFiles, catchPlacementRepository: placements, catchRepository: catches, makeCurrentDate: {
+            self.now = self.now.addingTimeInterval(60)
+            return self.now
+        })
+    }
+
+    private func getWhereabouts(_ catchId: CatchID) -> CatchWhereabouts? {
+        return GetCatchWhereaboutsHandler(saveFileRepository: saveFiles, catchPlacementRepository: placements, catchRepository: catches)
+            .handle(GetCatchWhereaboutsQuery(catchId: catchId))
+    }
+
+    private func getCollection() -> GameCollection {
+        return GetGameCollectionHandler(saveFileRepository: saveFiles, catchPlacementRepository: placements, catchRepository: catches).handle(GetGameCollectionQuery())
+    }
+
+    private func getDetails(_ saveFileId: SaveFileID) -> SaveFileDetails? {
+        return GetSaveFileDetailsHandler(saveFileRepository: saveFiles, catchPlacementRepository: placements, catchRepository: catches,
+                                         pokemonRepository: pokemon, journeyRepository: journeys).handle(GetSaveFileDetailsQuery(saveFileId: saveFileId))
+    }
+
+    func test_saveFile_normalizesItsDetails_andFallsBackToTheGameName() {
+        let saveFile = SaveFile(game: .Emerald, label: "   ", trainerName: "  Brendanito ", trainerId: 70_000)
+
+        XCTAssertEqual(saveFile.label, "Emerald")
+        XCTAssertEqual(saveFile.trainerName, "Brendan")
+        XCTAssertNil(saveFile.trainerId)
+        XCTAssertEqual(SaveFile(game: .Emerald, trainerId: 65_535).trainerId, 65_535)
+    }
+
+    func test_collection_groupsSaveFilesByGameInGameOrder() {
+        _ = createSaveFile(.Platinum, SaveFileFields(label: "Living dex"))
+        _ = createSaveFile(.Emerald)
+        _ = createSaveFile(.Platinum, SaveFileFields(label: "Shiny file", trainerName: "Dawn", trainerId: 1234, language: .english))
+
+        let collection = getCollection()
+
+        XCTAssertEqual(collection.ownedGames.map { $0.game }, [.Emerald, .Platinum])
+        XCTAssertEqual(collection.ownedGames.last?.saveFiles.map { $0.label }, ["Living dex", "Shiny file"])
+        XCTAssertEqual(collection.ownedGames.last?.saveFiles.last?.trainerId, 1234)
+        XCTAssertEqual(collection.saveFileCount, 3)
+    }
+
+    func test_origin_mustBeAFileOfTheCatchesGame_andCanBeCleared() {
+        let platinum = createSaveFile(.Platinum)
+        let emerald = createSaveFile(.Emerald)
+        let charmander = logCatch(3)
+
+        setOrigin(charmander, emerald)
+        XCTAssertNil(getWhereabouts(charmander)?.origin, "A Platinum catch can't come from an Emerald file")
+
+        setOrigin(charmander, platinum)
+        let whereabouts = getWhereabouts(charmander)
+        XCTAssertEqual(whereabouts?.origin?.id, platinum)
+        XCTAssertEqual(whereabouts?.home?.id, platinum, "A catch lives where it was caught until it moves")
+        XCTAssertEqual(whereabouts?.saveFiles.map { $0.id }, [emerald, platinum])
+
+        setOrigin(charmander, nil)
+        XCTAssertNil(getWhereabouts(charmander)?.origin)
+        XCTAssertTrue(placements.getAll().isEmpty)
+    }
+
+    func test_moves_buildAHistory_andTheLatestStopIsHome() throws {
+        let platinum = createSaveFile(.Platinum)
+        let pearl = createSaveFile(.Pearl)
+        let heartGold = createSaveFile(.Heartgold)
+        let charmander = logCatch(3)
+        setOrigin(charmander, platinum)
+
+        mover.handle(MoveCatchCommand(catchId: charmander, saveFileId: pearl))
+        mover.handle(MoveCatchCommand(catchId: charmander, saveFileId: pearl))
+        mover.handle(MoveCatchCommand(catchId: charmander, saveFileId: heartGold))
+
+        let whereabouts = try XCTUnwrap(getWhereabouts(charmander))
+        XCTAssertEqual(whereabouts.history.map { $0.saveFile.id }, [platinum, pearl, heartGold], "Moving to where it already lives does nothing")
+        XCTAssertEqual(whereabouts.history.map { $0.isCaught }, [true, false, false])
+        XCTAssertEqual(whereabouts.home?.id, heartGold)
+        XCTAssertEqual(whereabouts.origin?.id, platinum)
+        XCTAssertFalse(whereabouts.moveChoices.contains { $0.id == heartGold })
+        XCTAssertTrue(whereabouts.canUndoMove)
+
+        mover.handle(UndoCatchMoveCommand(catchId: charmander))
+        mover.handle(UndoCatchMoveCommand(catchId: charmander))
+        mover.handle(UndoCatchMoveCommand(catchId: charmander))
+
+        let undone = try XCTUnwrap(getWhereabouts(charmander))
+        XCTAssertEqual(undone.history.map { $0.saveFile.id }, [platinum], "Undo never removes where it was caught")
+        XCTAssertFalse(undone.canUndoMove)
+    }
+
+    func test_aMovedCatchWithoutAnOrigin_livesInItsLatestFile() {
+        let pearl = createSaveFile(.Pearl)
+        let charmander = logCatch(3)
+
+        mover.handle(MoveCatchCommand(catchId: charmander, saveFileId: pearl))
+
+        XCTAssertNil(getWhereabouts(charmander)?.origin)
+        XCTAssertEqual(getWhereabouts(charmander)?.home?.id, pearl)
+    }
+
+    func test_failedCatches_haveNoWhereabouts_andAreNotCounted() {
+        let platinum = createSaveFile(.Platinum)
+        let failed = logCatch(3, isFailed: true)
+
+        setOrigin(failed, platinum)
+        mover.handle(MoveCatchCommand(catchId: failed, saveFileId: platinum))
+
+        XCTAssertNil(getWhereabouts(failed))
+        XCTAssertTrue(placements.getAll().isEmpty)
+    }
+
+    func test_details_listWhatLivesAndWasCaughtOnAFile() throws {
+        let platinum = createSaveFile(.Platinum, SaveFileFields(label: "Main"))
+        let pearl = createSaveFile(.Pearl)
+        let charmander = logCatch(3)
+        let bulbasaur = logCatch(0)
+        setOrigin(charmander, platinum)
+        setOrigin(bulbasaur, platinum)
+        mover.handle(MoveCatchCommand(catchId: bulbasaur, saveFileId: pearl))
+
+        let details = try XCTUnwrap(getDetails(platinum))
+        XCTAssertEqual(details.summary.label, "Main")
+        XCTAssertEqual(details.living.map { $0.id }, [charmander])
+        XCTAssertEqual(Set(details.caughtHere.map { $0.id }), [charmander, bulbasaur])
+        XCTAssertEqual(details.summary.livingCount, 1)
+        XCTAssertEqual(details.summary.caughtCount, 2)
+        XCTAssertEqual(getDetails(pearl)?.living.map { $0.id }, [bulbasaur])
+    }
+
+    func test_updatingAFile_keepsItsGameAndJourneys() throws {
+        let platinum = createSaveFile(.Platinum)
+        let journeyId = JourneyID(rawValue: UUID())
+        LinkJourneyToSaveFileHandler(saveFileRepository: saveFiles).handle(LinkJourneyToSaveFileCommand(journeyId: journeyId, saveFileId: platinum))
+
+        UpdateSaveFileHandler(saveFileRepository: saveFiles).handle(UpdateSaveFileCommand(saveFileId: platinum,
+                                                                                         fields: SaveFileFields(label: "Renamed", trainerName: "Lucas", trainerId: 99, language: .japanese)))
+
+        let updated = try XCTUnwrap(saveFiles.getAll().first)
+        XCTAssertEqual(updated.game, .Platinum)
+        XCTAssertEqual(updated.label, "Renamed")
+        XCTAssertEqual(updated.language, .japanese)
+        XCTAssertEqual(updated.journeyIds, [journeyId.rawValue])
+    }
+
+    func test_aJourney_linksToOneFileAtATime() {
+        let platinum = createSaveFile(.Platinum)
+        let pearl = createSaveFile(.Pearl)
+        let journeyId = JourneyID(rawValue: UUID())
+        let link = LinkJourneyToSaveFileHandler(saveFileRepository: saveFiles)
+        let get = GetJourneySaveFileHandler(saveFileRepository: saveFiles, catchPlacementRepository: placements, catchRepository: catches)
+
+        link.handle(LinkJourneyToSaveFileCommand(journeyId: journeyId, saveFileId: platinum))
+        link.handle(LinkJourneyToSaveFileCommand(journeyId: journeyId, saveFileId: pearl))
+        XCTAssertEqual(get.handle(GetJourneySaveFileQuery(journeyId: journeyId)).linked?.id, pearl)
+        XCTAssertEqual(saveFiles.getAll().filter { $0.journeyIds.contains(journeyId.rawValue) }.count, 1)
+
+        link.handle(LinkJourneyToSaveFileCommand(journeyId: journeyId, saveFileId: nil))
+        XCTAssertNil(get.handle(GetJourneySaveFileQuery(journeyId: journeyId)).linked)
+    }
+
+    func test_deletingAFile_removesItsPlacements_soCatchesFallBackToWhereTheyWereBefore() {
+        let platinum = createSaveFile(.Platinum)
+        let pearl = createSaveFile(.Pearl)
+        let charmander = logCatch(3)
+        setOrigin(charmander, platinum)
+        mover.handle(MoveCatchCommand(catchId: charmander, saveFileId: pearl))
+
+        DeleteSaveFileHandler(saveFileRepository: saveFiles, catchPlacementRepository: placements).handle(DeleteSaveFileCommand(saveFileId: pearl))
+
+        XCTAssertEqual(getWhereabouts(charmander)?.home?.id, platinum)
+        XCTAssertEqual(getCollection().saveFileCount, 1)
+    }
+
+    private var rules: CatchSaveFileRules {
+        return CatchSaveFileRules(saveFileRepository: saveFiles, catchPlacementRepository: placements)
+    }
+
+    private func logWithRules(_ number: Int, in game: Games) -> CatchID? {
+        let hunted = pokemon.get(number: number)!
+        hunted.game = game
+        pokemon.save(hunted)
+        return LogCatchHandler(catchRepository: catches, pokemonRepository: pokemon, ledgerRepository: InMemoryEncounterLedgerRepository(), saveFileRules: rules,
+                               makeCurrentDate: { self.now }).handle(LogCatchCommand(number: number, outcome: .caught(ball: "poke"), date: now))
+    }
+
+    func test_loggingACatch_picksTheOnlySaveFileOfItsGame() throws {
+        let platinum = createSaveFile(.Platinum)
+
+        let charmander = try XCTUnwrap(logWithRules(3, in: .Platinum))
+
+        XCTAssertEqual(getWhereabouts(charmander)?.origin?.id, platinum)
+    }
+
+    func test_loggingACatch_leavesTheFileOpen_withNoneOrSeveralFilesOfItsGame() throws {
+        _ = createSaveFile(.Platinum)
+        _ = createSaveFile(.Platinum)
+
+        let twoFiles = try XCTUnwrap(logWithRules(3, in: .Platinum))
+        let noFile = try XCTUnwrap(logWithRules(0, in: .Emerald))
+
+        XCTAssertNil(getWhereabouts(twoFiles)?.origin)
+        XCTAssertNil(getWhereabouts(noFile)?.origin)
+    }
+
+    func test_changingACatchesGame_forgetsAnOriginFromTheOldGame_butKeepsItsMoves() throws {
+        let heartGold = createSaveFile(.Heartgold)
+        let platinum = createSaveFile(.Platinum)
+        let charmander = logCatch(3, in: .Heartgold)
+        setOrigin(charmander, heartGold)
+        mover.handle(MoveCatchCommand(catchId: charmander, saveFileId: platinum))
+        let update = UpdateCatchHandler(catchRepository: catches, pokemonRepository: pokemon, saveFileRules: rules)
+
+        try update.handle(UpdateCatchCommand(catchId: charmander, change: .game(.Heartgold)))
+        XCTAssertEqual(getWhereabouts(charmander)?.origin?.id, heartGold, "Picking the same game keeps the file")
+
+        try update.handle(UpdateCatchCommand(catchId: charmander, change: .game(.SoulSilver)))
+        let whereabouts = try XCTUnwrap(getWhereabouts(charmander))
+        XCTAssertNil(whereabouts.origin)
+        XCTAssertEqual(whereabouts.home?.id, platinum)
+    }
+}

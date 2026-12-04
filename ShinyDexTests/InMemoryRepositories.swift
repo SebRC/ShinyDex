@@ -332,3 +332,45 @@ final class InMemoryTeamRepository: TeamRepository {
         stored.removeAll { $0.id == id }
     }
 }
+
+final class InMemorySaveFileRepository: SaveFileRepository {
+    private(set) var stored = [SaveFile]()
+
+    func getAll() -> [SaveFile] {
+        return stored
+    }
+
+    func save(_ saveFile: SaveFile) {
+        if let index = stored.firstIndex(where: { $0.id == saveFile.id }) {
+            stored[index] = saveFile
+        }
+        else {
+            stored.append(saveFile)
+        }
+    }
+
+    func delete(id: UUID) {
+        stored.removeAll { $0.id == id }
+    }
+}
+
+final class InMemoryCatchPlacementRepository: CatchPlacementRepository {
+    private(set) var stored = [CatchPlacement]()
+
+    func getAll() -> [CatchPlacement] {
+        return stored
+    }
+
+    func save(_ placement: CatchPlacement) {
+        if let index = stored.firstIndex(where: { $0.id == placement.id }) {
+            stored[index] = placement
+        }
+        else {
+            stored.append(placement)
+        }
+    }
+
+    func delete(id: UUID) {
+        stored.removeAll { $0.id == id }
+    }
+}

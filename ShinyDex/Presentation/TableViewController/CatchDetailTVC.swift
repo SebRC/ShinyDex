@@ -31,6 +31,7 @@ class CatchDetailTVC: UITableViewController {
         case encounters
         case caughtDate
         case phases
+        case livesIn
     }
 
     fileprivate struct Row {
@@ -53,6 +54,7 @@ class CatchDetailTVC: UITableViewController {
     fileprivate var canEvolve = false
     fileprivate var battler: BattlerSummary?
     fileprivate var trainingPlan: TrainingPlanDetails?
+    fileprivate var whereabouts: CatchWhereabouts?
     fileprivate let cellIdentifier = "catchDetailCell"
     fileprivate var rows = [Row]()
     fileprivate var positionText: String?
@@ -113,16 +115,18 @@ class CatchDetailTVC: UITableViewController {
         if let updated = container.getCatchDetails.handle(GetCatchDetailsQuery(catchId: catchId)) {
             details = updated
         }
+        whereabouts = container.getCatchWhereabouts.handle(GetCatchWhereaboutsQuery(catchId: catchId))
         let gameCover = GamesList.games[caught.game].flatMap { PixelArt.makeCenteredImage(named: $0.coverPokemon) }
         rows = [
             Row(field: .ball, title: "Ball", value: caught.ballName, image: UIImage(named: caught.caughtBall)),
-            Row(field: .game, title: "Game", value: caught.game.displayName, image: gameCover),
+            Row(field: .game, title: "Game", value: makeGameValue(), image: gameCover),
             Row(field: .method, title: "Method", value: caught.huntMethod.rawValue, image: PixelArt.makeCenteredImage(named: caught.huntMethod.rawValue)),
             Row(field: .encounters, title: "Encounters", value: caught.encounters.grouped, image: UIImage.makeSymbol("number", pointSize: 18, weight: .medium), isSymbol: true),
             Row(field: .caughtDate, title: caught.isFailed ? "Found" : "Caught", value: caught.formattedCaughtDate ?? "Unknown", image: UIImage.makeSymbol("calendar", pointSize: 18, weight: .medium), isSymbol: true)
         ]
         rows.append(Row(field: .phases, title: "Phases", value: details.phaseCount == 0 ? "None" : "\(details.phaseCount)",
                         image: UIImage.makeSymbol("arrow.triangle.branch", pointSize: 18, weight: .medium), isSymbol: true))
+        rows.insert(contentsOf: makeSaveFileRows(), at: 2)
         if (caught.isFailed) {
             rows.removeAll { $0.field == .ball }
         }
@@ -472,6 +476,8 @@ class CatchDetailTVC: UITableViewController {
             let phases = PhasesTVC(container: container, source: .caught(catchId))
             phases.onChange = { [weak self] in self?.reloadRows() }
             navigationController?.pushViewController(phases, animated: true)
+        case .livesIn:
+            showMoveActions(from: tableView.cellForRow(at: indexPath))
         }
     }
 
@@ -538,6 +544,62 @@ class CatchDetailTVC: UITableViewController {
         navigationController?.pushViewController(picker, animated: true)
     }
 
+    // MARK: Save files
+
+    fileprivate func makeGameValue() -> String {
+        guard let origin = whereabouts?.origin else { return caught.game.displayName }
+        return "\(caught.game.displayName) · \(origin.title)"
+    }
+
+    fileprivate func makeSaveFileRows() -> [Row] {
+        guard let whereabouts = whereabouts, whereabouts.home != nil || !whereabouts.moveChoices.isEmpty else { return [] }
+        return [Row(field: .livesIn, title: "Lives in", value: whereabouts.home.map { $0.game == caught.game ? $0.title : $0.titleWithGame } ?? "Not set",
+                    image: UIImage.makeSymbol("house", pointSize: 18, weight: .medium), isSymbol: true)]
+    }
+
+    fileprivate func pickSaveFile(_ saveFile: SaveFileSummary) {
+        if saveFile.game != caught.game {
+            try? container.updateCatch.handle(UpdateCatchCommand(catchId: catchId, change: .game(saveFile.game)))
+        }
+        container.setCatchOrigin.handle(SetCatchOriginCommand(catchId: catchId, saveFileId: saveFile.id))
+        reloadRows()
+        AchievementAnnouncer.announceNewUnlocks(using: container)
+    }
+
+    fileprivate func showMoveActions(from cell: UITableViewCell?) {
+        guard let whereabouts = whereabouts else { return }
+        let sheet = UIAlertController(title: "Lives in", message: makeHistoryText(for: whereabouts), preferredStyle: .actionSheet)
+        for choice in whereabouts.moveChoices {
+            sheet.addAction(UIAlertAction(title: "Move to \(choice.titleWithGame)", style: .default) { [weak self] _ in
+                guard let self = self else { return }
+                self.container.moveCatch.handle(MoveCatchCommand(catchId: self.catchId, saveFileId: choice.id))
+                Haptics.tap()
+                self.reloadRows()
+            })
+        }
+        if whereabouts.canUndoMove {
+            sheet.addAction(UIAlertAction(title: "Undo Last Move", style: .destructive) { [weak self] _ in
+                guard let self = self else { return }
+                self.container.moveCatch.handle(UndoCatchMoveCommand(catchId: self.catchId))
+                self.reloadRows()
+            })
+        }
+        sheet.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        sheet.view.tintColor = Color.accent
+        sheet.popoverPresentationController?.sourceView = cell
+        sheet.popoverPresentationController?.sourceRect = cell?.bounds ?? .zero
+        present(sheet, animated: true)
+    }
+
+    fileprivate func makeHistoryText(for whereabouts: CatchWhereabouts) -> String? {
+        guard !whereabouts.history.isEmpty else { return "Pick the save file it lives in now. Each move is kept as history." }
+        let formatter = DateFormatter()
+        formatter.dateStyle = .medium
+        return whereabouts.history.map { stop in
+            "\(stop.isCaught ? "Caught on" : "Moved to") \(stop.saveFile.titleWithGame) · \(formatter.string(from: stop.date))"
+        }.joined(separator: "\n")
+    }
+
     // MARK: Evolve
 
     fileprivate func showEvolvePicker() {
@@ -580,9 +642,14 @@ class CatchDetailTVC: UITableViewController {
 
     fileprivate func showGamePicker() {
         let choices = container.getGameChoices.handle(GetGameChoicesQuery(number: caught.number, keeping: caught.game))
-        let picker = GameSelector.make(choices: choices, selectedGame: caught.game, pokemonName: caught.pokemonName, caption: "Caught in") { [weak self] game in
-            self?.save(.game(game))
-        }
+        let saveFiles = caught.isFailed ? [] : whereabouts?.saveFiles ?? []
+        let picker = GameSelector.makeWithSaveFiles(choices: choices, saveFiles: saveFiles, selectedGame: caught.game, selectedSaveFile: whereabouts?.origin?.id,
+                                                    pokemonName: caught.pokemonName, caption: "Caught in", onSelectGame: { [weak self] game in
+            guard let self = self, game != self.caught.game else { return }
+            self.save(.game(game))
+        }, onSelectSaveFile: { [weak self] saveFile in
+            self?.pickSaveFile(saveFile)
+        })
         navigationController?.pushViewController(picker, animated: true)
     }
 

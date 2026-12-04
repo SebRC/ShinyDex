@@ -15,11 +15,14 @@ final class ExportBackupHandler {
     private let yearlyGoalRepository: YearlyGoalRepository
     private let dailyEncountersRepository: DailyEncountersRepository
     private let teamRepository: TeamRepository
+    private let saveFileRepository: SaveFileRepository
+    private let catchPlacementRepository: CatchPlacementRepository
     private let makeCurrentDate: () -> Date
 
     init(pokemonRepository: PokemonRepository, catchRepository: CatchRepository, huntRepository: HuntRepository, journeyRepository: JourneyRepository,
          bingoBoardRepository: BingoBoardRepository, moveRepository: MoveRepository, ledgerRepository: EncounterLedgerRepository,
-         yearlyGoalRepository: YearlyGoalRepository, dailyEncountersRepository: DailyEncountersRepository, teamRepository: TeamRepository, makeCurrentDate: @escaping () -> Date = Date.init) {
+         yearlyGoalRepository: YearlyGoalRepository, dailyEncountersRepository: DailyEncountersRepository, teamRepository: TeamRepository,
+         saveFileRepository: SaveFileRepository, catchPlacementRepository: CatchPlacementRepository, makeCurrentDate: @escaping () -> Date = Date.init) {
         self.pokemonRepository = pokemonRepository
         self.catchRepository = catchRepository
         self.huntRepository = huntRepository
@@ -30,6 +33,8 @@ final class ExportBackupHandler {
         self.yearlyGoalRepository = yearlyGoalRepository
         self.dailyEncountersRepository = dailyEncountersRepository
         self.teamRepository = teamRepository
+        self.saveFileRepository = saveFileRepository
+        self.catchPlacementRepository = catchPlacementRepository
         self.makeCurrentDate = makeCurrentDate
     }
 
@@ -46,6 +51,8 @@ final class ExportBackupHandler {
             yearlyGoals: yearlyGoalRepository.getAll(),
             dailyEncounters: dailyEncountersRepository.getAll(),
             teams: teamRepository.getAll(),
+            saveFiles: saveFileRepository.getAll(),
+            catchPlacements: catchPlacementRepository.getAll(),
             createdDate: createdDate)
         return BackupFile(fileName: ExportBackupHandler.makeFileName(for: createdDate), data: try document.encode())
     }

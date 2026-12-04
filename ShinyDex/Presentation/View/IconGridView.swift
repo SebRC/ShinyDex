@@ -162,6 +162,7 @@ class GridPickerVC: UIViewController {
     fileprivate let onPick: (Int) -> Void
 
     fileprivate let legend: UIView?
+    var scrollsToCurrentItem = true
 
     init(title: String, caption: String, items: [IconGridItem], columns: Int = 4, currentIndex: Int?, legend: UIView? = nil, onPick: @escaping (Int) -> Void) {
         gridView = IconGridView(columns: columns)
@@ -212,7 +213,9 @@ class GridPickerVC: UIViewController {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        gridView.scrollToCurrentItem()
+        if scrollsToCurrentItem {
+            gridView.scrollToCurrentItem()
+        }
     }
 }
 

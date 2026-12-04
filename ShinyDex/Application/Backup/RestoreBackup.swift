@@ -26,7 +26,9 @@ final class RestoreBackupHandler {
             encounterLedger: document.makeEncounterLedger(),
             yearlyGoals: document.makeYearlyGoals(),
             dailyEncounters: document.makeDailyEncounters(),
-            teams: document.makeTeams())
+            teams: document.makeTeams(),
+            saveFiles: document.makeSaveFiles(),
+            catchPlacements: document.makeCatchPlacements())
         try backupRepository.replaceAll(with: backup)
     }
 

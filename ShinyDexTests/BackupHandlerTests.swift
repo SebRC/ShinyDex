@@ -22,6 +22,8 @@ final class BackupHandlerTests: XCTestCase {
     private var goals: InMemoryYearlyGoalRepository!
     private var days: InMemoryDailyEncountersRepository!
     private var teams: InMemoryTeamRepository!
+    private var saveFiles: InMemorySaveFileRepository!
+    private var placements: InMemoryCatchPlacementRepository!
     private var backups: RecordingBackupRepository!
     private let exportDate = DateComponents(calendar: Calendar(identifier: .gregorian), timeZone: TimeZone(identifier: "UTC"), year: 2026, month: 11, day: 20, hour: 9, minute: 15, second: 30).date!
 
@@ -35,6 +37,8 @@ final class BackupHandlerTests: XCTestCase {
         ledgers = InMemoryEncounterLedgerRepository()
         goals = InMemoryYearlyGoalRepository()
         teams = InMemoryTeamRepository()
+        saveFiles = InMemorySaveFileRepository()
+        placements = InMemoryCatchPlacementRepository()
         days = InMemoryDailyEncountersRepository()
         backups = RecordingBackupRepository()
     }
@@ -42,7 +46,7 @@ final class BackupHandlerTests: XCTestCase {
     private func export() throws -> BackupFile {
         return try ExportBackupHandler(pokemonRepository: pokemon, catchRepository: catches, huntRepository: hunts, journeyRepository: journeys,
                                        bingoBoardRepository: bingoBoards, moveRepository: moves, ledgerRepository: ledgers,
-                                       yearlyGoalRepository: goals, dailyEncountersRepository: days, teamRepository: teams, makeCurrentDate: { self.exportDate })
+                                       yearlyGoalRepository: goals, dailyEncountersRepository: days, teamRepository: teams, saveFileRepository: saveFiles, catchPlacementRepository: placements, makeCurrentDate: { self.exportDate })
             .handle(ExportBackupQuery())
     }
 
@@ -90,6 +94,12 @@ final class BackupHandlerTests: XCTestCase {
         goals.save(YearlyGoal(year: 2025, target: 12))
         goals.save(YearlyGoal(year: 2026, target: 30))
         teams.save(Team(name: "Doubles", memberIds: [caught.id], createdDate: exportDate))
+        let platinum = SaveFile(game: .Platinum, label: "Main file", trainerName: "Dawn", trainerId: 12345, language: .english, createdDate: exportDate)
+        let pearl = SaveFile(game: .Pearl, createdDate: exportDate)
+        saveFiles.save(platinum)
+        saveFiles.save(pearl)
+        placements.save(CatchPlacement(catchId: caught.id, saveFileId: platinum.id, kind: .caught, date: exportDate))
+        placements.save(CatchPlacement(catchId: caught.id, saveFileId: pearl.id, kind: .moved, date: exportDate))
         days.save(DailyEncounters(day: EncounterDay(year: 2026, month: 11, day: 19), count: 120))
         days.save(DailyEncounters(day: EncounterDay(year: 2026, month: 11, day: 20), count: 45, countsByPokemon: [2: 30, 150: 15]))
         let venusaur = pokemon.get(number: 2)!
@@ -178,6 +188,8 @@ final class BackupHandlerTests: XCTestCase {
         XCTAssertEqual(ledger.trackedSince, exportDate)
         XCTAssertEqual(backup.yearlyGoals, [YearlyGoal(year: 2025, target: 12), YearlyGoal(year: 2026, target: 30)])
         XCTAssertEqual(backup.teams, teams.getAll())
+        XCTAssertEqual(backup.saveFiles, saveFiles.getAll())
+        XCTAssertEqual(backup.catchPlacements, placements.getAll())
         XCTAssertEqual(backup.dailyEncounters, [DailyEncounters(day: EncounterDay(year: 2026, month: 11, day: 19), count: 120),
                                                 DailyEncounters(day: EncounterDay(year: 2026, month: 11, day: 20), count: 45, countsByPokemon: [2: 30, 150: 15])])
     }
@@ -189,6 +201,8 @@ final class BackupHandlerTests: XCTestCase {
         json["yearlyGoals"] = nil
         json["dailyEncounters"] = nil
         json["teams"] = nil
+        json["saveFiles"] = nil
+        json["catchPlacements"] = nil
         json["catches"] = (json["catches"] as? [[String: Any]])?.map { record in
             var record = record
             record["encounterTotalAtFind"] = nil
@@ -202,6 +216,8 @@ final class BackupHandlerTests: XCTestCase {
         XCTAssertNil(backup.yearlyGoals, "Missing goals keep the current ones")
         XCTAssertNil(backup.dailyEncounters, "Missing daily encounters keep the current ones")
         XCTAssertNil(backup.teams, "Missing teams keep the current ones")
+        XCTAssertNil(backup.saveFiles, "Missing save files keep the current ones")
+        XCTAssertNil(backup.catchPlacements, "Missing placements keep the current ones")
         XCTAssertTrue(backup.catches.allSatisfy { $0.encounterTotalAtFind == nil })
     }
 

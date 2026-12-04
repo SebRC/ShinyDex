@@ -7,6 +7,27 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		BB1BFF89134C44910181451A /* CatchSaveFileRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45F4D58BFF7515C39612DF43 /* CatchSaveFileRules.swift */; };
+		6E0C11D8B18C9E8E340E4CE8 /* SaveFileHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 523C6D17B893B7FED87917AD /* SaveFileHomeView.swift */; };
+		39014600585257B9B4F8883C /* SaveFileFormTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA9DDAE481D5B2E2708CB2E4 /* SaveFileFormTVC.swift */; };
+		BBEB7C8774B8F84F8D2A7ABF /* SaveFileTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E44ECA8AA2B4B1EEFC62F01 /* SaveFileTVC.swift */; };
+		7FB02F7E52D47654773D9CE5 /* GameCollectionTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57C9B9B745A2EEE98AFF919F /* GameCollectionTVC.swift */; };
+		7071A9C4600D0CA6D04B6956 /* SaveFile+Display.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16ECDE89E3BBB64E304D7711 /* SaveFile+Display.swift */; };
+		E4AB32BE3750365DC61B2548 /* SaveFileTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DA2907F5177EA6B523D248E /* SaveFileTests.swift */; };
+		701D4EEB28DCE068C2B3A220 /* CoreDataSaveFileRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63E4CF3F06531A4F2753F2F2 /* CoreDataSaveFileRepository.swift */; };
+		AB7CEAA1225F962E94C39C49 /* LinkJourneyToSaveFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8B52BCD4B7826A7D11D54A1 /* LinkJourneyToSaveFile.swift */; };
+		AE6FE9E9D54A70372B1972EA /* MoveCatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = B853AF9F01AE795B90454306 /* MoveCatch.swift */; };
+		BFA621DCED6D5A7FA929C787 /* SetCatchOrigin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64B319A783038BF9EAC1339A /* SetCatchOrigin.swift */; };
+		F639140FB9BA5CE416049FD7 /* GetCatchWhereabouts.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFC2E8B83FEE2F7A3B755044 /* GetCatchWhereabouts.swift */; };
+		E430DA93494BB3C2AD610258 /* DeleteSaveFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6AE6CD839EA0E39DCB34285 /* DeleteSaveFile.swift */; };
+		2C97DCBBE481DF87DD1637F9 /* UpdateSaveFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B7FB4396D24DEB1A6EB26CC /* UpdateSaveFile.swift */; };
+		7567911987F786DB984BA03F /* CreateSaveFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA2F7D3EBBED458E9931597C /* CreateSaveFile.swift */; };
+		CD11504270757AF3F052CDB2 /* GetSaveFileDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = 349597F167C9F6008C6635BF /* GetSaveFileDetails.swift */; };
+		092F909356F9B468CCDDC838 /* GetGameCollection.swift in Sources */ = {isa = PBXBuildFile; fileRef = A07CD6CF5BCE7082D68DC7EA /* GetGameCollection.swift */; };
+		55CCEB52003389169725C559 /* SaveFileDTOs.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE89EE1A173635698DF9EF99 /* SaveFileDTOs.swift */; };
+		9B1904CF43CB22CE1879825A /* SaveFileRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = D241A0AB6E8D8264D9930FA0 /* SaveFileRepository.swift */; };
+		C3EC5AA585113DD7407E3F95 /* CatchPlacement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DCBA1912A61C5A9C99990C6 /* CatchPlacement.swift */; };
+		787CA767B9B25E739EDE1CBC /* SaveFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = D26445955F493653BC48EDC8 /* SaveFile.swift */; };
 		B29900000000000000A10002 /* PreferredCatchBall.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29900000000000000A10001 /* PreferredCatchBall.swift */; };
 		B29800000000000000B10002 /* PlaybackHeartsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29800000000000000B10001 /* PlaybackHeartsView.swift */; };
 		5EC677CADF8BF984B8C1E702 /* EvolutionSceneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC677CADF8BF984B8C1E701 /* EvolutionSceneView.swift */; };
@@ -539,6 +560,27 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		45F4D58BFF7515C39612DF43 /* CatchSaveFileRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatchSaveFileRules.swift; sourceTree = "<group>"; };
+		523C6D17B893B7FED87917AD /* SaveFileHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveFileHomeView.swift; sourceTree = "<group>"; };
+		EA9DDAE481D5B2E2708CB2E4 /* SaveFileFormTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveFileFormTVC.swift; sourceTree = "<group>"; };
+		8E44ECA8AA2B4B1EEFC62F01 /* SaveFileTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveFileTVC.swift; sourceTree = "<group>"; };
+		57C9B9B745A2EEE98AFF919F /* GameCollectionTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCollectionTVC.swift; sourceTree = "<group>"; };
+		16ECDE89E3BBB64E304D7711 /* SaveFile+Display.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SaveFile+Display.swift"; sourceTree = "<group>"; };
+		5DA2907F5177EA6B523D248E /* SaveFileTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveFileTests.swift; sourceTree = "<group>"; };
+		63E4CF3F06531A4F2753F2F2 /* CoreDataSaveFileRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreDataSaveFileRepository.swift; sourceTree = "<group>"; };
+		D8B52BCD4B7826A7D11D54A1 /* LinkJourneyToSaveFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkJourneyToSaveFile.swift; sourceTree = "<group>"; };
+		B853AF9F01AE795B90454306 /* MoveCatch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoveCatch.swift; sourceTree = "<group>"; };
+		64B319A783038BF9EAC1339A /* SetCatchOrigin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetCatchOrigin.swift; sourceTree = "<group>"; };
+		FFC2E8B83FEE2F7A3B755044 /* GetCatchWhereabouts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetCatchWhereabouts.swift; sourceTree = "<group>"; };
+		C6AE6CD839EA0E39DCB34285 /* DeleteSaveFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteSaveFile.swift; sourceTree = "<group>"; };
+		2B7FB4396D24DEB1A6EB26CC /* UpdateSaveFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateSaveFile.swift; sourceTree = "<group>"; };
+		EA2F7D3EBBED458E9931597C /* CreateSaveFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateSaveFile.swift; sourceTree = "<group>"; };
+		349597F167C9F6008C6635BF /* GetSaveFileDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetSaveFileDetails.swift; sourceTree = "<group>"; };
+		A07CD6CF5BCE7082D68DC7EA /* GetGameCollection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetGameCollection.swift; sourceTree = "<group>"; };
+		FE89EE1A173635698DF9EF99 /* SaveFileDTOs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveFileDTOs.swift; sourceTree = "<group>"; };
+		D241A0AB6E8D8264D9930FA0 /* SaveFileRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveFileRepository.swift; sourceTree = "<group>"; };
+		7DCBA1912A61C5A9C99990C6 /* CatchPlacement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatchPlacement.swift; sourceTree = "<group>"; };
+		D26445955F493653BC48EDC8 /* SaveFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveFile.swift; sourceTree = "<group>"; };
 		B29900000000000000A10001 /* PreferredCatchBall.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferredCatchBall.swift; sourceTree = "<group>"; };
 		B29800000000000000B10001 /* PlaybackHeartsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackHeartsView.swift; sourceTree = "<group>"; };
 		5EC677CADF8BF984B8C1E701 /* EvolutionSceneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EvolutionSceneView.swift; sourceTree = "<group>"; };
@@ -656,6 +698,7 @@
 		B28600000000000000000019 /* ShinyDex 19.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 19.xcdatamodel"; sourceTree = "<group>"; };
 		B29200000000000000000020 /* ShinyDex 20.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 20.xcdatamodel"; sourceTree = "<group>"; };
 		B29200000000000000000021 /* ShinyDex 21.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 21.xcdatamodel"; sourceTree = "<group>"; };
+		B29200000000000000000022 /* ShinyDex 22.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 22.xcdatamodel"; sourceTree = "<group>"; };
 		B20700000000000000000001 /* ShinyDex 15.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 15.xcdatamodel"; sourceTree = "<group>"; };
 		B20600000000000000000008 /* CatchAbilitiesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatchAbilitiesTests.swift; sourceTree = "<group>"; };
 		B20600000000000000000006 /* abilities.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = abilities.json; sourceTree = "<group>"; };
@@ -1105,6 +1148,45 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		88B75C37F49E3EC60FD57BD9 /* Collection */ = {
+			isa = PBXGroup;
+			children = (
+				523C6D17B893B7FED87917AD /* SaveFileHomeView.swift */,
+			);
+			name = Collection;
+			path = Collection;
+			sourceTree = "<group>";
+		};
+		7C3113DF9F8740340A9A0079 /* Collection */ = {
+			isa = PBXGroup;
+			children = (
+				45F4D58BFF7515C39612DF43 /* CatchSaveFileRules.swift */,
+				D8B52BCD4B7826A7D11D54A1 /* LinkJourneyToSaveFile.swift */,
+				B853AF9F01AE795B90454306 /* MoveCatch.swift */,
+				64B319A783038BF9EAC1339A /* SetCatchOrigin.swift */,
+				FFC2E8B83FEE2F7A3B755044 /* GetCatchWhereabouts.swift */,
+				C6AE6CD839EA0E39DCB34285 /* DeleteSaveFile.swift */,
+				2B7FB4396D24DEB1A6EB26CC /* UpdateSaveFile.swift */,
+				EA2F7D3EBBED458E9931597C /* CreateSaveFile.swift */,
+				349597F167C9F6008C6635BF /* GetSaveFileDetails.swift */,
+				A07CD6CF5BCE7082D68DC7EA /* GetGameCollection.swift */,
+				FE89EE1A173635698DF9EF99 /* SaveFileDTOs.swift */,
+			);
+			name = Collection;
+			path = Collection;
+			sourceTree = "<group>";
+		};
+		60A0C48247E89D9DB5B2CD5E /* Collection */ = {
+			isa = PBXGroup;
+			children = (
+				D241A0AB6E8D8264D9930FA0 /* SaveFileRepository.swift */,
+				7DCBA1912A61C5A9C99990C6 /* CatchPlacement.swift */,
+				D26445955F493653BC48EDC8 /* SaveFile.swift */,
+			);
+			name = Collection;
+			path = Collection;
+			sourceTree = "<group>";
+		};
 		B29500000000000000A00000 /* SafariZone */ = {
 			isa = PBXGroup;
 			children = (
@@ -1344,6 +1426,7 @@
 		1D5C7AB0C05A4B87A6A4D5EB /* Presentation */ = {
 			isa = PBXGroup;
 			children = (
+				16ECDE89E3BBB64E304D7711 /* SaveFile+Display.swift */,
 				B21200000000000000001900 /* CatchRate+Display.swift */,
 				B29500000000000000B20001 /* SafariZone+Display.swift */,
 				B21200000000000000001100 /* Achievement+Display.swift */,
@@ -1487,6 +1570,7 @@
 		631E177776843970596D5BF0 /* Application */ = {
 			isa = PBXGroup;
 			children = (
+				7C3113DF9F8740340A9A0079 /* Collection */,
 				B29500000000000000A00000 /* SafariZone */,
 				B2120000000000000000180B /* CatchRate */,
 				B21200000000000000001007 /* Achievements */,
@@ -1640,6 +1724,7 @@
 		961B5C4D2652837E00918D91 /* ShinyDexTests */ = {
 			isa = PBXGroup;
 			children = (
+				5DA2907F5177EA6B523D248E /* SaveFileTests.swift */,
 				B21200000000000000001A00 /* CatchRateTests.swift */,
 				B21200000000000000001200 /* AchievementTests.swift */,
 				B21200000000000000000310 /* GetCatchStatsTests.swift */,
@@ -1778,6 +1863,7 @@
 		A30C2A803F938502AE9F3FC6 /* View */ = {
 			isa = PBXGroup;
 			children = (
+				88B75C37F49E3EC60FD57BD9 /* Collection */,
 				B21200000000000000001902 /* CatchRateControls.swift */,
 				B29500000000000000B60001 /* SafariLeadControls.swift */,
 				B19900000000000000000003 /* SectionHeader.swift */,
@@ -1829,6 +1915,7 @@
 		B10C0A00000000000000310C /* Persistence */ = {
 			isa = PBXGroup;
 			children = (
+				63E4CF3F06531A4F2753F2F2 /* CoreDataSaveFileRepository.swift */,
 				B18700000000000000000005 /* CoreDataDailyEncountersRepository.swift */,
 				B17700000000000000000013 /* CoreDataYearlyGoalRepository.swift */,
 				B28400000000000000002301 /* CoreDataTeamRepository.swift */,
@@ -1881,6 +1968,9 @@
 		CC511102753E15BD6740B954 /* TableViewController */ = {
 			isa = PBXGroup;
 			children = (
+				EA9DDAE481D5B2E2708CB2E4 /* SaveFileFormTVC.swift */,
+				8E44ECA8AA2B4B1EEFC62F01 /* SaveFileTVC.swift */,
+				57C9B9B745A2EEE98AFF919F /* GameCollectionTVC.swift */,
 				B21200000000000000001408 /* AchievementDetailTVC.swift */,
 				B21200000000000000001104 /* AchievementsTVC.swift */,
 				B2120000000000000000001D /* BattlersTVC.swift */,
@@ -1992,6 +2082,7 @@
 		F70DB0D9C3FE608FEF6A6DCB /* Domain */ = {
 			isa = PBXGroup;
 			children = (
+				60A0C48247E89D9DB5B2CD5E /* Collection */,
 				B29500000000000000D00000 /* SafariZone */,
 				B21200000000000000001800 /* CatchRate */,
 				B21200000000000000001000 /* Achievements */,
@@ -2409,6 +2500,7 @@
 				78498EAC7E99506E50B6E20F /* PokemonFixture.swift in Sources */,
 				CC77B8FF7BB25D84E0630439 /* InMemoryRepositories.swift in Sources */,
 				B28400000000000000002802 /* TeamTests.swift in Sources */,
+				E4AB32BE3750365DC61B2548 /* SaveFileTests.swift in Sources */,
 				B27800000000000000000502 /* OddsCurveTests.swift in Sources */,
 				A938B4EFF40CFE805F668099 /* PokemonHandlerTests.swift in Sources */,
 				CAA975314595A527C863132D /* HuntHandlerTests.swift in Sources */,
@@ -2489,6 +2581,26 @@
 				B28400000000000000000402 /* TeamAnalysis.swift in Sources */,
 				B28400000000000000000302 /* TeamRepository.swift in Sources */,
 				B28400000000000000000202 /* Team.swift in Sources */,
+				BB1BFF89134C44910181451A /* CatchSaveFileRules.swift in Sources */,
+				6E0C11D8B18C9E8E340E4CE8 /* SaveFileHomeView.swift in Sources */,
+				39014600585257B9B4F8883C /* SaveFileFormTVC.swift in Sources */,
+				BBEB7C8774B8F84F8D2A7ABF /* SaveFileTVC.swift in Sources */,
+				7FB02F7E52D47654773D9CE5 /* GameCollectionTVC.swift in Sources */,
+				7071A9C4600D0CA6D04B6956 /* SaveFile+Display.swift in Sources */,
+				701D4EEB28DCE068C2B3A220 /* CoreDataSaveFileRepository.swift in Sources */,
+				AB7CEAA1225F962E94C39C49 /* LinkJourneyToSaveFile.swift in Sources */,
+				AE6FE9E9D54A70372B1972EA /* MoveCatch.swift in Sources */,
+				BFA621DCED6D5A7FA929C787 /* SetCatchOrigin.swift in Sources */,
+				F639140FB9BA5CE416049FD7 /* GetCatchWhereabouts.swift in Sources */,
+				E430DA93494BB3C2AD610258 /* DeleteSaveFile.swift in Sources */,
+				2C97DCBBE481DF87DD1637F9 /* UpdateSaveFile.swift in Sources */,
+				7567911987F786DB984BA03F /* CreateSaveFile.swift in Sources */,
+				CD11504270757AF3F052CDB2 /* GetSaveFileDetails.swift in Sources */,
+				092F909356F9B468CCDDC838 /* GetGameCollection.swift in Sources */,
+				55CCEB52003389169725C559 /* SaveFileDTOs.swift in Sources */,
+				9B1904CF43CB22CE1879825A /* SaveFileRepository.swift in Sources */,
+				C3EC5AA585113DD7407E3F95 /* CatchPlacement.swift in Sources */,
+				787CA767B9B25E739EDE1CBC /* SaveFile.swift in Sources */,
 				B21200000000000000000003 /* BaseStats.swift in Sources */,
 				B20200000000000000000008 /* LocationsTVC.swift in Sources */,
 				B20200000000000000000027 /* TechniquesInfoTVC.swift in Sources */,
@@ -3128,8 +3240,9 @@
 				B28600000000000000000019 /* ShinyDex 19.xcdatamodel */,
 				B29200000000000000000020 /* ShinyDex 20.xcdatamodel */,
 				B29200000000000000000021 /* ShinyDex 21.xcdatamodel */,
+				B29200000000000000000022 /* ShinyDex 22.xcdatamodel */,
 			);
-			currentVersion = B29200000000000000000021 /* ShinyDex 21.xcdatamodel */;
+			currentVersion = B29200000000000000000022 /* ShinyDex 22.xcdatamodel */;
 			path = ShinyDex.xcdatamodeld;
 			sourceTree = "<group>";
 			versionGroupType = wrapper.xcdatamodel;

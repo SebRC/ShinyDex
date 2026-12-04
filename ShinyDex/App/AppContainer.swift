@@ -31,6 +31,8 @@ final class AppContainer {
     let encounterLedgerRepository: EncounterLedgerRepository
     let yearlyGoalRepository: YearlyGoalRepository
     let teamRepository: TeamRepository
+    let saveFileRepository: SaveFileRepository
+    let catchPlacementRepository: CatchPlacementRepository
     let dailyEncountersRepository: DailyEncountersRepository
     let backupRepository: BackupRepository
 
@@ -58,6 +60,8 @@ final class AppContainer {
         encounterLedgerRepository = CoreDataEncounterLedgerRepository(managedContext: context)
         yearlyGoalRepository = CoreDataYearlyGoalRepository(managedContext: context)
         teamRepository = CoreDataTeamRepository(managedContext: context)
+        saveFileRepository = CoreDataSaveFileRepository(managedContext: context)
+        catchPlacementRepository = CoreDataCatchPlacementRepository(managedContext: context)
         dailyEncountersRepository = CoreDataDailyEncountersRepository(managedContext: context)
         backupRepository = CoreDataBackupRepository(managedContext: context)
     }
@@ -111,10 +115,10 @@ final class AppContainer {
     var getCatchStatistics: GetCatchStatisticsHandler { GetCatchStatisticsHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, ledgerRepository: encounterLedgerRepository, yearlyGoalRepository: yearlyGoalRepository, dailyEncountersRepository: dailyEncountersRepository, forms: forms, genders: genders) }
     var getBallNames: GetBallNamesHandler { GetBallNamesHandler(resourceLoader: resourceLoader) }
     var getCatchReport: GetCatchReportHandler { GetCatchReportHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, dailyEncountersRepository: dailyEncountersRepository, forms: forms) }
-    var logCatch: LogCatchHandler { LogCatchHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, ledgerRepository: encounterLedgerRepository, forms: forms, genders: genders, abilities: abilities) }
+    var logCatch: LogCatchHandler { LogCatchHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, ledgerRepository: encounterLedgerRepository, forms: forms, genders: genders, abilities: abilities, saveFileRules: catchSaveFileRules) }
     var getCatchStats: GetCatchStatsHandler { GetCatchStatsHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, baseStats: baseStats) }
     var getLearnableMoves: GetLearnableMovesHandler { GetLearnableMovesHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, learnsets: learnsets, evolutions: evolutions) }
-    var updateCatch: UpdateCatchHandler { UpdateCatchHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, forms: forms, abilities: abilities, genders: genders) }
+    var updateCatch: UpdateCatchHandler { UpdateCatchHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, forms: forms, abilities: abilities, genders: genders, saveFileRules: catchSaveFileRules) }
     var evolveCatch: EvolveCatchHandler { EvolveCatchHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, evolutions: evolutions, forms: forms, abilities: abilities, genders: genders) }
     var deleteCatch: DeleteCatchHandler { DeleteCatchHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository) }
     var logPhase: LogPhaseHandler { LogPhaseHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, ledgerRepository: encounterLedgerRepository, forms: forms, genders: genders, abilities: abilities) }
@@ -131,6 +135,20 @@ final class AppContainer {
     var getTrainingPlan: GetTrainingPlanHandler { GetTrainingPlanHandler(catchRepository: catchRepository, baseStats: baseStats, moveCategories: moveCategories) }
     var rankBattlers: RankBattlersHandler { RankBattlersHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, forms: forms, baseStats: baseStats, moveCategories: moveCategories, abilities: abilities) }
     var teamMemberLookup: TeamMemberLookup { TeamMemberLookup(rankBattlers: rankBattlers, catchRepository: catchRepository, catchData: catchData, moveTyping: moveTyping, moveCategories: moveCategories) }
+    // MARK: Game collection
+
+    var catchSaveFileRules: CatchSaveFileRules { CatchSaveFileRules(saveFileRepository: saveFileRepository, catchPlacementRepository: catchPlacementRepository) }
+    var getGameCollection: GetGameCollectionHandler { GetGameCollectionHandler(saveFileRepository: saveFileRepository, catchPlacementRepository: catchPlacementRepository, catchRepository: catchRepository) }
+    var getSaveFileDetails: GetSaveFileDetailsHandler { GetSaveFileDetailsHandler(saveFileRepository: saveFileRepository, catchPlacementRepository: catchPlacementRepository, catchRepository: catchRepository, pokemonRepository: pokemonRepository, journeyRepository: journeyRepository, forms: forms) }
+    var createSaveFile: CreateSaveFileHandler { CreateSaveFileHandler(saveFileRepository: saveFileRepository) }
+    var updateSaveFile: UpdateSaveFileHandler { UpdateSaveFileHandler(saveFileRepository: saveFileRepository) }
+    var deleteSaveFile: DeleteSaveFileHandler { DeleteSaveFileHandler(saveFileRepository: saveFileRepository, catchPlacementRepository: catchPlacementRepository) }
+    var getCatchWhereabouts: GetCatchWhereaboutsHandler { GetCatchWhereaboutsHandler(saveFileRepository: saveFileRepository, catchPlacementRepository: catchPlacementRepository, catchRepository: catchRepository) }
+    var setCatchOrigin: SetCatchOriginHandler { SetCatchOriginHandler(saveFileRepository: saveFileRepository, catchPlacementRepository: catchPlacementRepository, catchRepository: catchRepository) }
+    var moveCatch: MoveCatchHandler { MoveCatchHandler(saveFileRepository: saveFileRepository, catchPlacementRepository: catchPlacementRepository, catchRepository: catchRepository) }
+    var getJourneySaveFile: GetJourneySaveFileHandler { GetJourneySaveFileHandler(saveFileRepository: saveFileRepository, catchPlacementRepository: catchPlacementRepository, catchRepository: catchRepository) }
+    var linkJourneyToSaveFile: LinkJourneyToSaveFileHandler { LinkJourneyToSaveFileHandler(saveFileRepository: saveFileRepository) }
+
     var getTeams: GetTeamsHandler { GetTeamsHandler(teamRepository: teamRepository, lookup: teamMemberLookup) }
     var getTeam: GetTeamHandler { GetTeamHandler(teamRepository: teamRepository, lookup: teamMemberLookup) }
     var getTeamCandidates: GetTeamCandidatesHandler { GetTeamCandidatesHandler(teamRepository: teamRepository, lookup: teamMemberLookup) }
@@ -207,7 +225,7 @@ final class AppContainer {
 
     // MARK: Backup
 
-    var exportBackup: ExportBackupHandler { ExportBackupHandler(pokemonRepository: pokemonRepository, catchRepository: catchRepository, huntRepository: huntRepository, journeyRepository: journeyRepository, bingoBoardRepository: bingoBoardRepository, moveRepository: moveRepository, ledgerRepository: encounterLedgerRepository, yearlyGoalRepository: yearlyGoalRepository, dailyEncountersRepository: dailyEncountersRepository, teamRepository: teamRepository) }
+    var exportBackup: ExportBackupHandler { ExportBackupHandler(pokemonRepository: pokemonRepository, catchRepository: catchRepository, huntRepository: huntRepository, journeyRepository: journeyRepository, bingoBoardRepository: bingoBoardRepository, moveRepository: moveRepository, ledgerRepository: encounterLedgerRepository, yearlyGoalRepository: yearlyGoalRepository, dailyEncountersRepository: dailyEncountersRepository, teamRepository: teamRepository, saveFileRepository: saveFileRepository, catchPlacementRepository: catchPlacementRepository) }
     var getBackupSummary: GetBackupSummaryHandler { GetBackupSummaryHandler() }
     var runAutomaticBackup: RunAutomaticBackupHandler { RunAutomaticBackupHandler(exportBackup: exportBackup, backupFolder: backupFolder, keyValueStore: keyValueStore) }
     var getAutomaticBackupStatus: GetAutomaticBackupStatusHandler { GetAutomaticBackupStatusHandler(backupFolder: backupFolder, keyValueStore: keyValueStore) }

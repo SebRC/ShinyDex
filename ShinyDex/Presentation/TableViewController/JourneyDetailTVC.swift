@@ -363,6 +363,12 @@ class JourneyDetailTVC: UITableViewController {
         if journey.game != nil {
             sheet.addAction(UIAlertAction(title: "Any game", style: .default) { [weak self] _ in self?.setGame(nil) })
         }
+        let saveFile = container.getJourneySaveFile.handle(GetJourneySaveFileQuery(journeyId: journeyId))
+        if !saveFile.choices.isEmpty {
+            sheet.addAction(UIAlertAction(title: saveFile.linked.map { "Save file (\($0.titleWithGame))" } ?? "Link a save file", style: .default) { [weak self] _ in
+                self?.showSaveFilePicker(saveFile)
+            })
+        }
         if (journey.entries.count > 1) {
             sheet.addAction(UIAlertAction(title: isEditing ? "Done reordering" : "Reorder Pokémon", style: .default) { [weak self] _ in self?.toggleReordering() })
         }
@@ -371,6 +377,18 @@ class JourneyDetailTVC: UITableViewController {
         sheet.view.tintColor = Color.accent
         sheet.popoverPresentationController?.barButtonItem = navigationItem.rightBarButtonItems?.first
         present(sheet, animated: true)
+    }
+
+    fileprivate func showSaveFilePicker(_ saveFile: JourneySaveFile) {
+        let choices = saveFile.choices
+        let items = [IconGridItem(title: "No save file", image: UIImage.makeSymbol("xmark.circle", pointSize: 24, weight: .medium))]
+            + choices.map { IconGridItem(title: $0.title, image: $0.game.coverImage, detail: $0.game.displayName) }
+        let current = saveFile.linked.flatMap { linked in choices.firstIndex { $0.id == linked.id }.map { $0 + 1 } } ?? 0
+        let picker = GridPickerVC(title: "Save File", caption: "Played on", items: items, columns: 2, currentIndex: current) { [weak self] index in
+            guard let self = self else { return }
+            self.container.linkJourneyToSaveFile.handle(LinkJourneyToSaveFileCommand(journeyId: self.journeyId, saveFileId: index == 0 ? nil : choices[index - 1].id))
+        }
+        navigationController?.pushViewController(picker, animated: true)
     }
 
     fileprivate func showGamePicker() {

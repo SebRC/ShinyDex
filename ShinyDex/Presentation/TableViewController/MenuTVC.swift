@@ -18,6 +18,7 @@ class MenuTVC: UITableViewController {
         case achievements
         case catchRate
         case safariZone
+        case gameCollection
     }
 
     fileprivate enum MenuSection {
@@ -30,7 +31,7 @@ class MenuTVC: UITableViewController {
 
     fileprivate static let huntsIndex = 10
     fileprivate static let huntSpriteCount = 3
-    fileprivate static let collectionIndices = [11, 13, 18, 14, 15]
+    fileprivate static let collectionIndices = [11, 13, 18, 14, 15, 21]
     fileprivate static let toolIndices = [17, 19, 16, 12, 20]
 
     let textResolver = TextResolver()
@@ -39,6 +40,7 @@ class MenuTVC: UITableViewController {
     fileprivate var achievements: AchievementsOverview?
     fileprivate var onThisDay = [OnThisDayCatch]()
     fileprivate var currentHunt: HuntSummary?
+    fileprivate var gameCollection = GameCollection(ownedGames: [])
     fileprivate var sections = [MenuSection]()
 
     init(container: AppContainer) {
@@ -76,6 +78,7 @@ class MenuTVC: UITableViewController {
         achievements = container.getAchievements.handle(GetAchievementsQuery())
         onThisDay = container.getOnThisDay.handle(GetOnThisDayQuery())
         currentHunt = container.getHunts.handle(GetHuntsQuery()).first { !$0.members.isEmpty }
+        gameCollection = container.getGameCollection.handle(GetGameCollectionQuery())
         sections = (onThisDay.isEmpty ? [] : [.onThisDay]) + [.hunting, .pokedex, .collection, .tools]
         tableView.reloadData()
     }
@@ -93,6 +96,7 @@ class MenuTVC: UITableViewController {
         case 18: return .achievements
         case 19: return .catchRate
         case 20: return .safariZone
+        case 21: return .gameCollection
         default: return .pokedex(generation: index)
         }
     }
@@ -241,6 +245,11 @@ class MenuTVC: UITableViewController {
             return "Your best shinies for battle"
         case 19:
             return "Your chances with every ball"
+        case 21:
+            guard !gameCollection.ownedGames.isEmpty else { return "The games you own and their save files" }
+            let games = gameCollection.ownedGames.count == 1 ? "1 game" : "\(gameCollection.ownedGames.count) games"
+            let files = gameCollection.saveFileCount == 1 ? "1 save file" : "\(gameCollection.saveFileCount) save files"
+            return "\(games) · \(files)"
         case 18:
             guard let achievements = achievements else { return "" }
             return "\(achievements.unlockedCount) of \(achievements.achievements.count) unlocked"
@@ -313,6 +322,8 @@ class MenuTVC: UITableViewController {
             viewController = CatchRateVC(container: container)
         case .safariZone:
             viewController = SafariZoneVC(container: container)
+        case .gameCollection:
+            viewController = GameCollectionTVC(container: container)
         }
         navigationController?.pushViewController(viewController, animated: true)
     }
@@ -330,6 +341,7 @@ class MenuTVC: UITableViewController {
         case 18: return "medal.fill"
         case 19: return "circle.circle.fill"
         case 20: return "binoculars.fill"
+        case 21: return "gamecontroller.fill"
         default: return "questionmark"
         }
     }

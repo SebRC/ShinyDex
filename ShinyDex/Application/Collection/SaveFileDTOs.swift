@@ -1,0 +1,86 @@
+import Foundation
+
+struct SaveFileSummary: Equatable {
+    let id: SaveFileID
+    let game: Games
+    let label: String
+    let trainerName: String?
+    let trainerId: Int?
+    let language: GameLanguage?
+    let livingCount: Int
+    let caughtCount: Int
+}
+
+struct GameCollection: Equatable {
+    struct OwnedGame: Equatable {
+        let game: Games
+        let saveFiles: [SaveFileSummary]
+    }
+
+    let ownedGames: [OwnedGame]
+
+    var saveFileCount: Int {
+        return ownedGames.reduce(0) { $0 + $1.saveFiles.count }
+    }
+}
+
+struct SaveFileDetails: Equatable {
+    struct LinkedJourney: Equatable {
+        let id: JourneyID
+        let name: String
+    }
+
+    let summary: SaveFileSummary
+    let living: [CatchSummary]
+    let caughtHere: [CatchSummary]
+    let journeys: [LinkedJourney]
+}
+
+struct CatchWhereabouts: Equatable {
+    struct Stop: Equatable {
+        let saveFile: SaveFileSummary
+        let isCaught: Bool
+        let date: Date
+    }
+
+    let origin: SaveFileSummary?
+    let home: SaveFileSummary?
+    let history: [Stop]
+    let saveFiles: [SaveFileSummary]
+    let moveChoices: [SaveFileSummary]
+
+    var canUndoMove: Bool {
+        return history.last.map { !$0.isCaught } ?? false
+    }
+}
+
+struct JourneySaveFile: Equatable {
+    let linked: SaveFileSummary?
+    let choices: [SaveFileSummary]
+}
+
+struct SaveFileSummaries {
+    let saveFiles: [SaveFile]
+    let log: PlacementLog
+
+    init(saveFiles: [SaveFile], placements: [CatchPlacement], catches: [Catch]) {
+        self.saveFiles = saveFiles
+        let keptCatchIds = Set(catches.filter { !$0.isFailed }.map { $0.id })
+        log = PlacementLog(placements: placements.filter { keptCatchIds.contains($0.catchId) }, saveFileIds: Set(saveFiles.map { $0.id }))
+    }
+
+    func makeSummary(of saveFile: SaveFile) -> SaveFileSummary {
+        return SaveFileSummary(id: SaveFileID(rawValue: saveFile.id), game: saveFile.game, label: saveFile.label, trainerName: saveFile.trainerName,
+                               trainerId: saveFile.trainerId, language: saveFile.language, livingCount: log.findCatchIds(livingIn: saveFile.id).count,
+                               caughtCount: log.findCatchIds(caughtOn: saveFile.id).count)
+    }
+
+    func findSummary(of id: UUID?) -> SaveFileSummary? {
+        return id.flatMap { id in saveFiles.first { $0.id == id } }.map(makeSummary)
+    }
+
+    func makeSortedSummaries(of files: [SaveFile]) -> [SaveFileSummary] {
+        let gameOrder = Dictionary(uniqueKeysWithValues: Games.allCases.enumerated().map { ($1, $0) })
+        return files.sorted { (gameOrder[$0.game] ?? 0, $0.createdDate) < (gameOrder[$1.game] ?? 0, $1.createdDate) }.map(makeSummary)
+    }
+}
