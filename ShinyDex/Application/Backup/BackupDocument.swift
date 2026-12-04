@@ -126,6 +126,25 @@ struct BackupDocument: Codable {
         var pokemon: [String: Int]? = nil
     }
 
+    struct SaveFileRecord: Codable {
+        let id: UUID
+        let game: String
+        let label: String
+        let trainerName: String?
+        let trainerId: Int?
+        let language: String?
+        let journeyIds: [UUID]
+        let createdDate: Date
+    }
+
+    struct CatchPlacementRecord: Codable {
+        let id: UUID
+        let catchId: UUID
+        let saveFileId: UUID
+        let kind: String
+        let date: Date
+    }
+
     struct TeamRecord: Codable {
         let id: UUID
         let name: String
@@ -149,6 +168,8 @@ struct BackupDocument: Codable {
     let yearlyGoals: [YearlyGoalRecord]?
     let dailyEncounters: [DailyEncountersRecord]?
     var teams: [TeamRecord]? = nil
+    var saveFiles: [SaveFileRecord]? = nil
+    var catchPlacements: [CatchPlacementRecord]? = nil
 
     func encode() throws -> Data {
         let encoder = JSONEncoder()
@@ -191,7 +212,8 @@ extension BingoBoardSize: Codable {}
 
 extension BackupDocument {
     init(pokemon: [Pokemon], catches: [Catch], hunts: [Hunt], journeys: [Journey], bingoBoards: [BingoBoard], activeMoves: ActiveMoves?,
-         encounterLedger: EncounterLedger?, yearlyGoals: [YearlyGoal], dailyEncounters: [DailyEncounters], teams: [Team] = [], createdDate: Date) {
+         encounterLedger: EncounterLedger?, yearlyGoals: [YearlyGoal], dailyEncounters: [DailyEncounters], teams: [Team] = [], saveFiles: [SaveFile] = [],
+         catchPlacements: [CatchPlacement] = [], createdDate: Date) {
         formatVersion = BackupDocument.currentFormatVersion
         self.createdDate = createdDate
         self.pokemon = pokemon.map {
@@ -226,6 +248,13 @@ extension BackupDocument {
         self.encounterLedger = encounterLedger.map { EncounterLedgerRecord(total: $0.total, trackedSince: $0.trackedSince) }
         self.yearlyGoals = yearlyGoals.map { YearlyGoalRecord(year: $0.year, target: $0.target) }
         self.teams = teams.map { TeamRecord(id: $0.id, name: $0.name, memberIds: $0.memberIds, createdDate: $0.createdDate) }
+        self.saveFiles = saveFiles.map {
+            SaveFileRecord(id: $0.id, game: $0.game.rawValue, label: $0.label, trainerName: $0.trainerName, trainerId: $0.trainerId, language: $0.language?.rawValue,
+                           journeyIds: $0.journeyIds, createdDate: $0.createdDate)
+        }
+        self.catchPlacements = catchPlacements.map {
+            CatchPlacementRecord(id: $0.id, catchId: $0.catchId, saveFileId: $0.saveFileId, kind: $0.kind.rawValue, date: $0.date)
+        }
         self.dailyEncounters = dailyEncounters.map { encounters in
             DailyEncountersRecord(day: encounters.day.isoDate, count: encounters.count,
                                   pokemon: encounters.countsByPokemon.isEmpty ? nil : Dictionary(uniqueKeysWithValues: encounters.countsByPokemon.map { (String($0.key), $0.value) }))
@@ -281,6 +310,27 @@ extension BackupDocument {
                 EncounterDay(isoDate: record.day).map { day in
                     let countsByPokemon = (record.pokemon ?? [:]).compactMap { key, value in Int(key).map { ($0, value) } }
                     return DailyEncounters(day: day, count: record.count, countsByPokemon: Dictionary(countsByPokemon, uniquingKeysWith: +))
+                }
+            }
+        }
+    }
+
+    func makeSaveFiles() -> [SaveFile]? {
+        return saveFiles.map { records in
+            records.compactMap { record in
+                Games(rawValue: record.game).map { game in
+                    SaveFile(id: record.id, game: game, label: record.label, trainerName: record.trainerName, trainerId: record.trainerId,
+                             language: record.language.flatMap(GameLanguage.init(rawValue:)), journeyIds: record.journeyIds, createdDate: record.createdDate)
+                }
+            }
+        }
+    }
+
+    func makeCatchPlacements() -> [CatchPlacement]? {
+        return catchPlacements.map { records in
+            records.compactMap { record in
+                CatchPlacement.Kind(rawValue: record.kind).map {
+                    CatchPlacement(id: record.id, catchId: record.catchId, saveFileId: record.saveFileId, kind: $0, date: record.date)
                 }
             }
         }

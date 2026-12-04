@@ -45,6 +45,12 @@ final class CoreDataBackupRepository: BackupRepository {
         if let teams = backup.teams {
             stageTeams(teams, in: context)
         }
+        if let saveFiles = backup.saveFiles {
+            stageSaveFiles(saveFiles, in: context)
+        }
+        if let catchPlacements = backup.catchPlacements {
+            stageCatchPlacements(catchPlacements, in: context)
+        }
         if let dailyEncounters = backup.dailyEncounters {
             CoreDataDailyEncountersRepository(managedContext: context).replaceAll(with: dailyEncounters)
         }
@@ -91,6 +97,20 @@ final class CoreDataBackupRepository: BackupRepository {
         let restoredYears = Set(goals.map { $0.year })
         repository.getAll().filter { !restoredYears.contains($0.year) }.forEach { repository.delete(year: $0.year) }
         goals.forEach(repository.save)
+    }
+
+    private func stageSaveFiles(_ saveFiles: [SaveFile], in context: NSManagedObjectContext) {
+        let repository = CoreDataSaveFileRepository(managedContext: context)
+        let restoredIds = Set(saveFiles.map { $0.id })
+        repository.getAll().filter { !restoredIds.contains($0.id) }.forEach { repository.delete(id: $0.id) }
+        saveFiles.forEach(repository.save)
+    }
+
+    private func stageCatchPlacements(_ placements: [CatchPlacement], in context: NSManagedObjectContext) {
+        let repository = CoreDataCatchPlacementRepository(managedContext: context)
+        let restoredIds = Set(placements.map { $0.id })
+        repository.getAll().filter { !restoredIds.contains($0.id) }.forEach { repository.delete(id: $0.id) }
+        placements.forEach(repository.save)
     }
 
     private func stageTeams(_ teams: [Team], in context: NSManagedObjectContext) {

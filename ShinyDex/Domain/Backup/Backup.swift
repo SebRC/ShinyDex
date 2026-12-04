@@ -11,4 +11,6 @@ struct Backup {
     var yearlyGoals: [YearlyGoal]? = nil
     var dailyEncounters: [DailyEncounters]? = nil
     var teams: [Team]? = nil
+    var saveFiles: [SaveFile]? = nil
+    var catchPlacements: [CatchPlacement]? = nil
 }

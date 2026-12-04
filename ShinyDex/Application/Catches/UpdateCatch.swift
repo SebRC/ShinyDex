@@ -34,9 +34,11 @@ final class UpdateCatchHandler {
     private let pokemonRepository: PokemonRepository
     private let abilities: PokemonAbilities
     private let genders: PokemonGenders
+    private let saveFileRules: CatchSaveFileRules?
 
     init(catchRepository: CatchRepository, pokemonRepository: PokemonRepository, forms: PokemonForms = PokemonForms(), abilities: PokemonAbilities = PokemonAbilities(),
-         genders: PokemonGenders = PokemonGenders()) {
+         genders: PokemonGenders = PokemonGenders(), saveFileRules: CatchSaveFileRules? = nil) {
+        self.saveFileRules = saveFileRules
         self.forms = forms
         self.genders = genders
         self.abilities = abilities
@@ -70,6 +72,9 @@ final class UpdateCatchHandler {
         }
         catchRepository.update(caught)
         guard catchRepository.save() else { throw CatchUpdateError.saveFailed }
+        if case .game = command.change {
+            saveFileRules?.forgetMismatchedOrigin(of: caught)
+        }
         CaughtBallSync(catchRepository: catchRepository, pokemonRepository: pokemonRepository).sync(number: caught.number)
     }
 }

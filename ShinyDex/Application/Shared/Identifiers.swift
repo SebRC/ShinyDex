@@ -23,3 +23,7 @@ struct BingoBoardID: Hashable {
 struct TeamID: Hashable {
     let rawValue: UUID
 }
+
+struct SaveFileID: Hashable {
+    let rawValue: UUID
+}

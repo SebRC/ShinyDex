@@ -496,6 +496,36 @@ final class PersistenceRoundTripTests: XCTestCase {
         XCTAssertEqual(CoreDataYearlyGoalRepository(managedContext: store.context).getAll(), [YearlyGoal(year: 2026, target: 35)])
     }
 
+    func test_saveFile_survivesSaveAndReload_withItsTrainerDetails_andIsDeleted() throws {
+        let created = Date(timeIntervalSince1970: 1_700_000_000)
+        let journeyId = UUID()
+        var saveFile = SaveFile(game: .Heartgold, label: "Main", trainerName: "Lyra", trainerId: 54321, language: .german, journeyIds: [journeyId], createdDate: created)
+        CoreDataSaveFileRepository(managedContext: store.context).save(saveFile)
+        saveFile.label = "Living dex"
+        CoreDataSaveFileRepository(managedContext: store.context).save(saveFile)
+        let bare = SaveFile(game: .Emerald, createdDate: created.addingTimeInterval(60))
+        CoreDataSaveFileRepository(managedContext: store.context).save(bare)
+
+        try store.reopen()
+        XCTAssertEqual(CoreDataSaveFileRepository(managedContext: store.context).getAll(), [saveFile, bare])
+
+        CoreDataSaveFileRepository(managedContext: store.context).delete(id: saveFile.id)
+        try store.reopen()
+        XCTAssertEqual(CoreDataSaveFileRepository(managedContext: store.context).getAll(), [bare])
+    }
+
+    func test_catchPlacement_survivesSaveAndReload_andIsDeleted() throws {
+        let placement = CatchPlacement(catchId: UUID(), saveFileId: UUID(), kind: .moved, date: Date(timeIntervalSince1970: 1_700_000_000))
+        CoreDataCatchPlacementRepository(managedContext: store.context).save(placement)
+
+        try store.reopen()
+        XCTAssertEqual(CoreDataCatchPlacementRepository(managedContext: store.context).getAll(), [placement])
+
+        CoreDataCatchPlacementRepository(managedContext: store.context).delete(id: placement.id)
+        try store.reopen()
+        XCTAssertEqual(CoreDataCatchPlacementRepository(managedContext: store.context).getAll(), [])
+    }
+
     func test_team_survivesSaveAndReload_keepingMemberOrder_andIsDeleted() throws {
         let members = [UUID(), UUID(), UUID()]
         let created = Date(timeIntervalSince1970: 1_700_000_000)

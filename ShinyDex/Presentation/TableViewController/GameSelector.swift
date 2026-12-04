@@ -13,6 +13,31 @@ enum GameSelector {
 		}
 	}
 
+	static func makeWithSaveFiles(choices: [GameChoice], saveFiles: [SaveFileSummary], selectedGame: Games, selectedSaveFile: SaveFileID?, pokemonName: String,
+								  caption: String, onSelectGame: @escaping (Games) -> Void, onSelectSaveFile: @escaping (SaveFileSummary) -> Void) -> GridPickerVC {
+		let availability = Dictionary(choices.map { ($0.game, $0) }, uniquingKeysWith: { first, _ in first })
+		let files = saveFiles.filter { availability[$0.game] != nil }
+		let fileItems = files.map { file -> IconGridItem in
+			let isCatchable = availability[file.game]?.availability == .catchable
+			return IconGridItem(title: file.title, image: file.game.coverImage, accessibilityLabel: "\(file.title), \(file.game.displayName) save file",
+								isDimmed: !isCatchable, detail: "\(file.game.displayName) file")
+		}
+		let currentIndex = selectedSaveFile.flatMap { selected in files.firstIndex { $0.id == selected } }
+			?? choices.firstIndex { $0.game == selectedGame }.map { $0 + files.count }
+		let legend = AvailabilityLegendView(pokemonName: pokemonName, showsShinyLock: choices.contains { $0.availability == .shinyLocked },
+											showsApproximation: choices.contains { $0.isApproximate })
+		let picker = GridPickerVC(title: "Game", caption: caption, items: fileItems + choices.map(makeItem), columns: 3, currentIndex: currentIndex, legend: legend) { index in
+			if index < files.count {
+				onSelectSaveFile(files[index])
+			}
+			else {
+				onSelectGame(choices[index - files.count].game)
+			}
+		}
+		picker.scrollsToCurrentItem = files.isEmpty
+		return picker
+	}
+
 	fileprivate static func makeItem(for choice: GameChoice) -> IconGridItem {
 		let game = GamesList.games[choice.game]
 		let title = game?.displayTitle ?? choice.game.displayName

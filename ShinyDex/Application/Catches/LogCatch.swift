@@ -20,9 +20,12 @@ final class LogCatchHandler {
     private let genders: PokemonGenders
     private let abilities: PokemonAbilities
     private let makeCurrentDate: () -> Date
+    private let saveFileRules: CatchSaveFileRules?
 
     init(catchRepository: CatchRepository, pokemonRepository: PokemonRepository, ledgerRepository: EncounterLedgerRepository, forms: PokemonForms = PokemonForms(),
-         genders: PokemonGenders = PokemonGenders(), abilities: PokemonAbilities = PokemonAbilities(), makeCurrentDate: @escaping () -> Date = Date.init) {
+         genders: PokemonGenders = PokemonGenders(), abilities: PokemonAbilities = PokemonAbilities(), saveFileRules: CatchSaveFileRules? = nil,
+         makeCurrentDate: @escaping () -> Date = Date.init) {
+        self.saveFileRules = saveFileRules
         self.forms = forms
         self.genders = genders
         self.abilities = abilities
@@ -50,6 +53,7 @@ final class LogCatchHandler {
         found.ability = abilities.findFixedAbility(of: command.number, formId: formId, in: found.game)
         catchRepository.insert(found)
         guard catchRepository.save() else { return nil }
+        saveFileRules?.placeNewCatch(found, on: makeCurrentDate())
         ledgerRepository.save(ledger)
         if (!pokemon.phases.isEmpty) {
             pokemon.phases = []
