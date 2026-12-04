@@ -562,11 +562,12 @@ class CatchDetailTVC: UITableViewController {
 
     fileprivate func evolve(into target: NamedPokemon) {
         guard (try? container.evolveCatch.handle(EvolveCatchCommand(catchId: catchId, targetNumber: target.number))) != nil else { return }
-        Haptics.playSuccess()
-        let previousName = caught.pokemonName
+        let evolution = EvolutionVC(oldName: caught.pokemonName, oldFormId: caught.formId, newName: target.name) { [weak self] in
+            guard let self = self else { return }
+            AchievementAnnouncer.announceNewUnlocks(using: self.container)
+        }
         reloadRows()
-        PopupHandler().showPopup(text: "\(previousName) evolved into \(target.name)!")
-        AchievementAnnouncer.announceNewUnlocks(using: container)
+        present(evolution, animated: true)
     }
 
 

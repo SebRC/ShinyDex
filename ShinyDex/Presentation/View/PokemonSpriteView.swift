@@ -81,6 +81,20 @@ class PokemonSpriteView: UIView {
 		imageView.image = restingImage ?? sprite.posterImage
 	}
 
+	static func findAnimationDuration(named name: String) -> TimeInterval {
+		return NSDataAsset(name: name).map { findDuration(of: $0.data) } ?? 0
+	}
+
+	fileprivate static func findDuration(of gifData: Data) -> TimeInterval {
+		guard let source = CGImageSourceCreateWithData(gifData as CFData, nil) else { return 0 }
+		return (0..<CGImageSourceGetCount(source)).reduce(0) { total, index in
+			let properties = CGImageSourceCopyPropertiesAtIndex(source, index, nil) as? [CFString: Any]
+			let gif = properties?[kCGImagePropertyGIFDictionary] as? [CFString: Any]
+			let delay = gif?[kCGImagePropertyGIFUnclampedDelayTime] as? TimeInterval ?? gif?[kCGImagePropertyGIFDelayTime] as? TimeInterval ?? 0
+			return total + delay
+		}
+	}
+
 	fileprivate static func makeLastFrame(of gifData: Data) -> UIImage? {
 		guard let source = CGImageSourceCreateWithData(gifData as CFData, nil) else { return nil }
 		let frameCount = CGImageSourceGetCount(source)
