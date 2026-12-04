@@ -27,3 +27,7 @@ struct TeamID: Hashable {
 struct SaveFileID: Hashable {
     let rawValue: UUID
 }
+
+struct MilestoneID: Hashable {
+    let rawValue: String
+}

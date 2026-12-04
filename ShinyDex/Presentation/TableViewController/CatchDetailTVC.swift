@@ -1,6 +1,7 @@
 import UIKit
 
 class CatchDetailTVC: UITableViewController {
+    static let rowIconSide: CGFloat = 30
     fileprivate enum Section: Int, CaseIterable {
         case hero
         case stats
@@ -116,10 +117,10 @@ class CatchDetailTVC: UITableViewController {
             details = updated
         }
         whereabouts = container.getCatchWhereabouts.handle(GetCatchWhereaboutsQuery(catchId: catchId))
-        let gameCover = GamesList.games[caught.game].flatMap { PixelArt.makeCenteredImage(named: $0.coverPokemon) }
+        let gameIcon = caught.game.makeIcon(side: CatchDetailTVC.rowIconSide)
         rows = [
             Row(field: .ball, title: "Ball", value: caught.ballName, image: UIImage(named: caught.caughtBall)),
-            Row(field: .game, title: "Game", value: makeGameValue(), image: gameCover),
+            Row(field: .game, title: "Game", value: makeGameValue(), image: gameIcon),
             Row(field: .method, title: "Method", value: caught.huntMethod.rawValue, image: PixelArt.makeCenteredImage(named: caught.huntMethod.rawValue)),
             Row(field: .encounters, title: "Encounters", value: caught.encounters.grouped, image: UIImage.makeSymbol("number", pointSize: 18, weight: .medium), isSymbol: true),
             Row(field: .caughtDate, title: caught.isFailed ? "Found" : "Caught", value: caught.formattedCaughtDate ?? "Unknown", image: UIImage.makeSymbol("calendar", pointSize: 18, weight: .medium), isSymbol: true)
@@ -404,7 +405,7 @@ class CatchDetailTVC: UITableViewController {
         let selectedBackground = UIView()
         selectedBackground.backgroundColor = Color.surfaceRaised
         cell.selectedBackgroundView = selectedBackground
-        let iconSize = CGSize(width: 30, height: 30)
+        let iconSize = CGSize(width: CatchDetailTVC.rowIconSide, height: CatchDetailTVC.rowIconSide)
         cell.imageView?.image = row.image.map { row.isSymbol ? $0.padded(to: iconSize) : $0.resized(to: iconSize) }
         cell.imageView?.tintColor = Color.accent
         cell.imageView?.layer.magnificationFilter = .nearest

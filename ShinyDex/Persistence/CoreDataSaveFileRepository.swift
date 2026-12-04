@@ -19,6 +19,7 @@ final class CoreDataSaveFileRepository: SaveFileRepository {
                             language: (entity.value(forKey: "language") as? String).flatMap(GameLanguage.init(rawValue:)),
                             journeyIds: SaveFile.decodeJourneyIds(entity.value(forKey: "journeyIds") as? String),
                             isFavourite: entity.value(forKey: "isFavourite") as? Bool ?? false,
+                            completedMilestones: SaveFile.decodeCompletedMilestones(entity.value(forKey: "completedMilestones") as? String),
                             createdDate: entity.value(forKey: "createdDate") as? Date ?? Date(timeIntervalSince1970: 0))
         }
         .sorted { $0.createdDate < $1.createdDate }
@@ -34,6 +35,7 @@ final class CoreDataSaveFileRepository: SaveFileRepository {
         entity.setValue(saveFile.language?.rawValue, forKey: "language")
         entity.setValue(SaveFile.encodeJourneyIds(saveFile.journeyIds), forKey: "journeyIds")
         entity.setValue(saveFile.isFavourite, forKey: "isFavourite")
+        entity.setValue(SaveFile.encodeCompletedMilestones(saveFile.completedMilestones), forKey: "completedMilestones")
         entity.setValue(saveFile.createdDate, forKey: "createdDate")
         store.saveContext()
     }

@@ -152,7 +152,7 @@ enum SaveFileCell {
         cell.detailTextLabel?.font = UIFont.make(.footnote)
         cell.detailTextLabel?.textColor = Color.textSecondary
         cell.detailTextLabel?.numberOfLines = 0
-        cell.imageView?.image = saveFile.game.coverImage
+        cell.imageView?.image = saveFile.game.icon
         cell.imageView?.layer.magnificationFilter = .nearest
         cell.accessoryType = .disclosureIndicator
         return cell

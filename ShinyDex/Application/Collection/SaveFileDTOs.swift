@@ -90,3 +90,37 @@ struct SaveFileSummaries {
         }.map(makeSummary)
     }
 }
+
+struct SaveFileProgress: Equatable {
+    struct Item: Equatable {
+        let id: MilestoneID
+        let title: String
+        let detail: String?
+        let imageName: String?
+        let completedDate: Date?
+
+        var isCompleted: Bool {
+            return completedDate != nil
+        }
+    }
+
+    struct Section: Equatable {
+        let kind: MilestoneSection
+        let items: [Item]
+
+        var completedCount: Int {
+            return items.filter { $0.isCompleted }.count
+        }
+    }
+
+    let sections: [Section]
+    let stars: [Item]
+
+    var earnedStars: Int {
+        return stars.filter { $0.isCompleted }.count
+    }
+
+    var isEmpty: Bool {
+        return sections.isEmpty && stars.isEmpty
+    }
+}

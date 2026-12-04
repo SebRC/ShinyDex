@@ -2,6 +2,7 @@ import UIKit
 
 final class SaveFileTVC: UITableViewController {
     fileprivate enum Section {
+        case progress
         case living
         case caughtHere
         case journeys
@@ -11,6 +12,7 @@ final class SaveFileTVC: UITableViewController {
     fileprivate let container: AppContainer
     fileprivate let saveFileId: SaveFileID
     fileprivate var details: SaveFileDetails
+    fileprivate var progress: SaveFileProgress?
     fileprivate var sections = [Section]()
     fileprivate let favouriteButton = UIBarButtonItem()
 
@@ -37,6 +39,7 @@ final class SaveFileTVC: UITableViewController {
         tableView.backgroundColor = Color.background
         tableView.separatorColor = Color.separator
         tableView.register(CatchCell.self, forCellReuseIdentifier: CatchCell.reuseIdentifier)
+        tableView.register(SaveFileProgressCell.self, forCellReuseIdentifier: SaveFileProgressCell.reuseIdentifier)
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -50,16 +53,17 @@ final class SaveFileTVC: UITableViewController {
             return
         }
         details = updated
+        progress = container.getSaveFileProgress.handle(GetSaveFileProgressQuery(saveFileId: saveFileId)).flatMap { $0.isEmpty ? nil : $0 }
         title = details.summary.title
         updateFavouriteButton()
-        sections = [.living, .caughtHere] + (details.journeys.isEmpty ? [] : [.journeys]) + [.delete]
+        sections = (progress == nil ? [] : [.progress]) + [.living, .caughtHere] + (details.journeys.isEmpty ? [] : [.journeys]) + [.delete]
         tableView.tableHeaderView = makeHeader()
         tableView.reloadData()
     }
 
     fileprivate func makeHeader() -> UIView {
         let summary = details.summary
-        let cover = UIImageView(image: summary.game.coverImage)
+        let cover = UIImageView(image: summary.game.icon)
         cover.contentMode = .scaleAspectFit
         cover.layer.magnificationFilter = .nearest
         let titleLabel = UILabel(style: .title3, weight: .bold, color: Color.textPrimary)
@@ -86,8 +90,8 @@ final class SaveFileTVC: UITableViewController {
         let header = UIView()
         header.addAutoLayoutSubviews(stack)
         NSLayoutConstraint.activate([
-            cover.widthAnchor.constraint(equalToConstant: 56),
-            cover.heightAnchor.constraint(equalToConstant: 56),
+            cover.widthAnchor.constraint(equalToConstant: Games.iconSide),
+            cover.heightAnchor.constraint(equalToConstant: Games.iconSide),
             stack.topAnchor.constraint(equalTo: header.topAnchor, constant: Spacing.medium),
             stack.leadingAnchor.constraint(equalTo: header.leadingAnchor, constant: Spacing.screenMargin),
             stack.trailingAnchor.constraint(equalTo: header.trailingAnchor, constant: -Spacing.screenMargin),
@@ -113,6 +117,7 @@ final class SaveFileTVC: UITableViewController {
 
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         switch sections[section] {
+        case .progress: return 1
         case .living: return max(details.living.count, 1)
         case .caughtHere: return max(details.caughtHere.count, 1)
         case .journeys: return details.journeys.count
@@ -122,6 +127,7 @@ final class SaveFileTVC: UITableViewController {
 
     override func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
         switch sections[section] {
+        case .progress: return SectionHeaderView.make(for: tableView, title: "Progress")
         case .living: return SectionHeaderView.make(for: tableView, title: "Lives here")
         case .caughtHere: return SectionHeaderView.make(for: tableView, title: "Caught here")
         case .journeys: return SectionHeaderView.make(for: tableView, title: "Journeys")
@@ -149,11 +155,20 @@ final class SaveFileTVC: UITableViewController {
                            subtitle: details.joined(separator: " · "), ball: caught.caughtBall)
             return cell
         }
+        if sections[indexPath.section] == .progress, let progress = progress {
+            let cell = tableView.dequeueReusableCell(withIdentifier: SaveFileProgressCell.reuseIdentifier, for: indexPath) as! SaveFileProgressCell
+            cell.configure(progress: progress) { [weak self] section in
+                self?.openProgress(at: section)
+            }
+            return cell
+        }
         let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
         cell.backgroundColor = Color.surface
         cell.textLabel?.font = UIFont.make(.body)
         cell.textLabel?.numberOfLines = 0
         switch sections[indexPath.section] {
+        case .progress:
+            break
         case .living:
             cell.textLabel?.text = "Move shinies here from their catch page."
             cell.textLabel?.textColor = Color.textTertiary
@@ -194,6 +209,10 @@ final class SaveFileTVC: UITableViewController {
         default:
             break
         }
+    }
+
+    fileprivate func openProgress(at section: MilestoneSection) {
+        navigationController?.pushViewController(SaveFileProgressTVC(container: container, saveFileId: saveFileId, initialSection: section), animated: true)
     }
 
     fileprivate func updateFavouriteButton() {

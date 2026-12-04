@@ -19,7 +19,7 @@ final class YearInReviewCardView: UIView {
         let value: String
     }
 
-    fileprivate static let imageSize: CGFloat = 150
+    static let imageSize: CGFloat = 150
     fileprivate static let podiumWinnerSize: CGFloat = 110
     fileprivate static let podiumRunnerUpSize: CGFloat = 76
     fileprivate static let followerPixelScale: CGFloat = 2

@@ -1,0 +1,3053 @@
+{
+ "groups": [
+  {
+   "games": [
+    "Red",
+    "Blue",
+    "Yellow"
+   ],
+   "milestones": [
+    {
+     "id": "boulder-badge",
+     "section": "badges",
+     "title": "Boulder Badge",
+     "detail": "Brock",
+     "image": "badge-boulder"
+    },
+    {
+     "id": "cascade-badge",
+     "section": "badges",
+     "title": "Cascade Badge",
+     "detail": "Misty",
+     "image": "badge-cascade"
+    },
+    {
+     "id": "thunder-badge",
+     "section": "badges",
+     "title": "Thunder Badge",
+     "detail": "Lt. Surge",
+     "image": "badge-thunder"
+    },
+    {
+     "id": "rainbow-badge",
+     "section": "badges",
+     "title": "Rainbow Badge",
+     "detail": "Erika",
+     "image": "badge-rainbow"
+    },
+    {
+     "id": "soul-badge",
+     "section": "badges",
+     "title": "Soul Badge",
+     "detail": "Koga",
+     "image": "badge-soul"
+    },
+    {
+     "id": "marsh-badge",
+     "section": "badges",
+     "title": "Marsh Badge",
+     "detail": "Sabrina",
+     "image": "badge-marsh"
+    },
+    {
+     "id": "volcano-badge",
+     "section": "badges",
+     "title": "Volcano Badge",
+     "detail": "Blaine",
+     "image": "badge-volcano"
+    },
+    {
+     "id": "earth-badge",
+     "section": "badges",
+     "title": "Earth Badge",
+     "detail": "Giovanni",
+     "image": "badge-earth"
+    },
+    {
+     "id": "elite-four-lorelei",
+     "section": "league",
+     "title": "Lorelei",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-bruno",
+     "section": "league",
+     "title": "Bruno",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-agatha",
+     "section": "league",
+     "title": "Agatha",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-lance",
+     "section": "league",
+     "title": "Lance",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "champion",
+     "section": "league",
+     "title": "Blue",
+     "detail": "Champion · Hall of Fame"
+    },
+    {
+     "id": "legendary-articuno",
+     "section": "legendaries",
+     "title": "Articuno"
+    },
+    {
+     "id": "legendary-zapdos",
+     "section": "legendaries",
+     "title": "Zapdos"
+    },
+    {
+     "id": "legendary-moltres",
+     "section": "legendaries",
+     "title": "Moltres"
+    },
+    {
+     "id": "legendary-mewtwo",
+     "section": "legendaries",
+     "title": "Mewtwo"
+    }
+   ],
+   "stars": []
+  },
+  {
+   "games": [
+    "Gold",
+    "Silver",
+    "Crystal"
+   ],
+   "milestones": [
+    {
+     "id": "zephyr-badge",
+     "section": "badges",
+     "title": "Zephyr Badge",
+     "detail": "Falkner",
+     "image": "badge-zephyr"
+    },
+    {
+     "id": "hive-badge",
+     "section": "badges",
+     "title": "Hive Badge",
+     "detail": "Bugsy",
+     "image": "badge-hive"
+    },
+    {
+     "id": "plain-badge",
+     "section": "badges",
+     "title": "Plain Badge",
+     "detail": "Whitney",
+     "image": "badge-plain"
+    },
+    {
+     "id": "fog-badge",
+     "section": "badges",
+     "title": "Fog Badge",
+     "detail": "Morty",
+     "image": "badge-fog"
+    },
+    {
+     "id": "storm-badge",
+     "section": "badges",
+     "title": "Storm Badge",
+     "detail": "Chuck",
+     "image": "badge-storm"
+    },
+    {
+     "id": "mineral-badge",
+     "section": "badges",
+     "title": "Mineral Badge",
+     "detail": "Jasmine",
+     "image": "badge-mineral"
+    },
+    {
+     "id": "glacier-badge",
+     "section": "badges",
+     "title": "Glacier Badge",
+     "detail": "Pryce",
+     "image": "badge-glacier"
+    },
+    {
+     "id": "rising-badge",
+     "section": "badges",
+     "title": "Rising Badge",
+     "detail": "Clair",
+     "image": "badge-rising"
+    },
+    {
+     "id": "elite-four-will",
+     "section": "league",
+     "title": "Will",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-koga",
+     "section": "league",
+     "title": "Koga",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-bruno",
+     "section": "league",
+     "title": "Bruno",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-karen",
+     "section": "league",
+     "title": "Karen",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "champion",
+     "section": "league",
+     "title": "Lance",
+     "detail": "Champion · Hall of Fame"
+    },
+    {
+     "id": "red",
+     "section": "league",
+     "title": "Red",
+     "detail": "Mt. Silver"
+    },
+    {
+     "id": "kanto-boulder-badge",
+     "section": "badges",
+     "title": "Boulder Badge",
+     "detail": "Brock",
+     "image": "badge-boulder"
+    },
+    {
+     "id": "kanto-cascade-badge",
+     "section": "badges",
+     "title": "Cascade Badge",
+     "detail": "Misty",
+     "image": "badge-cascade"
+    },
+    {
+     "id": "kanto-thunder-badge",
+     "section": "badges",
+     "title": "Thunder Badge",
+     "detail": "Lt. Surge",
+     "image": "badge-thunder"
+    },
+    {
+     "id": "kanto-rainbow-badge",
+     "section": "badges",
+     "title": "Rainbow Badge",
+     "detail": "Erika",
+     "image": "badge-rainbow"
+    },
+    {
+     "id": "kanto-soul-badge",
+     "section": "badges",
+     "title": "Soul Badge",
+     "detail": "Janine",
+     "image": "badge-soul"
+    },
+    {
+     "id": "kanto-marsh-badge",
+     "section": "badges",
+     "title": "Marsh Badge",
+     "detail": "Sabrina",
+     "image": "badge-marsh"
+    },
+    {
+     "id": "kanto-volcano-badge",
+     "section": "badges",
+     "title": "Volcano Badge",
+     "detail": "Blaine",
+     "image": "badge-volcano"
+    },
+    {
+     "id": "kanto-earth-badge",
+     "section": "badges",
+     "title": "Earth Badge",
+     "detail": "Blue",
+     "image": "badge-earth"
+    },
+    {
+     "id": "legendary-ho-oh",
+     "section": "legendaries",
+     "title": "Ho-Oh"
+    },
+    {
+     "id": "legendary-lugia",
+     "section": "legendaries",
+     "title": "Lugia"
+    },
+    {
+     "id": "legendary-raikou",
+     "section": "legendaries",
+     "title": "Raikou"
+    },
+    {
+     "id": "legendary-entei",
+     "section": "legendaries",
+     "title": "Entei"
+    },
+    {
+     "id": "legendary-suicune",
+     "section": "legendaries",
+     "title": "Suicune"
+    }
+   ],
+   "stars": []
+  },
+  {
+   "games": [
+    "Ruby",
+    "Sapphire"
+   ],
+   "milestones": [
+    {
+     "id": "stone-badge",
+     "section": "badges",
+     "title": "Stone Badge",
+     "detail": "Roxanne",
+     "image": "badge-stone"
+    },
+    {
+     "id": "knuckle-badge",
+     "section": "badges",
+     "title": "Knuckle Badge",
+     "detail": "Brawly",
+     "image": "badge-knuckle"
+    },
+    {
+     "id": "dynamo-badge",
+     "section": "badges",
+     "title": "Dynamo Badge",
+     "detail": "Wattson",
+     "image": "badge-dynamo"
+    },
+    {
+     "id": "heat-badge",
+     "section": "badges",
+     "title": "Heat Badge",
+     "detail": "Flannery",
+     "image": "badge-heat"
+    },
+    {
+     "id": "balance-badge",
+     "section": "badges",
+     "title": "Balance Badge",
+     "detail": "Norman",
+     "image": "badge-balance"
+    },
+    {
+     "id": "feather-badge",
+     "section": "badges",
+     "title": "Feather Badge",
+     "detail": "Winona",
+     "image": "badge-feather"
+    },
+    {
+     "id": "mind-badge",
+     "section": "badges",
+     "title": "Mind Badge",
+     "detail": "Tate & Liza",
+     "image": "badge-mind"
+    },
+    {
+     "id": "rain-badge",
+     "section": "badges",
+     "title": "Rain Badge",
+     "detail": "Wallace",
+     "image": "badge-rain"
+    },
+    {
+     "id": "elite-four-sidney",
+     "section": "league",
+     "title": "Sidney",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-phoebe",
+     "section": "league",
+     "title": "Phoebe",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-glacia",
+     "section": "league",
+     "title": "Glacia",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-drake",
+     "section": "league",
+     "title": "Drake",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "champion",
+     "section": "league",
+     "title": "Steven",
+     "detail": "Champion · Hall of Fame"
+    },
+    {
+     "id": "national-dex",
+     "section": "pokedex",
+     "title": "National Pokédex"
+    },
+    {
+     "id": "legendary-groudon",
+     "section": "legendaries",
+     "title": "Groudon",
+     "games": [
+      "Ruby"
+     ]
+    },
+    {
+     "id": "legendary-kyogre",
+     "section": "legendaries",
+     "title": "Kyogre",
+     "games": [
+      "Sapphire"
+     ]
+    },
+    {
+     "id": "legendary-rayquaza",
+     "section": "legendaries",
+     "title": "Rayquaza"
+    },
+    {
+     "id": "legendary-regirock",
+     "section": "legendaries",
+     "title": "Regirock"
+    },
+    {
+     "id": "legendary-regice",
+     "section": "legendaries",
+     "title": "Regice"
+    },
+    {
+     "id": "legendary-registeel",
+     "section": "legendaries",
+     "title": "Registeel"
+    },
+    {
+     "id": "legendary-latios",
+     "section": "legendaries",
+     "title": "Latios",
+     "games": [
+      "Ruby"
+     ]
+    },
+    {
+     "id": "legendary-latias",
+     "section": "legendaries",
+     "title": "Latias",
+     "games": [
+      "Sapphire"
+     ]
+    },
+    {
+     "id": "star-complete-the-hoenn-pokedex",
+     "section": "trainerCard",
+     "title": "Complete the Hoenn Pokédex"
+    },
+    {
+     "id": "star-five-paintings-in-the-lilycove-museum",
+     "section": "trainerCard",
+     "title": "Five paintings in the Lilycove Museum"
+    },
+    {
+     "id": "star-50-wins-in-a-row-at-the-battle-tower",
+     "section": "trainerCard",
+     "title": "50 wins in a row at the Battle Tower"
+    }
+   ],
+   "stars": [
+    "champion",
+    "star-complete-the-hoenn-pokedex",
+    "star-five-paintings-in-the-lilycove-museum",
+    "star-50-wins-in-a-row-at-the-battle-tower"
+   ]
+  },
+  {
+   "games": [
+    "Emerald"
+   ],
+   "milestones": [
+    {
+     "id": "stone-badge",
+     "section": "badges",
+     "title": "Stone Badge",
+     "detail": "Roxanne",
+     "image": "badge-stone"
+    },
+    {
+     "id": "knuckle-badge",
+     "section": "badges",
+     "title": "Knuckle Badge",
+     "detail": "Brawly",
+     "image": "badge-knuckle"
+    },
+    {
+     "id": "dynamo-badge",
+     "section": "badges",
+     "title": "Dynamo Badge",
+     "detail": "Wattson",
+     "image": "badge-dynamo"
+    },
+    {
+     "id": "heat-badge",
+     "section": "badges",
+     "title": "Heat Badge",
+     "detail": "Flannery",
+     "image": "badge-heat"
+    },
+    {
+     "id": "balance-badge",
+     "section": "badges",
+     "title": "Balance Badge",
+     "detail": "Norman",
+     "image": "badge-balance"
+    },
+    {
+     "id": "feather-badge",
+     "section": "badges",
+     "title": "Feather Badge",
+     "detail": "Winona",
+     "image": "badge-feather"
+    },
+    {
+     "id": "mind-badge",
+     "section": "badges",
+     "title": "Mind Badge",
+     "detail": "Tate & Liza",
+     "image": "badge-mind"
+    },
+    {
+     "id": "rain-badge",
+     "section": "badges",
+     "title": "Rain Badge",
+     "detail": "Juan",
+     "image": "badge-rain"
+    },
+    {
+     "id": "elite-four-sidney",
+     "section": "league",
+     "title": "Sidney",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-phoebe",
+     "section": "league",
+     "title": "Phoebe",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-glacia",
+     "section": "league",
+     "title": "Glacia",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-drake",
+     "section": "league",
+     "title": "Drake",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "champion",
+     "section": "league",
+     "title": "Wallace",
+     "detail": "Champion · Hall of Fame"
+    },
+    {
+     "id": "national-dex",
+     "section": "pokedex",
+     "title": "National Pokédex"
+    },
+    {
+     "id": "legendary-groudon",
+     "section": "legendaries",
+     "title": "Groudon"
+    },
+    {
+     "id": "legendary-kyogre",
+     "section": "legendaries",
+     "title": "Kyogre"
+    },
+    {
+     "id": "legendary-rayquaza",
+     "section": "legendaries",
+     "title": "Rayquaza"
+    },
+    {
+     "id": "legendary-regirock",
+     "section": "legendaries",
+     "title": "Regirock"
+    },
+    {
+     "id": "legendary-regice",
+     "section": "legendaries",
+     "title": "Regice"
+    },
+    {
+     "id": "legendary-registeel",
+     "section": "legendaries",
+     "title": "Registeel"
+    },
+    {
+     "id": "legendary-latias-or-latios",
+     "section": "legendaries",
+     "title": "Latias or Latios"
+    },
+    {
+     "id": "star-complete-the-hoenn-pokedex",
+     "section": "trainerCard",
+     "title": "Complete the Hoenn Pokédex"
+    },
+    {
+     "id": "star-all-master-rank-contest-paintings",
+     "section": "trainerCard",
+     "title": "All Master Rank contest paintings"
+    },
+    {
+     "id": "star-all-battle-frontier-gold-symbols",
+     "section": "trainerCard",
+     "title": "All Battle Frontier Gold Symbols"
+    }
+   ],
+   "stars": [
+    "champion",
+    "star-complete-the-hoenn-pokedex",
+    "star-all-master-rank-contest-paintings",
+    "star-all-battle-frontier-gold-symbols"
+   ]
+  },
+  {
+   "games": [
+    "FireRed",
+    "LeafGreen"
+   ],
+   "milestones": [
+    {
+     "id": "boulder-badge",
+     "section": "badges",
+     "title": "Boulder Badge",
+     "detail": "Brock",
+     "image": "badge-boulder"
+    },
+    {
+     "id": "cascade-badge",
+     "section": "badges",
+     "title": "Cascade Badge",
+     "detail": "Misty",
+     "image": "badge-cascade"
+    },
+    {
+     "id": "thunder-badge",
+     "section": "badges",
+     "title": "Thunder Badge",
+     "detail": "Lt. Surge",
+     "image": "badge-thunder"
+    },
+    {
+     "id": "rainbow-badge",
+     "section": "badges",
+     "title": "Rainbow Badge",
+     "detail": "Erika",
+     "image": "badge-rainbow"
+    },
+    {
+     "id": "soul-badge",
+     "section": "badges",
+     "title": "Soul Badge",
+     "detail": "Koga",
+     "image": "badge-soul"
+    },
+    {
+     "id": "marsh-badge",
+     "section": "badges",
+     "title": "Marsh Badge",
+     "detail": "Sabrina",
+     "image": "badge-marsh"
+    },
+    {
+     "id": "volcano-badge",
+     "section": "badges",
+     "title": "Volcano Badge",
+     "detail": "Blaine",
+     "image": "badge-volcano"
+    },
+    {
+     "id": "earth-badge",
+     "section": "badges",
+     "title": "Earth Badge",
+     "detail": "Giovanni",
+     "image": "badge-earth"
+    },
+    {
+     "id": "elite-four-lorelei",
+     "section": "league",
+     "title": "Lorelei",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-bruno",
+     "section": "league",
+     "title": "Bruno",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-agatha",
+     "section": "league",
+     "title": "Agatha",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-lance",
+     "section": "league",
+     "title": "Lance",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "champion",
+     "section": "league",
+     "title": "Blue",
+     "detail": "Champion · Hall of Fame"
+    },
+    {
+     "id": "national-dex",
+     "section": "pokedex",
+     "title": "National Pokédex"
+    },
+    {
+     "id": "legendary-articuno",
+     "section": "legendaries",
+     "title": "Articuno"
+    },
+    {
+     "id": "legendary-zapdos",
+     "section": "legendaries",
+     "title": "Zapdos"
+    },
+    {
+     "id": "legendary-moltres",
+     "section": "legendaries",
+     "title": "Moltres"
+    },
+    {
+     "id": "legendary-mewtwo",
+     "section": "legendaries",
+     "title": "Mewtwo"
+    },
+    {
+     "id": "legendary-raikou-entei-or-suicune",
+     "section": "legendaries",
+     "title": "Raikou, Entei or Suicune"
+    },
+    {
+     "id": "star-complete-the-kanto-pokedex",
+     "section": "trainerCard",
+     "title": "Complete the Kanto Pokédex"
+    },
+    {
+     "id": "star-complete-the-national-pokedex",
+     "section": "trainerCard",
+     "title": "Complete the National Pokédex"
+    },
+    {
+     "id": "star-200-in-pokemon-jump-and-dodrio-berry-picking",
+     "section": "trainerCard",
+     "title": "200 in Pokémon Jump and Dodrio Berry Picking"
+    }
+   ],
+   "stars": [
+    "champion",
+    "star-complete-the-kanto-pokedex",
+    "star-complete-the-national-pokedex",
+    "star-200-in-pokemon-jump-and-dodrio-berry-picking"
+   ]
+  },
+  {
+   "games": [
+    "Diamond",
+    "pearl"
+   ],
+   "milestones": [
+    {
+     "id": "coal-badge",
+     "section": "badges",
+     "title": "Coal Badge",
+     "detail": "Roark",
+     "image": "badge-coal"
+    },
+    {
+     "id": "forest-badge",
+     "section": "badges",
+     "title": "Forest Badge",
+     "detail": "Gardenia",
+     "image": "badge-forest"
+    },
+    {
+     "id": "cobble-badge",
+     "section": "badges",
+     "title": "Cobble Badge",
+     "detail": "Maylene",
+     "image": "badge-cobble"
+    },
+    {
+     "id": "fen-badge",
+     "section": "badges",
+     "title": "Fen Badge",
+     "detail": "Crasher Wake",
+     "image": "badge-fen"
+    },
+    {
+     "id": "relic-badge",
+     "section": "badges",
+     "title": "Relic Badge",
+     "detail": "Fantina",
+     "image": "badge-relic"
+    },
+    {
+     "id": "mine-badge",
+     "section": "badges",
+     "title": "Mine Badge",
+     "detail": "Byron",
+     "image": "badge-mine"
+    },
+    {
+     "id": "icicle-badge",
+     "section": "badges",
+     "title": "Icicle Badge",
+     "detail": "Candice",
+     "image": "badge-icicle"
+    },
+    {
+     "id": "beacon-badge",
+     "section": "badges",
+     "title": "Beacon Badge",
+     "detail": "Volkner",
+     "image": "badge-beacon"
+    },
+    {
+     "id": "elite-four-aaron",
+     "section": "league",
+     "title": "Aaron",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-bertha",
+     "section": "league",
+     "title": "Bertha",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-flint",
+     "section": "league",
+     "title": "Flint",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-lucian",
+     "section": "league",
+     "title": "Lucian",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "champion",
+     "section": "league",
+     "title": "Cynthia",
+     "detail": "Champion · Hall of Fame"
+    },
+    {
+     "id": "national-dex",
+     "section": "pokedex",
+     "title": "National Pokédex"
+    },
+    {
+     "id": "legendary-dialga",
+     "section": "legendaries",
+     "title": "Dialga",
+     "games": [
+      "Diamond"
+     ]
+    },
+    {
+     "id": "legendary-palkia",
+     "section": "legendaries",
+     "title": "Palkia",
+     "games": [
+      "pearl"
+     ]
+    },
+    {
+     "id": "legendary-uxie",
+     "section": "legendaries",
+     "title": "Uxie"
+    },
+    {
+     "id": "legendary-mesprit",
+     "section": "legendaries",
+     "title": "Mesprit"
+    },
+    {
+     "id": "legendary-azelf",
+     "section": "legendaries",
+     "title": "Azelf"
+    },
+    {
+     "id": "legendary-heatran",
+     "section": "legendaries",
+     "title": "Heatran"
+    },
+    {
+     "id": "legendary-regigigas",
+     "section": "legendaries",
+     "title": "Regigigas"
+    },
+    {
+     "id": "legendary-giratina",
+     "section": "legendaries",
+     "title": "Giratina"
+    },
+    {
+     "id": "legendary-cresselia",
+     "section": "legendaries",
+     "title": "Cresselia"
+    },
+    {
+     "id": "star-complete-the-national-pokedex",
+     "section": "trainerCard",
+     "title": "Complete the National Pokédex"
+    },
+    {
+     "id": "star-win-a-master-rank-super-contest",
+     "section": "trainerCard",
+     "title": "Win a Master Rank Super Contest"
+    },
+    {
+     "id": "star-platinum-flag-in-the-underground",
+     "section": "trainerCard",
+     "title": "Platinum flag in the Underground"
+    },
+    {
+     "id": "star-100-wins-in-a-row-at-the-battle-tower",
+     "section": "trainerCard",
+     "title": "100 wins in a row at the Battle Tower"
+    }
+   ],
+   "stars": [
+    "champion",
+    "star-complete-the-national-pokedex",
+    "star-win-a-master-rank-super-contest",
+    "star-platinum-flag-in-the-underground",
+    "star-100-wins-in-a-row-at-the-battle-tower"
+   ]
+  },
+  {
+   "games": [
+    "Platinum"
+   ],
+   "milestones": [
+    {
+     "id": "coal-badge",
+     "section": "badges",
+     "title": "Coal Badge",
+     "detail": "Roark",
+     "image": "badge-coal"
+    },
+    {
+     "id": "forest-badge",
+     "section": "badges",
+     "title": "Forest Badge",
+     "detail": "Gardenia",
+     "image": "badge-forest"
+    },
+    {
+     "id": "relic-badge",
+     "section": "badges",
+     "title": "Relic Badge",
+     "detail": "Fantina",
+     "image": "badge-relic"
+    },
+    {
+     "id": "cobble-badge",
+     "section": "badges",
+     "title": "Cobble Badge",
+     "detail": "Maylene",
+     "image": "badge-cobble"
+    },
+    {
+     "id": "fen-badge",
+     "section": "badges",
+     "title": "Fen Badge",
+     "detail": "Crasher Wake",
+     "image": "badge-fen"
+    },
+    {
+     "id": "mine-badge",
+     "section": "badges",
+     "title": "Mine Badge",
+     "detail": "Byron",
+     "image": "badge-mine"
+    },
+    {
+     "id": "icicle-badge",
+     "section": "badges",
+     "title": "Icicle Badge",
+     "detail": "Candice",
+     "image": "badge-icicle"
+    },
+    {
+     "id": "beacon-badge",
+     "section": "badges",
+     "title": "Beacon Badge",
+     "detail": "Volkner",
+     "image": "badge-beacon"
+    },
+    {
+     "id": "elite-four-aaron",
+     "section": "league",
+     "title": "Aaron",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-bertha",
+     "section": "league",
+     "title": "Bertha",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-flint",
+     "section": "league",
+     "title": "Flint",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-lucian",
+     "section": "league",
+     "title": "Lucian",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "champion",
+     "section": "league",
+     "title": "Cynthia",
+     "detail": "Champion · Hall of Fame"
+    },
+    {
+     "id": "national-dex",
+     "section": "pokedex",
+     "title": "National Pokédex"
+    },
+    {
+     "id": "legendary-giratina",
+     "section": "legendaries",
+     "title": "Giratina"
+    },
+    {
+     "id": "legendary-dialga",
+     "section": "legendaries",
+     "title": "Dialga"
+    },
+    {
+     "id": "legendary-palkia",
+     "section": "legendaries",
+     "title": "Palkia"
+    },
+    {
+     "id": "legendary-uxie",
+     "section": "legendaries",
+     "title": "Uxie"
+    },
+    {
+     "id": "legendary-mesprit",
+     "section": "legendaries",
+     "title": "Mesprit"
+    },
+    {
+     "id": "legendary-azelf",
+     "section": "legendaries",
+     "title": "Azelf"
+    },
+    {
+     "id": "legendary-heatran",
+     "section": "legendaries",
+     "title": "Heatran"
+    },
+    {
+     "id": "legendary-regigigas",
+     "section": "legendaries",
+     "title": "Regigigas"
+    },
+    {
+     "id": "legendary-cresselia",
+     "section": "legendaries",
+     "title": "Cresselia"
+    },
+    {
+     "id": "legendary-articuno",
+     "section": "legendaries",
+     "title": "Articuno"
+    },
+    {
+     "id": "legendary-zapdos",
+     "section": "legendaries",
+     "title": "Zapdos"
+    },
+    {
+     "id": "legendary-moltres",
+     "section": "legendaries",
+     "title": "Moltres"
+    },
+    {
+     "id": "star-complete-the-national-pokedex",
+     "section": "trainerCard",
+     "title": "Complete the National Pokédex"
+    },
+    {
+     "id": "star-win-a-master-rank-super-contest",
+     "section": "trainerCard",
+     "title": "Win a Master Rank Super Contest"
+    },
+    {
+     "id": "star-platinum-flag-in-the-underground",
+     "section": "trainerCard",
+     "title": "Platinum flag in the Underground"
+    },
+    {
+     "id": "star-100-wins-in-a-row-at-the-battle-tower",
+     "section": "trainerCard",
+     "title": "100 wins in a row at the Battle Tower"
+    }
+   ],
+   "stars": [
+    "champion",
+    "star-complete-the-national-pokedex",
+    "star-win-a-master-rank-super-contest",
+    "star-platinum-flag-in-the-underground",
+    "star-100-wins-in-a-row-at-the-battle-tower"
+   ]
+  },
+  {
+   "games": [
+    "HeartGold",
+    "SoulSilver"
+   ],
+   "milestones": [
+    {
+     "id": "zephyr-badge",
+     "section": "badges",
+     "title": "Zephyr Badge",
+     "detail": "Falkner",
+     "image": "badge-zephyr"
+    },
+    {
+     "id": "hive-badge",
+     "section": "badges",
+     "title": "Hive Badge",
+     "detail": "Bugsy",
+     "image": "badge-hive"
+    },
+    {
+     "id": "plain-badge",
+     "section": "badges",
+     "title": "Plain Badge",
+     "detail": "Whitney",
+     "image": "badge-plain"
+    },
+    {
+     "id": "fog-badge",
+     "section": "badges",
+     "title": "Fog Badge",
+     "detail": "Morty",
+     "image": "badge-fog"
+    },
+    {
+     "id": "storm-badge",
+     "section": "badges",
+     "title": "Storm Badge",
+     "detail": "Chuck",
+     "image": "badge-storm"
+    },
+    {
+     "id": "mineral-badge",
+     "section": "badges",
+     "title": "Mineral Badge",
+     "detail": "Jasmine",
+     "image": "badge-mineral"
+    },
+    {
+     "id": "glacier-badge",
+     "section": "badges",
+     "title": "Glacier Badge",
+     "detail": "Pryce",
+     "image": "badge-glacier"
+    },
+    {
+     "id": "rising-badge",
+     "section": "badges",
+     "title": "Rising Badge",
+     "detail": "Clair",
+     "image": "badge-rising"
+    },
+    {
+     "id": "elite-four-will",
+     "section": "league",
+     "title": "Will",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-koga",
+     "section": "league",
+     "title": "Koga",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-bruno",
+     "section": "league",
+     "title": "Bruno",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-karen",
+     "section": "league",
+     "title": "Karen",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "champion",
+     "section": "league",
+     "title": "Lance",
+     "detail": "Champion · Hall of Fame"
+    },
+    {
+     "id": "red",
+     "section": "league",
+     "title": "Red",
+     "detail": "Mt. Silver"
+    },
+    {
+     "id": "kanto-boulder-badge",
+     "section": "badges",
+     "title": "Boulder Badge",
+     "detail": "Brock",
+     "image": "badge-boulder"
+    },
+    {
+     "id": "kanto-cascade-badge",
+     "section": "badges",
+     "title": "Cascade Badge",
+     "detail": "Misty",
+     "image": "badge-cascade"
+    },
+    {
+     "id": "kanto-thunder-badge",
+     "section": "badges",
+     "title": "Thunder Badge",
+     "detail": "Lt. Surge",
+     "image": "badge-thunder"
+    },
+    {
+     "id": "kanto-rainbow-badge",
+     "section": "badges",
+     "title": "Rainbow Badge",
+     "detail": "Erika",
+     "image": "badge-rainbow"
+    },
+    {
+     "id": "kanto-soul-badge",
+     "section": "badges",
+     "title": "Soul Badge",
+     "detail": "Janine",
+     "image": "badge-soul"
+    },
+    {
+     "id": "kanto-marsh-badge",
+     "section": "badges",
+     "title": "Marsh Badge",
+     "detail": "Sabrina",
+     "image": "badge-marsh"
+    },
+    {
+     "id": "kanto-volcano-badge",
+     "section": "badges",
+     "title": "Volcano Badge",
+     "detail": "Blaine",
+     "image": "badge-volcano"
+    },
+    {
+     "id": "kanto-earth-badge",
+     "section": "badges",
+     "title": "Earth Badge",
+     "detail": "Blue",
+     "image": "badge-earth"
+    },
+    {
+     "id": "national-dex",
+     "section": "pokedex",
+     "title": "National Pokédex"
+    },
+    {
+     "id": "legendary-ho-oh",
+     "section": "legendaries",
+     "title": "Ho-Oh"
+    },
+    {
+     "id": "legendary-lugia",
+     "section": "legendaries",
+     "title": "Lugia"
+    },
+    {
+     "id": "legendary-raikou",
+     "section": "legendaries",
+     "title": "Raikou"
+    },
+    {
+     "id": "legendary-entei",
+     "section": "legendaries",
+     "title": "Entei"
+    },
+    {
+     "id": "legendary-suicune",
+     "section": "legendaries",
+     "title": "Suicune"
+    },
+    {
+     "id": "legendary-articuno",
+     "section": "legendaries",
+     "title": "Articuno"
+    },
+    {
+     "id": "legendary-zapdos",
+     "section": "legendaries",
+     "title": "Zapdos"
+    },
+    {
+     "id": "legendary-moltres",
+     "section": "legendaries",
+     "title": "Moltres"
+    },
+    {
+     "id": "legendary-mewtwo",
+     "section": "legendaries",
+     "title": "Mewtwo"
+    },
+    {
+     "id": "legendary-kyogre",
+     "section": "legendaries",
+     "title": "Kyogre",
+     "games": [
+      "HeartGold"
+     ]
+    },
+    {
+     "id": "legendary-groudon",
+     "section": "legendaries",
+     "title": "Groudon",
+     "games": [
+      "SoulSilver"
+     ]
+    },
+    {
+     "id": "legendary-rayquaza",
+     "section": "legendaries",
+     "title": "Rayquaza"
+    },
+    {
+     "id": "legendary-latias",
+     "section": "legendaries",
+     "title": "Latias",
+     "games": [
+      "HeartGold"
+     ]
+    },
+    {
+     "id": "legendary-latios",
+     "section": "legendaries",
+     "title": "Latios",
+     "games": [
+      "SoulSilver"
+     ]
+    },
+    {
+     "id": "star-complete-the-national-pokedex",
+     "section": "trainerCard",
+     "title": "Complete the National Pokédex"
+    },
+    {
+     "id": "star-records-in-all-10-pokeathlon-events",
+     "section": "trainerCard",
+     "title": "Records in all 10 Pokéathlon events"
+    },
+    {
+     "id": "star-show-a-pokemon-with-five-shiny-leaves",
+     "section": "trainerCard",
+     "title": "Show a Pokémon with five Shiny Leaves"
+    },
+    {
+     "id": "star-100-wins-in-a-row-at-the-battle-tower",
+     "section": "trainerCard",
+     "title": "100 wins in a row at the Battle Tower"
+    }
+   ],
+   "stars": [
+    "champion",
+    "star-complete-the-national-pokedex",
+    "star-records-in-all-10-pokeathlon-events",
+    "star-show-a-pokemon-with-five-shiny-leaves",
+    "star-100-wins-in-a-row-at-the-battle-tower"
+   ]
+  },
+  {
+   "games": [
+    "Black",
+    "White"
+   ],
+   "milestones": [
+    {
+     "id": "trio-badge",
+     "section": "badges",
+     "title": "Trio Badge",
+     "detail": "Cilan, Chili & Cress",
+     "image": "badge-trio"
+    },
+    {
+     "id": "basic-badge",
+     "section": "badges",
+     "title": "Basic Badge",
+     "detail": "Lenora",
+     "image": "badge-basic"
+    },
+    {
+     "id": "insect-badge",
+     "section": "badges",
+     "title": "Insect Badge",
+     "detail": "Burgh",
+     "image": "badge-insect"
+    },
+    {
+     "id": "bolt-badge",
+     "section": "badges",
+     "title": "Bolt Badge",
+     "detail": "Elesa",
+     "image": "badge-bolt"
+    },
+    {
+     "id": "quake-badge",
+     "section": "badges",
+     "title": "Quake Badge",
+     "detail": "Clay",
+     "image": "badge-quake"
+    },
+    {
+     "id": "jet-badge",
+     "section": "badges",
+     "title": "Jet Badge",
+     "detail": "Skyla",
+     "image": "badge-jet"
+    },
+    {
+     "id": "freeze-badge",
+     "section": "badges",
+     "title": "Freeze Badge",
+     "detail": "Brycen",
+     "image": "badge-freeze"
+    },
+    {
+     "id": "legend-badge",
+     "section": "badges",
+     "title": "Legend Badge",
+     "detail": "Drayden",
+     "games": [
+      "Black"
+     ],
+     "image": "badge-legend"
+    },
+    {
+     "id": "legend-badge",
+     "section": "badges",
+     "title": "Legend Badge",
+     "detail": "Iris",
+     "games": [
+      "White"
+     ],
+     "image": "badge-legend"
+    },
+    {
+     "id": "elite-four-shauntal",
+     "section": "league",
+     "title": "Shauntal",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-grimsley",
+     "section": "league",
+     "title": "Grimsley",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-caitlin",
+     "section": "league",
+     "title": "Caitlin",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-marshal",
+     "section": "league",
+     "title": "Marshal",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "ghetsis",
+     "section": "league",
+     "title": "N and Ghetsis",
+     "detail": "Team Plasma"
+    },
+    {
+     "id": "champion",
+     "section": "league",
+     "title": "Alder",
+     "detail": "Champion"
+    },
+    {
+     "id": "national-dex",
+     "section": "pokedex",
+     "title": "National Pokédex"
+    },
+    {
+     "id": "legendary-reshiram",
+     "section": "legendaries",
+     "title": "Reshiram",
+     "games": [
+      "Black"
+     ]
+    },
+    {
+     "id": "legendary-zekrom",
+     "section": "legendaries",
+     "title": "Zekrom",
+     "games": [
+      "White"
+     ]
+    },
+    {
+     "id": "legendary-kyurem",
+     "section": "legendaries",
+     "title": "Kyurem"
+    },
+    {
+     "id": "legendary-cobalion",
+     "section": "legendaries",
+     "title": "Cobalion"
+    },
+    {
+     "id": "legendary-terrakion",
+     "section": "legendaries",
+     "title": "Terrakion"
+    },
+    {
+     "id": "legendary-virizion",
+     "section": "legendaries",
+     "title": "Virizion"
+    },
+    {
+     "id": "legendary-thundurus",
+     "section": "legendaries",
+     "title": "Thundurus",
+     "games": [
+      "Black"
+     ]
+    },
+    {
+     "id": "legendary-tornadus",
+     "section": "legendaries",
+     "title": "Tornadus",
+     "games": [
+      "White"
+     ]
+    },
+    {
+     "id": "legendary-landorus",
+     "section": "legendaries",
+     "title": "Landorus"
+    },
+    {
+     "id": "star-complete-the-national-pokedex",
+     "section": "trainerCard",
+     "title": "Complete the National Pokédex"
+    },
+    {
+     "id": "star-all-100-musical-props",
+     "section": "trainerCard",
+     "title": "All 100 Musical props"
+    },
+    {
+     "id": "star-all-33-entralink-pass-powers",
+     "section": "trainerCard",
+     "title": "All 33 Entralink Pass Powers"
+    },
+    {
+     "id": "star-beat-ingo-and-emmet-on-the-super-trains",
+     "section": "trainerCard",
+     "title": "Beat Ingo and Emmet on the Super Trains"
+    }
+   ],
+   "stars": [
+    "ghetsis",
+    "star-complete-the-national-pokedex",
+    "star-all-100-musical-props",
+    "star-all-33-entralink-pass-powers",
+    "star-beat-ingo-and-emmet-on-the-super-trains"
+   ]
+  },
+  {
+   "games": [
+    "Black 2",
+    "White 2"
+   ],
+   "milestones": [
+    {
+     "id": "basic-badge",
+     "section": "badges",
+     "title": "Basic Badge",
+     "detail": "Cheren",
+     "image": "badge-basic"
+    },
+    {
+     "id": "toxic-badge",
+     "section": "badges",
+     "title": "Toxic Badge",
+     "detail": "Roxie",
+     "image": "badge-toxic"
+    },
+    {
+     "id": "insect-badge",
+     "section": "badges",
+     "title": "Insect Badge",
+     "detail": "Burgh",
+     "image": "badge-insect"
+    },
+    {
+     "id": "bolt-badge",
+     "section": "badges",
+     "title": "Bolt Badge",
+     "detail": "Elesa",
+     "image": "badge-bolt"
+    },
+    {
+     "id": "quake-badge",
+     "section": "badges",
+     "title": "Quake Badge",
+     "detail": "Clay",
+     "image": "badge-quake"
+    },
+    {
+     "id": "jet-badge",
+     "section": "badges",
+     "title": "Jet Badge",
+     "detail": "Skyla",
+     "image": "badge-jet"
+    },
+    {
+     "id": "legend-badge",
+     "section": "badges",
+     "title": "Legend Badge",
+     "detail": "Drayden",
+     "image": "badge-legend"
+    },
+    {
+     "id": "wave-badge",
+     "section": "badges",
+     "title": "Wave Badge",
+     "detail": "Marlon",
+     "image": "badge-wave"
+    },
+    {
+     "id": "elite-four-shauntal",
+     "section": "league",
+     "title": "Shauntal",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-grimsley",
+     "section": "league",
+     "title": "Grimsley",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-caitlin",
+     "section": "league",
+     "title": "Caitlin",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-marshal",
+     "section": "league",
+     "title": "Marshal",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "champion",
+     "section": "league",
+     "title": "Iris",
+     "detail": "Champion · Hall of Fame"
+    },
+    {
+     "id": "national-dex",
+     "section": "pokedex",
+     "title": "National Pokédex"
+    },
+    {
+     "id": "legendary-kyurem",
+     "section": "legendaries",
+     "title": "Kyurem"
+    },
+    {
+     "id": "legendary-zekrom",
+     "section": "legendaries",
+     "title": "Zekrom",
+     "games": [
+      "Black 2"
+     ]
+    },
+    {
+     "id": "legendary-reshiram",
+     "section": "legendaries",
+     "title": "Reshiram",
+     "games": [
+      "White 2"
+     ]
+    },
+    {
+     "id": "legendary-cobalion",
+     "section": "legendaries",
+     "title": "Cobalion"
+    },
+    {
+     "id": "legendary-terrakion",
+     "section": "legendaries",
+     "title": "Terrakion"
+    },
+    {
+     "id": "legendary-virizion",
+     "section": "legendaries",
+     "title": "Virizion"
+    },
+    {
+     "id": "legendary-latios",
+     "section": "legendaries",
+     "title": "Latios",
+     "games": [
+      "Black 2"
+     ]
+    },
+    {
+     "id": "legendary-latias",
+     "section": "legendaries",
+     "title": "Latias",
+     "games": [
+      "White 2"
+     ]
+    },
+    {
+     "id": "legendary-heatran",
+     "section": "legendaries",
+     "title": "Heatran"
+    },
+    {
+     "id": "legendary-regigigas",
+     "section": "legendaries",
+     "title": "Regigigas"
+    },
+    {
+     "id": "legendary-cresselia",
+     "section": "legendaries",
+     "title": "Cresselia"
+    },
+    {
+     "id": "star-complete-the-national-pokedex",
+     "section": "trainerCard",
+     "title": "Complete the National Pokédex"
+    },
+    {
+     "id": "star-all-pokestar-studios-movies",
+     "section": "trainerCard",
+     "title": "All Pokéstar Studios movies"
+    },
+    {
+     "id": "star-win-the-champions-tournament",
+     "section": "trainerCard",
+     "title": "Win the Champions Tournament"
+    },
+    {
+     "id": "star-black-and-white-entree-levels-30",
+     "section": "trainerCard",
+     "title": "Black and White Entree levels 30"
+    }
+   ],
+   "stars": [
+    "champion",
+    "star-complete-the-national-pokedex",
+    "star-all-pokestar-studios-movies",
+    "star-win-the-champions-tournament",
+    "star-black-and-white-entree-levels-30"
+   ]
+  },
+  {
+   "games": [
+    "X",
+    "Y"
+   ],
+   "milestones": [
+    {
+     "id": "bug-badge",
+     "section": "badges",
+     "title": "Bug Badge",
+     "detail": "Viola",
+     "image": "badge-bug"
+    },
+    {
+     "id": "cliff-badge",
+     "section": "badges",
+     "title": "Cliff Badge",
+     "detail": "Grant",
+     "image": "badge-cliff"
+    },
+    {
+     "id": "rumble-badge",
+     "section": "badges",
+     "title": "Rumble Badge",
+     "detail": "Korrina",
+     "image": "badge-rumble"
+    },
+    {
+     "id": "plant-badge",
+     "section": "badges",
+     "title": "Plant Badge",
+     "detail": "Ramos",
+     "image": "badge-plant"
+    },
+    {
+     "id": "voltage-badge",
+     "section": "badges",
+     "title": "Voltage Badge",
+     "detail": "Clemont",
+     "image": "badge-voltage"
+    },
+    {
+     "id": "fairy-badge",
+     "section": "badges",
+     "title": "Fairy Badge",
+     "detail": "Valerie",
+     "image": "badge-fairy"
+    },
+    {
+     "id": "psychic-badge",
+     "section": "badges",
+     "title": "Psychic Badge",
+     "detail": "Olympia",
+     "image": "badge-psychic"
+    },
+    {
+     "id": "iceberg-badge",
+     "section": "badges",
+     "title": "Iceberg Badge",
+     "detail": "Wulfric",
+     "image": "badge-iceberg"
+    },
+    {
+     "id": "elite-four-malva",
+     "section": "league",
+     "title": "Malva",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-siebold",
+     "section": "league",
+     "title": "Siebold",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-wikstrom",
+     "section": "league",
+     "title": "Wikstrom",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-drasna",
+     "section": "league",
+     "title": "Drasna",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "champion",
+     "section": "league",
+     "title": "Diantha",
+     "detail": "Champion · Hall of Fame"
+    },
+    {
+     "id": "legendary-xerneas",
+     "section": "legendaries",
+     "title": "Xerneas",
+     "games": [
+      "X"
+     ]
+    },
+    {
+     "id": "legendary-yveltal",
+     "section": "legendaries",
+     "title": "Yveltal",
+     "games": [
+      "Y"
+     ]
+    },
+    {
+     "id": "legendary-zygarde",
+     "section": "legendaries",
+     "title": "Zygarde"
+    },
+    {
+     "id": "legendary-mewtwo",
+     "section": "legendaries",
+     "title": "Mewtwo"
+    },
+    {
+     "id": "legendary-articuno-zapdos-or-moltres",
+     "section": "legendaries",
+     "title": "Articuno, Zapdos or Moltres"
+    },
+    {
+     "id": "star-see-every-pokemon-in-the-kalos-pokedex",
+     "section": "trainerCard",
+     "title": "See every Pokémon in the Kalos Pokédex"
+    },
+    {
+     "id": "star-beat-a-battle-chatelaine-at-50-wins",
+     "section": "trainerCard",
+     "title": "Beat a Battle Chatelaine at 50 wins"
+    }
+   ],
+   "stars": [
+    "champion",
+    "star-see-every-pokemon-in-the-kalos-pokedex",
+    "star-beat-a-battle-chatelaine-at-50-wins"
+   ]
+  },
+  {
+   "games": [
+    "Omega Ruby",
+    "Alpha Sapphire"
+   ],
+   "milestones": [
+    {
+     "id": "stone-badge",
+     "section": "badges",
+     "title": "Stone Badge",
+     "detail": "Roxanne",
+     "image": "badge-stone"
+    },
+    {
+     "id": "knuckle-badge",
+     "section": "badges",
+     "title": "Knuckle Badge",
+     "detail": "Brawly",
+     "image": "badge-knuckle"
+    },
+    {
+     "id": "dynamo-badge",
+     "section": "badges",
+     "title": "Dynamo Badge",
+     "detail": "Wattson",
+     "image": "badge-dynamo"
+    },
+    {
+     "id": "heat-badge",
+     "section": "badges",
+     "title": "Heat Badge",
+     "detail": "Flannery",
+     "image": "badge-heat"
+    },
+    {
+     "id": "balance-badge",
+     "section": "badges",
+     "title": "Balance Badge",
+     "detail": "Norman",
+     "image": "badge-balance"
+    },
+    {
+     "id": "feather-badge",
+     "section": "badges",
+     "title": "Feather Badge",
+     "detail": "Winona",
+     "image": "badge-feather"
+    },
+    {
+     "id": "mind-badge",
+     "section": "badges",
+     "title": "Mind Badge",
+     "detail": "Tate & Liza",
+     "image": "badge-mind"
+    },
+    {
+     "id": "rain-badge",
+     "section": "badges",
+     "title": "Rain Badge",
+     "detail": "Wallace",
+     "image": "badge-rain"
+    },
+    {
+     "id": "elite-four-sidney",
+     "section": "league",
+     "title": "Sidney",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-phoebe",
+     "section": "league",
+     "title": "Phoebe",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-glacia",
+     "section": "league",
+     "title": "Glacia",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-drake",
+     "section": "league",
+     "title": "Drake",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "champion",
+     "section": "league",
+     "title": "Steven",
+     "detail": "Champion · Hall of Fame"
+    },
+    {
+     "id": "national-dex",
+     "section": "pokedex",
+     "title": "National Pokédex"
+    },
+    {
+     "id": "legendary-groudon",
+     "section": "legendaries",
+     "title": "Groudon",
+     "games": [
+      "Omega Ruby"
+     ]
+    },
+    {
+     "id": "legendary-kyogre",
+     "section": "legendaries",
+     "title": "Kyogre",
+     "games": [
+      "Alpha Sapphire"
+     ]
+    },
+    {
+     "id": "legendary-rayquaza",
+     "section": "legendaries",
+     "title": "Rayquaza"
+    },
+    {
+     "id": "legendary-deoxys",
+     "section": "legendaries",
+     "title": "Deoxys"
+    },
+    {
+     "id": "legendary-latios",
+     "section": "legendaries",
+     "title": "Latios",
+     "games": [
+      "Omega Ruby"
+     ]
+    },
+    {
+     "id": "legendary-latias",
+     "section": "legendaries",
+     "title": "Latias",
+     "games": [
+      "Alpha Sapphire"
+     ]
+    },
+    {
+     "id": "legendary-regirock",
+     "section": "legendaries",
+     "title": "Regirock"
+    },
+    {
+     "id": "legendary-regice",
+     "section": "legendaries",
+     "title": "Regice"
+    },
+    {
+     "id": "legendary-registeel",
+     "section": "legendaries",
+     "title": "Registeel"
+    },
+    {
+     "id": "star-see-every-pokemon-in-the-hoenn-pokedex",
+     "section": "trainerCard",
+     "title": "See every Pokémon in the Hoenn Pokédex"
+    },
+    {
+     "id": "star-beat-a-battle-chatelaine-at-50-wins",
+     "section": "trainerCard",
+     "title": "Beat a Battle Chatelaine at 50 wins"
+    }
+   ],
+   "stars": [
+    "champion",
+    "star-see-every-pokemon-in-the-hoenn-pokedex",
+    "star-beat-a-battle-chatelaine-at-50-wins"
+   ]
+  },
+  {
+   "games": [
+    "Sun",
+    "Moon"
+   ],
+   "milestones": [
+    {
+     "id": "trial-ilima",
+     "section": "trials",
+     "title": "Ilima",
+     "detail": "Verdant Cavern"
+    },
+    {
+     "id": "trial-lana",
+     "section": "trials",
+     "title": "Lana",
+     "detail": "Brooklet Hill"
+    },
+    {
+     "id": "trial-kiawe",
+     "section": "trials",
+     "title": "Kiawe",
+     "detail": "Wela Volcano Park"
+    },
+    {
+     "id": "trial-mallow",
+     "section": "trials",
+     "title": "Mallow",
+     "detail": "Lush Jungle"
+    },
+    {
+     "id": "trial-sophocles",
+     "section": "trials",
+     "title": "Sophocles",
+     "detail": "Hokulani Observatory"
+    },
+    {
+     "id": "trial-acerola",
+     "section": "trials",
+     "title": "Acerola",
+     "detail": "Thrifty Megamart"
+    },
+    {
+     "id": "trial-mina",
+     "section": "trials",
+     "title": "Mina",
+     "detail": "Vast Poni Canyon"
+    },
+    {
+     "id": "grand-trial-hala",
+     "section": "trials",
+     "title": "Hala",
+     "detail": "Grand trial"
+    },
+    {
+     "id": "grand-trial-olivia",
+     "section": "trials",
+     "title": "Olivia",
+     "detail": "Grand trial"
+    },
+    {
+     "id": "grand-trial-nanu",
+     "section": "trials",
+     "title": "Nanu",
+     "detail": "Grand trial"
+    },
+    {
+     "id": "grand-trial-hapu",
+     "section": "trials",
+     "title": "Hapu",
+     "detail": "Grand trial"
+    },
+    {
+     "id": "elite-four-hala",
+     "section": "league",
+     "title": "Hala",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-olivia",
+     "section": "league",
+     "title": "Olivia",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-acerola",
+     "section": "league",
+     "title": "Acerola",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-kahili",
+     "section": "league",
+     "title": "Kahili",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "champion",
+     "section": "league",
+     "title": "Kukui",
+     "detail": "Champion · Hall of Fame"
+    },
+    {
+     "id": "legendary-solgaleo",
+     "section": "legendaries",
+     "title": "Solgaleo",
+     "games": [
+      "Sun"
+     ]
+    },
+    {
+     "id": "legendary-lunala",
+     "section": "legendaries",
+     "title": "Lunala",
+     "games": [
+      "Moon"
+     ]
+    },
+    {
+     "id": "legendary-necrozma",
+     "section": "legendaries",
+     "title": "Necrozma"
+    },
+    {
+     "id": "legendary-tapu-koko",
+     "section": "legendaries",
+     "title": "Tapu Koko"
+    },
+    {
+     "id": "legendary-tapu-lele",
+     "section": "legendaries",
+     "title": "Tapu Lele"
+    },
+    {
+     "id": "legendary-tapu-bulu",
+     "section": "legendaries",
+     "title": "Tapu Bulu"
+    },
+    {
+     "id": "legendary-tapu-fini",
+     "section": "legendaries",
+     "title": "Tapu Fini"
+    }
+   ],
+   "stars": []
+  },
+  {
+   "games": [
+    "Ultra Sun",
+    "Ultra Moon"
+   ],
+   "milestones": [
+    {
+     "id": "trial-ilima",
+     "section": "trials",
+     "title": "Ilima",
+     "detail": "Verdant Cavern"
+    },
+    {
+     "id": "trial-lana",
+     "section": "trials",
+     "title": "Lana",
+     "detail": "Brooklet Hill"
+    },
+    {
+     "id": "trial-kiawe",
+     "section": "trials",
+     "title": "Kiawe",
+     "detail": "Wela Volcano Park"
+    },
+    {
+     "id": "trial-mallow",
+     "section": "trials",
+     "title": "Mallow",
+     "detail": "Lush Jungle"
+    },
+    {
+     "id": "trial-sophocles",
+     "section": "trials",
+     "title": "Sophocles",
+     "detail": "Hokulani Observatory"
+    },
+    {
+     "id": "trial-acerola",
+     "section": "trials",
+     "title": "Acerola",
+     "detail": "Thrifty Megamart"
+    },
+    {
+     "id": "trial-mina",
+     "section": "trials",
+     "title": "Mina",
+     "detail": "Vast Poni Canyon"
+    },
+    {
+     "id": "grand-trial-hala",
+     "section": "trials",
+     "title": "Hala",
+     "detail": "Grand trial"
+    },
+    {
+     "id": "grand-trial-olivia",
+     "section": "trials",
+     "title": "Olivia",
+     "detail": "Grand trial"
+    },
+    {
+     "id": "grand-trial-nanu",
+     "section": "trials",
+     "title": "Nanu",
+     "detail": "Grand trial"
+    },
+    {
+     "id": "grand-trial-hapu",
+     "section": "trials",
+     "title": "Hapu",
+     "detail": "Grand trial"
+    },
+    {
+     "id": "elite-four-molayne",
+     "section": "league",
+     "title": "Molayne",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-olivia",
+     "section": "league",
+     "title": "Olivia",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-acerola",
+     "section": "league",
+     "title": "Acerola",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-kahili",
+     "section": "league",
+     "title": "Kahili",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "champion",
+     "section": "league",
+     "title": "Hau",
+     "detail": "Champion · Hall of Fame"
+    },
+    {
+     "id": "legendary-necrozma",
+     "section": "legendaries",
+     "title": "Necrozma"
+    },
+    {
+     "id": "legendary-solgaleo",
+     "section": "legendaries",
+     "title": "Solgaleo",
+     "games": [
+      "Ultra Sun"
+     ]
+    },
+    {
+     "id": "legendary-lunala",
+     "section": "legendaries",
+     "title": "Lunala",
+     "games": [
+      "Ultra Moon"
+     ]
+    },
+    {
+     "id": "legendary-tapu-koko",
+     "section": "legendaries",
+     "title": "Tapu Koko"
+    },
+    {
+     "id": "legendary-tapu-lele",
+     "section": "legendaries",
+     "title": "Tapu Lele"
+    },
+    {
+     "id": "legendary-tapu-bulu",
+     "section": "legendaries",
+     "title": "Tapu Bulu"
+    },
+    {
+     "id": "legendary-tapu-fini",
+     "section": "legendaries",
+     "title": "Tapu Fini"
+    }
+   ],
+   "stars": []
+  },
+  {
+   "games": [
+    "Let's Go Pikachu",
+    "Let's Go Eevee"
+   ],
+   "milestones": [
+    {
+     "id": "boulder-badge",
+     "section": "badges",
+     "title": "Boulder Badge",
+     "detail": "Brock",
+     "image": "badge-boulder"
+    },
+    {
+     "id": "cascade-badge",
+     "section": "badges",
+     "title": "Cascade Badge",
+     "detail": "Misty",
+     "image": "badge-cascade"
+    },
+    {
+     "id": "thunder-badge",
+     "section": "badges",
+     "title": "Thunder Badge",
+     "detail": "Lt. Surge",
+     "image": "badge-thunder"
+    },
+    {
+     "id": "rainbow-badge",
+     "section": "badges",
+     "title": "Rainbow Badge",
+     "detail": "Erika",
+     "image": "badge-rainbow"
+    },
+    {
+     "id": "soul-badge",
+     "section": "badges",
+     "title": "Soul Badge",
+     "detail": "Koga",
+     "image": "badge-soul"
+    },
+    {
+     "id": "marsh-badge",
+     "section": "badges",
+     "title": "Marsh Badge",
+     "detail": "Sabrina",
+     "image": "badge-marsh"
+    },
+    {
+     "id": "volcano-badge",
+     "section": "badges",
+     "title": "Volcano Badge",
+     "detail": "Blaine",
+     "image": "badge-volcano"
+    },
+    {
+     "id": "earth-badge",
+     "section": "badges",
+     "title": "Earth Badge",
+     "detail": "Giovanni",
+     "image": "badge-earth"
+    },
+    {
+     "id": "elite-four-lorelei",
+     "section": "league",
+     "title": "Lorelei",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-bruno",
+     "section": "league",
+     "title": "Bruno",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-agatha",
+     "section": "league",
+     "title": "Agatha",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-lance",
+     "section": "league",
+     "title": "Lance",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "champion",
+     "section": "league",
+     "title": "Trace",
+     "detail": "Champion · Hall of Fame"
+    },
+    {
+     "id": "legendary-articuno",
+     "section": "legendaries",
+     "title": "Articuno"
+    },
+    {
+     "id": "legendary-zapdos",
+     "section": "legendaries",
+     "title": "Zapdos"
+    },
+    {
+     "id": "legendary-moltres",
+     "section": "legendaries",
+     "title": "Moltres"
+    },
+    {
+     "id": "legendary-mewtwo",
+     "section": "legendaries",
+     "title": "Mewtwo"
+    }
+   ],
+   "stars": []
+  },
+  {
+   "games": [
+    "Sword",
+    "Shield"
+   ],
+   "milestones": [
+    {
+     "id": "grass-badge",
+     "section": "badges",
+     "title": "Grass Badge",
+     "detail": "Milo",
+     "image": "badge-grass"
+    },
+    {
+     "id": "water-badge",
+     "section": "badges",
+     "title": "Water Badge",
+     "detail": "Nessa",
+     "image": "badge-water"
+    },
+    {
+     "id": "fire-badge",
+     "section": "badges",
+     "title": "Fire Badge",
+     "detail": "Kabu",
+     "image": "badge-fire"
+    },
+    {
+     "id": "fighting-badge",
+     "section": "badges",
+     "title": "Fighting Badge",
+     "detail": "Bea",
+     "games": [
+      "Sword"
+     ],
+     "image": "badge-fighting"
+    },
+    {
+     "id": "ghost-badge",
+     "section": "badges",
+     "title": "Ghost Badge",
+     "detail": "Allister",
+     "games": [
+      "Shield"
+     ],
+     "image": "badge-ghost"
+    },
+    {
+     "id": "fairy-badge",
+     "section": "badges",
+     "title": "Fairy Badge",
+     "detail": "Opal",
+     "image": "badge-galar-fairy"
+    },
+    {
+     "id": "rock-badge",
+     "section": "badges",
+     "title": "Rock Badge",
+     "detail": "Gordie",
+     "games": [
+      "Sword"
+     ],
+     "image": "badge-rock"
+    },
+    {
+     "id": "ice-badge",
+     "section": "badges",
+     "title": "Ice Badge",
+     "detail": "Melony",
+     "games": [
+      "Shield"
+     ],
+     "image": "badge-ice"
+    },
+    {
+     "id": "dark-badge",
+     "section": "badges",
+     "title": "Dark Badge",
+     "detail": "Piers",
+     "image": "badge-dark"
+    },
+    {
+     "id": "dragon-badge",
+     "section": "badges",
+     "title": "Dragon Badge",
+     "detail": "Raihan",
+     "image": "badge-dragon"
+    },
+    {
+     "id": "champion",
+     "section": "league",
+     "title": "Leon",
+     "detail": "Champion"
+    },
+    {
+     "id": "legendary-zacian",
+     "section": "legendaries",
+     "title": "Zacian",
+     "games": [
+      "Sword"
+     ]
+    },
+    {
+     "id": "legendary-zamazenta",
+     "section": "legendaries",
+     "title": "Zamazenta",
+     "games": [
+      "Shield"
+     ]
+    },
+    {
+     "id": "legendary-eternatus",
+     "section": "legendaries",
+     "title": "Eternatus"
+    }
+   ],
+   "stars": []
+  },
+  {
+   "games": [
+    "Brilliant Diamond",
+    "Shining Pearl"
+   ],
+   "milestones": [
+    {
+     "id": "coal-badge",
+     "section": "badges",
+     "title": "Coal Badge",
+     "detail": "Roark",
+     "image": "badge-coal"
+    },
+    {
+     "id": "forest-badge",
+     "section": "badges",
+     "title": "Forest Badge",
+     "detail": "Gardenia",
+     "image": "badge-forest"
+    },
+    {
+     "id": "cobble-badge",
+     "section": "badges",
+     "title": "Cobble Badge",
+     "detail": "Maylene",
+     "image": "badge-cobble"
+    },
+    {
+     "id": "fen-badge",
+     "section": "badges",
+     "title": "Fen Badge",
+     "detail": "Crasher Wake",
+     "image": "badge-fen"
+    },
+    {
+     "id": "relic-badge",
+     "section": "badges",
+     "title": "Relic Badge",
+     "detail": "Fantina",
+     "image": "badge-relic"
+    },
+    {
+     "id": "mine-badge",
+     "section": "badges",
+     "title": "Mine Badge",
+     "detail": "Byron",
+     "image": "badge-mine"
+    },
+    {
+     "id": "icicle-badge",
+     "section": "badges",
+     "title": "Icicle Badge",
+     "detail": "Candice",
+     "image": "badge-icicle"
+    },
+    {
+     "id": "beacon-badge",
+     "section": "badges",
+     "title": "Beacon Badge",
+     "detail": "Volkner",
+     "image": "badge-beacon"
+    },
+    {
+     "id": "elite-four-aaron",
+     "section": "league",
+     "title": "Aaron",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-bertha",
+     "section": "league",
+     "title": "Bertha",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-flint",
+     "section": "league",
+     "title": "Flint",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-lucian",
+     "section": "league",
+     "title": "Lucian",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "champion",
+     "section": "league",
+     "title": "Cynthia",
+     "detail": "Champion · Hall of Fame"
+    },
+    {
+     "id": "national-dex",
+     "section": "pokedex",
+     "title": "National Pokédex"
+    },
+    {
+     "id": "legendary-dialga",
+     "section": "legendaries",
+     "title": "Dialga",
+     "games": [
+      "Brilliant Diamond"
+     ]
+    },
+    {
+     "id": "legendary-palkia",
+     "section": "legendaries",
+     "title": "Palkia",
+     "games": [
+      "Shining Pearl"
+     ]
+    },
+    {
+     "id": "legendary-uxie",
+     "section": "legendaries",
+     "title": "Uxie"
+    },
+    {
+     "id": "legendary-mesprit",
+     "section": "legendaries",
+     "title": "Mesprit"
+    },
+    {
+     "id": "legendary-azelf",
+     "section": "legendaries",
+     "title": "Azelf"
+    },
+    {
+     "id": "legendary-heatran",
+     "section": "legendaries",
+     "title": "Heatran"
+    },
+    {
+     "id": "legendary-regigigas",
+     "section": "legendaries",
+     "title": "Regigigas"
+    },
+    {
+     "id": "legendary-giratina",
+     "section": "legendaries",
+     "title": "Giratina"
+    },
+    {
+     "id": "legendary-cresselia",
+     "section": "legendaries",
+     "title": "Cresselia"
+    },
+    {
+     "id": "star-complete-the-national-pokedex",
+     "section": "trainerCard",
+     "title": "Complete the National Pokédex"
+    },
+    {
+     "id": "star-win-a-master-rank-super-contest-show",
+     "section": "trainerCard",
+     "title": "Win a Master Rank Super Contest Show"
+    },
+    {
+     "id": "star-100-grand-underground-statues",
+     "section": "trainerCard",
+     "title": "100 Grand Underground statues"
+    },
+    {
+     "id": "star-100-wins-in-a-row-at-the-battle-tower",
+     "section": "trainerCard",
+     "title": "100 wins in a row at the Battle Tower"
+    }
+   ],
+   "stars": [
+    "champion",
+    "star-complete-the-national-pokedex",
+    "star-win-a-master-rank-super-contest-show",
+    "star-100-grand-underground-statues",
+    "star-100-wins-in-a-row-at-the-battle-tower"
+   ]
+  },
+  {
+   "games": [
+    "Legends: Arceus"
+   ],
+   "milestones": [
+    {
+     "id": "noble-kleavor",
+     "section": "nobles",
+     "title": "Kleavor",
+     "detail": "Obsidian Fieldlands"
+    },
+    {
+     "id": "noble-lilligant",
+     "section": "nobles",
+     "title": "Lilligant",
+     "detail": "Crimson Mirelands"
+    },
+    {
+     "id": "noble-arcanine",
+     "section": "nobles",
+     "title": "Arcanine",
+     "detail": "Cobalt Coastlands"
+    },
+    {
+     "id": "noble-electrode",
+     "section": "nobles",
+     "title": "Electrode",
+     "detail": "Coronet Highlands"
+    },
+    {
+     "id": "noble-avalugg",
+     "section": "nobles",
+     "title": "Avalugg",
+     "detail": "Alabaster Icelands"
+    },
+    {
+     "id": "legendary-dialga",
+     "section": "legendaries",
+     "title": "Dialga"
+    },
+    {
+     "id": "legendary-palkia",
+     "section": "legendaries",
+     "title": "Palkia"
+    },
+    {
+     "id": "legendary-uxie",
+     "section": "legendaries",
+     "title": "Uxie"
+    },
+    {
+     "id": "legendary-mesprit",
+     "section": "legendaries",
+     "title": "Mesprit"
+    },
+    {
+     "id": "legendary-azelf",
+     "section": "legendaries",
+     "title": "Azelf"
+    },
+    {
+     "id": "legendary-heatran",
+     "section": "legendaries",
+     "title": "Heatran"
+    },
+    {
+     "id": "legendary-regigigas",
+     "section": "legendaries",
+     "title": "Regigigas"
+    },
+    {
+     "id": "legendary-cresselia",
+     "section": "legendaries",
+     "title": "Cresselia"
+    },
+    {
+     "id": "legendary-tornadus",
+     "section": "legendaries",
+     "title": "Tornadus"
+    },
+    {
+     "id": "legendary-thundurus",
+     "section": "legendaries",
+     "title": "Thundurus"
+    },
+    {
+     "id": "legendary-landorus",
+     "section": "legendaries",
+     "title": "Landorus"
+    },
+    {
+     "id": "legendary-enamorus",
+     "section": "legendaries",
+     "title": "Enamorus"
+    },
+    {
+     "id": "legendary-giratina",
+     "section": "legendaries",
+     "title": "Giratina"
+    },
+    {
+     "id": "legendary-arceus",
+     "section": "legendaries",
+     "title": "Arceus"
+    }
+   ],
+   "stars": []
+  },
+  {
+   "games": [
+    "Scarlet",
+    "Violet"
+   ],
+   "milestones": [
+    {
+     "id": "bug-badge",
+     "section": "badges",
+     "title": "Bug Badge",
+     "detail": "Katy",
+     "image": "badge-paldea-katy"
+    },
+    {
+     "id": "grass-badge",
+     "section": "badges",
+     "title": "Grass Badge",
+     "detail": "Brassius",
+     "image": "badge-paldea-brassius"
+    },
+    {
+     "id": "electric-badge",
+     "section": "badges",
+     "title": "Electric Badge",
+     "detail": "Iono",
+     "image": "badge-paldea-iono"
+    },
+    {
+     "id": "water-badge",
+     "section": "badges",
+     "title": "Water Badge",
+     "detail": "Kofu",
+     "image": "badge-paldea-kofu"
+    },
+    {
+     "id": "normal-badge",
+     "section": "badges",
+     "title": "Normal Badge",
+     "detail": "Larry",
+     "image": "badge-paldea-larry"
+    },
+    {
+     "id": "ghost-badge",
+     "section": "badges",
+     "title": "Ghost Badge",
+     "detail": "Ryme",
+     "image": "badge-paldea-ryme"
+    },
+    {
+     "id": "psychic-badge",
+     "section": "badges",
+     "title": "Psychic Badge",
+     "detail": "Tulip",
+     "image": "badge-paldea-tulip"
+    },
+    {
+     "id": "ice-badge",
+     "section": "badges",
+     "title": "Ice Badge",
+     "detail": "Grusha",
+     "image": "badge-paldea-grusha"
+    },
+    {
+     "id": "elite-four-rika",
+     "section": "league",
+     "title": "Rika",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-poppy",
+     "section": "league",
+     "title": "Poppy",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-larry",
+     "section": "league",
+     "title": "Larry",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "elite-four-hassel",
+     "section": "league",
+     "title": "Hassel",
+     "detail": "Elite Four"
+    },
+    {
+     "id": "champion",
+     "section": "league",
+     "title": "Geeta",
+     "detail": "Champion · Hall of Fame"
+    },
+    {
+     "id": "legendary-koraidon",
+     "section": "legendaries",
+     "title": "Koraidon",
+     "games": [
+      "Scarlet"
+     ]
+    },
+    {
+     "id": "legendary-miraidon",
+     "section": "legendaries",
+     "title": "Miraidon",
+     "games": [
+      "Violet"
+     ]
+    },
+    {
+     "id": "legendary-wo-chien",
+     "section": "legendaries",
+     "title": "Wo-Chien"
+    },
+    {
+     "id": "legendary-chien-pao",
+     "section": "legendaries",
+     "title": "Chien-Pao"
+    },
+    {
+     "id": "legendary-ting-lu",
+     "section": "legendaries",
+     "title": "Ting-Lu"
+    },
+    {
+     "id": "legendary-chi-yu",
+     "section": "legendaries",
+     "title": "Chi-Yu"
+    }
+   ],
+   "stars": []
+  }
+ ]
+}

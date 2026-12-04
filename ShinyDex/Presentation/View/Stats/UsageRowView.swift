@@ -8,6 +8,7 @@ struct UsageRow {
 }
 
 final class UsageRowView: UIControl {
+    static let iconSide: CGFloat = 34
     var onTap: (() -> Void)?
 
     init(row: UsageRow, maxCount: Int, total: Int) {
@@ -48,8 +49,8 @@ final class UsageRowView: UIControl {
         layout.pinEdges(to: self, insets: UIEdgeInsets(top: 8, left: 12, bottom: 8, right: 12))
         addTarget(self, action: #selector(tapped), for: .touchUpInside)
         NSLayoutConstraint.activate([
-            icon.widthAnchor.constraint(equalToConstant: 34),
-            icon.heightAnchor.constraint(equalToConstant: 34),
+            icon.widthAnchor.constraint(equalToConstant: UsageRowView.iconSide),
+            icon.heightAnchor.constraint(equalToConstant: UsageRowView.iconSide),
             track.heightAnchor.constraint(equalToConstant: 6),
             fill.leadingAnchor.constraint(equalTo: track.leadingAnchor),
             fill.topAnchor.constraint(equalTo: track.topAnchor),

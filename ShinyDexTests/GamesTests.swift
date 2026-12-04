@@ -28,4 +28,12 @@ class GamesTests: XCTestCase {
 
 		XCTAssertEqual(supported, [.Sword, .Shield, .LegendsArceus, .BrilliantDiamond, .ShiningPearl, .Scarlet, .Violet])
 	}
+
+	func test_homeMenuIcons_existForEveryGame() {
+		for game in Games.allCases {
+			XCTAssertNotNil(UIImage(named: game.homeMenuIconName), "\(game) has a home menu icon")
+		}
+		XCTAssertEqual(Games.LetsGoPikachu.homeMenuIconName, "lets-go-pikachu-home-icon")
+		XCTAssertEqual(Games.LegendsArceus.homeMenuIconName, "legends-arceus-home-icon")
+	}
 }

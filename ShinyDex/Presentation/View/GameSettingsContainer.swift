@@ -1,6 +1,7 @@
 import UIKit
 
 class GameSettingsContainer: UIView {
+    static let gameIconSide: CGFloat = 52
     var switchStateService = SwitchStateService()
     var settings: HuntSettings!
     var shinyOdds = 0
@@ -148,8 +149,8 @@ class GameSettingsContainer: UIView {
         gameButton.addAutoLayoutSubviews(row)
         row.pinEdges(to: gameButton, insets: UIEdgeInsets(top: 8, left: 10, bottom: 8, right: 14))
         NSLayoutConstraint.activate([
-            gameImageView.widthAnchor.constraint(equalToConstant: 52),
-            gameImageView.heightAnchor.constraint(equalToConstant: 52)
+            gameImageView.widthAnchor.constraint(equalToConstant: GameSettingsContainer.gameIconSide),
+            gameImageView.heightAnchor.constraint(equalToConstant: GameSettingsContainer.gameIconSide)
         ])
         gameButton.isAccessibilityElement = true
         gameButton.accessibilityTraits = .button
@@ -221,8 +222,8 @@ class GameSettingsContainer: UIView {
 
     // MARK: State
 
-    func setGame(coverPokemon: String) {
-        gameImageView.image = PixelArt.makeCenteredImage(named: coverPokemon)
+    func updateGame() {
+        gameImageView.image = settings.game.makeIcon(side: GameSettingsContainer.gameIconSide)
         gameTitle.text = settings.game.displayName
         gameButton.accessibilityLabel = "Game, \(settings.game.displayName)"
     }
@@ -261,9 +262,9 @@ class GameSettingsContainer: UIView {
             ?? "These settings don't change any Pokémon on their own. Apply to Other Pokémon gives every Pokémon, or every Pokémon from one region, this game and these hunt settings."
     }
 
-    func updateUI(updatedSettings: HuntSettings, coverPokemon: String) {
+    func updateUI(updatedSettings: HuntSettings) {
         settings = updatedSettings
-        setGame(coverPokemon: coverPokemon)
+        updateGame()
         resolveUIObjectsState()
         setShinyOddsLabelText()
     }

@@ -5,6 +5,7 @@ enum PixelArt {
     fileprivate static let centeredImages = NSCache<NSString, UIImage>()
     fileprivate static let filledImages = NSCache<NSString, UIImage>()
     fileprivate static let pixelatedImages = NSCache<NSString, UIImage>()
+    fileprivate static let crispImages = NSCache<NSString, UIImage>()
 
     static func makeCenteredImage(named name: String) -> UIImage? {
         if let cached = centeredImages.object(forKey: name as NSString) {
@@ -13,6 +14,16 @@ enum PixelArt {
         guard let centered = UIImage(named: name)?.centeringVisiblePixels() else { return nil }
         centeredImages.setObject(centered, forKey: name as NSString)
         return centered
+    }
+
+    static func makeCrispImage(named name: String, side: CGFloat) -> UIImage? {
+        let key = "\(name)|\(side)" as NSString
+        if let cached = crispImages.object(forKey: key) {
+            return cached
+        }
+        guard let scaled = UIImage(named: name)?.scalingCrisply(toFit: side) else { return nil }
+        crispImages.setObject(scaled, forKey: key)
+        return scaled
     }
 
     static func makePixelatedImage(named name: String, sideInPixels: Int) -> UIImage? {
@@ -71,6 +82,25 @@ enum PokemonSprites {
 }
 
 extension UIImage {
+    func scalingCrisply(toFit side: CGFloat) -> UIImage {
+        let minimumWholePixelFill: CGFloat = 0.8
+        let minimumPixelArtFactor: CGFloat = 2
+        let screenScale = UIScreen.main.scale
+        let sourcePixels = max(size.width, size.height) * scale
+        let exactFactor = side * screenScale / sourcePixels
+        let wholeFactor = floor(exactFactor)
+        let factor = wholeFactor / exactFactor >= minimumWholePixelFill ? wholeFactor : exactFactor
+        let drawnSize = CGSize(width: size.width * scale * factor / screenScale, height: size.height * scale * factor / screenScale)
+        let origin = CGPoint(x: ((side - drawnSize.width) / 2 * screenScale).rounded() / screenScale,
+                             y: ((side - drawnSize.height) / 2 * screenScale).rounded() / screenScale)
+        let format = UIGraphicsImageRendererFormat.default()
+        format.scale = screenScale
+        return UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).image { context in
+            context.cgContext.interpolationQuality = factor >= minimumPixelArtFactor ? .none : .high
+            draw(in: CGRect(origin: origin, size: drawnSize))
+        }
+    }
+
     func centeringVisiblePixels() -> UIImage {
         guard let visibleRect = findVisiblePixelRect() else { return self }
         let canvas = CGRect(origin: .zero, size: size)

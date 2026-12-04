@@ -382,7 +382,7 @@ class JourneyDetailTVC: UITableViewController {
     fileprivate func showSaveFilePicker(_ saveFile: JourneySaveFile) {
         let choices = saveFile.choices
         let items = [IconGridItem(title: "No save file", image: UIImage.makeSymbol("xmark.circle", pointSize: 24, weight: .medium))]
-            + choices.map { IconGridItem(title: $0.title, image: $0.game.coverImage, detail: $0.game.displayName) }
+            + choices.map { IconGridItem(title: $0.title, image: $0.game.makeIcon(side: Games.gridIconSide), detail: $0.game.displayName) }
         let current = saveFile.linked.flatMap { linked in choices.firstIndex { $0.id == linked.id }.map { $0 + 1 } } ?? 0
         let picker = GridPickerVC(title: "Save File", caption: "Played on", items: items, columns: 2, currentIndex: current) { [weak self] index in
             guard let self = self else { return }

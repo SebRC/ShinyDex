@@ -37,7 +37,7 @@ enum GameSelector {
 	static func makeItem(for file: SaveFileSummary, isDimmed: Bool = false) -> IconGridItem {
 		let trainerId = file.trainerId.map { "ID \(SaveFileSummary.formatTrainerId($0))" }
 		let label = ["\(file.title), \(file.game.displayName) save file", trainerId, file.isFavourite ? "favourite" : nil].compactMap { $0 }.joined(separator: ", ")
-		return IconGridItem(title: file.title, image: file.game.coverImage, accessibilityLabel: label, isDimmed: isDimmed,
+		return IconGridItem(title: file.title, image: file.game.makeIcon(side: Games.gridIconSide), accessibilityLabel: label, isDimmed: isDimmed,
 							detail: trainerId ?? "\(file.game.displayName) file")
 	}
 
@@ -52,7 +52,7 @@ enum GameSelector {
 		case .unavailable: availabilityText = "Not in game"
 		}
 		let detail = availabilityText.map { choice.isApproximate ? "≈ \($0)" : $0 }
-		return IconGridItem(title: title, image: game.flatMap { PixelArt.makeCenteredImage(named: $0.coverPokemon) },
+		return IconGridItem(title: title, image: choice.game.makeIcon(side: Games.gridIconSide),
 							accessibilityLabel: [title, availabilityText ?? "Catchable", choice.isApproximate ? "approximate" : nil].compactMap { $0 }.joined(separator: ", "),
 							isDimmed: choice.availability != .catchable, detail: detail)
 	}
