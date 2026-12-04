@@ -20,16 +20,20 @@ struct GameChoice: Equatable {
 
 final class GetGameChoicesHandler {
     private let availability: GameAvailability
+    private let scopeReader: HuntingScopeReader?
 
-    init(availability: GameAvailability) {
+    init(availability: GameAvailability, scopeReader: HuntingScopeReader? = nil) {
         self.availability = availability
+        self.scopeReader = scopeReader
     }
 
     func handle(_ query: GetGameChoicesQuery) -> [GameChoice] {
+        let scope = scopeReader?.readActiveScope()
+        let games = Games.allCases.filter { scope?.includes($0) ?? true || $0 == query.keeping }
         guard let number = query.number else {
-            return Games.allCases.map { GameChoice(game: $0, availability: .catchable, isApproximate: false) }
+            return games.map { GameChoice(game: $0, availability: .catchable, isApproximate: false) }
         }
-        return Games.allCases.compactMap { game in
+        return games.compactMap { game in
             let choice = GameChoice(game: game, availability: GetGameChoicesHandler.map(availability.findAvailability(of: number, in: game)),
                                     isApproximate: availability.isApproximate(game))
             return choice.availability != .unavailable || game == query.keeping ? choice : nil

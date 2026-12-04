@@ -50,11 +50,13 @@ final class GetAchievementsHandler {
     private let moveCategories: MoveCategories
     private let calendar: Calendar
     private let makeCurrentDate: () -> Date
+    private let scopeReader: HuntingScopeReader?
 
     init(catchRepository: CatchRepository, pokemonRepository: PokemonRepository, huntRepository: HuntRepository, yearlyGoalRepository: YearlyGoalRepository,
          dailyEncountersRepository: DailyEncountersRepository, getJourneys: GetJourneysHandler, getBingoBoards: GetBingoBoardsHandler, getBallNames: GetBallNamesHandler,
          getAutomaticBackupStatus: GetAutomaticBackupStatusHandler, getPlaybackCustomization: GetPlaybackCustomizationHandler? = nil, forms: PokemonForms = PokemonForms(), evolutions: Evolutions = Evolutions(evolvesFrom: []),
-         moveCategories: MoveCategories = MoveCategories(), calendar: Calendar = .current, makeCurrentDate: @escaping () -> Date = Date.init) {
+         moveCategories: MoveCategories = MoveCategories(), calendar: Calendar = .current, scopeReader: HuntingScopeReader? = nil, makeCurrentDate: @escaping () -> Date = Date.init) {
+        self.scopeReader = scopeReader
         self.catchRepository = catchRepository
         self.pokemonRepository = pokemonRepository
         self.huntRepository = huntRepository
@@ -78,6 +80,9 @@ final class GetAchievementsHandler {
         var facts = AchievementFacts(catches: catchRepository.getAll())
         facts.encountersInProgress = pokemonRepository.getAll().reduce(0) { $0 + $1.encounters }
         facts.ballNames = getBallNames.handle(GetBallNamesQuery())
+        if let scope = scopeReader?.readActiveScope() {
+            facts.regions = scope.regions
+        }
         facts.forms = forms
         facts.evolutions = evolutions
         facts.moveCategories = moveCategories

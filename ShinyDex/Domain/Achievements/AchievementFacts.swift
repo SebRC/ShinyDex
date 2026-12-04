@@ -4,6 +4,7 @@ struct AchievementFacts {
     let catches: [Catch]
     var encountersInProgress = 0
     var ballNames = [String]()
+    var regions = Array(PokedexRegions.all)
     var forms = PokemonForms()
     var evolutions = Evolutions(evolvesFrom: [])
     var moveCategories = MoveCategories()

@@ -34,8 +34,7 @@ class GameSettingsHostVC: UIViewController {
         gameSettingsContainer.onSettingsChanged = { [weak self] settings in
             self?.save(settings)
         }
-        gameSettingsContainer.setShinyOddsLabelText()
-        gameSettingsContainer.resolveUIObjectsState()
+        applyHuntingScope()
         gameSettingsContainer.setExplanationLabelText()
         gameSettingsContainer.setGame(coverPokemon: GamesList.games[gameSettingsContainer.settings.game]?.coverPokemon ?? "charizard")
         gameSettingsContainer.onApply = { [weak self] region in self?.confirmApply(toRegion: region) }
@@ -54,6 +53,19 @@ class GameSettingsHostVC: UIViewController {
             contentStack.leadingAnchor.constraint(equalTo: scrollView.frameLayoutGuide.leadingAnchor, constant: 12),
             contentStack.trailingAnchor.constraint(equalTo: scrollView.frameLayoutGuide.trailingAnchor, constant: -12)
         ])
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        applyHuntingScope()
+    }
+
+    fileprivate func applyHuntingScope() {
+        let scope = container.getHuntingScope.handle(GetHuntingScopeQuery())
+        gameSettingsContainer.switchStateService.isFullOddsOnly = scope.scope.isFullOddsOnly
+        gameSettingsContainer.regionsInScope = scope.regions
+        gameSettingsContainer.setShinyOddsLabelText()
+        gameSettingsContainer.resolveUIObjectsState()
     }
 
     fileprivate func save(_ settings: HuntSettings) {
@@ -93,6 +105,7 @@ class GameSettingsHostVC: UIViewController {
 
 class SettingsVC: GameSettingsHostVC {
     fileprivate let backupSettingsView = BackupSettingsView()
+    fileprivate let huntingScopeRow = BackupActionRow(title: "Hunting scope", description: "", symbolName: "scope")
     fileprivate var backupFolderPicker: UIDocumentPickerViewController?
 
     init(container: AppContainer) {
@@ -106,7 +119,9 @@ class SettingsVC: GameSettingsHostVC {
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "Settings"
-        contentStack.insertArrangedSubview(SettingsVC.makeGroupTitle("Hunt defaults"), at: 0)
+        contentStack.insertArrangedSubview(SettingsVC.makeGroupTitle("Hunting scope"), at: 0)
+        contentStack.insertArrangedSubview(makeHuntingScopeCard(), at: 1)
+        contentStack.insertArrangedSubview(SettingsVC.makeGroupTitle("Hunt defaults"), at: 2)
         contentStack.addArrangedSubview(SettingsVC.makeGroupTitle("Backup & data"))
         contentStack.addArrangedSubview(backupSettingsView)
         backupSettingsView.exportRow.addTarget(self, action: #selector(exportPressed), for: .touchUpInside)
@@ -117,6 +132,28 @@ class SettingsVC: GameSettingsHostVC {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         updateAutomaticBackupStatus()
+        updateHuntingScopeRow()
+    }
+
+    // MARK: Hunting scope
+
+    fileprivate func makeHuntingScopeCard() -> UIView {
+        let card = SettingsCard()
+        card.stack.addArrangedSubview(huntingScopeRow)
+        huntingScopeRow.addTarget(self, action: #selector(huntingScopePressed), for: .touchUpInside)
+        let wrapper = UIView()
+        wrapper.addAutoLayoutSubviews(card)
+        card.pinEdges(to: wrapper, insets: UIEdgeInsets(top: 0, left: 8, bottom: 0, right: 8))
+        return wrapper
+    }
+
+    fileprivate func updateHuntingScopeRow() {
+        let details = container.getHuntingScope.handle(GetHuntingScopeQuery())
+        huntingScopeRow.setDescription(details.makeSummary())
+    }
+
+    @objc fileprivate func huntingScopePressed() {
+        navigationController?.pushViewController(HuntingScopeTVC(container: container), animated: true)
     }
 
     fileprivate static func makeGroupTitle(_ title: String) -> UIView {

@@ -25,12 +25,12 @@ enum AchievementRules {
 
     fileprivate static func evaluateCollecting(_ context: Context) -> [Achievement] {
         let caught = context.caught
-        let regions = PokedexRegions.all.compactMap { region in
+        let regions = context.facts.regions.compactMap { region in
             PokedexRegions.getNumbers(inRegion: region).map { range in
                 makeTieredByDistinct(.regionalMaster(region: region), .collecting, targets: [range.count], caught.filter { range.contains($0.number) }) { $0.number }
             }
         }
-        let nationalDex = Set(PokedexRegions.all.compactMap(PokedexRegions.getNumbers(inRegion:)).flatMap { $0 })
+        let nationalDex = Set(context.facts.regions.compactMap(PokedexRegions.getNumbers(inRegion:)).flatMap { $0 })
         let ballCatches = caught.filter { context.facts.ballNames.contains($0.caughtBall) }
         return [
             makeTieredByDistinct(.firstSparkle, .collecting, targets: [1], caught, countsProgress: false) { $0.id },

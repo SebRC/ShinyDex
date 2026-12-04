@@ -392,7 +392,8 @@ class JourneyDetailTVC: UITableViewController {
     }
 
     fileprivate func showGamePicker() {
-        let picker = GameSelector.make(selectedGame: journey.game, caption: "Playing in") { [weak self] game in
+        let choices = container.getGameChoices.handle(GetGameChoicesQuery(number: nil, keeping: journey.game))
+        let picker = GameSelector.make(choices: choices, selectedGame: journey.game, caption: "Playing in") { [weak self] game in
             self?.setGame(game)
         }
         navigationController?.pushViewController(picker, animated: true)
