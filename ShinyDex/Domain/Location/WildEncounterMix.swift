@@ -1,9 +1,12 @@
 import Foundation
 
 struct WildEncounterMix: Equatable {
-    enum Habitat: Equatable {
+    enum Habitat: CaseIterable, Equatable {
         case land
         case water
+        case tree
+        case rock
+        case surf
     }
 
     enum Technique: String, CaseIterable, Equatable {
@@ -28,7 +31,7 @@ struct WildEncounterMix: Equatable {
     }
 
     static func find(for number: Int, in game: Games, habitat: Habitat, locations: PokemonLocations) -> WildEncounterMix? {
-        let suited = findAreas(for: number, in: game, locations: locations).filter { isRow($0, suitedTo: habitat) }
+        let suited = findAreas(for: number, in: game, locations: locations).filter { findHabitat(of: $0) == habitat }
         guard let best = suited.max(by: { $0.ratePercent < $1.ratePercent }) else { return nil }
         return make(for: number, at: best, using: nil, in: game, locations: locations)
     }
@@ -78,6 +81,14 @@ struct WildEncounterMix: Equatable {
         return row.method.contains("Rod")
     }
 
+    static func findHabitat(of row: EncounterLocation) -> Habitat {
+        if isFishing(row) { return .water }
+        if row.method.hasPrefix("Surfing") { return .surf }
+        if row.method.hasPrefix("Headbutt") { return .tree }
+        if row.method == "Rock Smash" { return .rock }
+        return .land
+    }
+
     func makeSequence(length: Int) -> [Int] {
         guard !shares.isEmpty else { return [] }
         let total = shares.reduce(0) { $0 + $1.ratePercent }
@@ -113,12 +124,5 @@ struct WildEncounterMix: Equatable {
     fileprivate static func isRepelled(_ row: EncounterLocation, by technique: Technique?, leadLevel: Int?) -> Bool {
         guard technique == .repel || technique == .repelWithPressure, let leadLevel = leadLevel else { return false }
         return row.maximumLevel > 0 && row.maximumLevel < leadLevel
-    }
-
-    fileprivate static func isRow(_ row: EncounterLocation, suitedTo habitat: Habitat) -> Bool {
-        switch habitat {
-        case .land: return !isFishing(row) && !row.method.hasPrefix("Surfing")
-        case .water: return isFishing(row)
-        }
     }
 }

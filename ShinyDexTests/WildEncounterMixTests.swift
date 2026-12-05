@@ -35,6 +35,34 @@ final class WildEncounterMixTests: XCTestCase {
         XCTAssertNil(WildEncounterMix.find(for: target, in: .Platinum, habitat: .land, locations: locations))
     }
 
+    func test_habitat_keepsHeadbuttRockSmashAndSurfRowsApartFromLand() {
+        XCTAssertEqual(WildEncounterMix.findHabitat(of: makeRow("Route 30", "Grass or cave", rate: 10)), .land)
+        XCTAssertEqual(WildEncounterMix.findHabitat(of: makeRow("Route 30", "Super Rod (rippling water)", rate: 10)), .water)
+        XCTAssertEqual(WildEncounterMix.findHabitat(of: makeRow("Route 30", "Headbutt (normal tree)", rate: 10)), .tree)
+        XCTAssertEqual(WildEncounterMix.findHabitat(of: makeRow("Route 30", "Rock Smash", rate: 10)), .rock)
+        XCTAssertEqual(WildEncounterMix.findHabitat(of: makeRow("Route 30", "Surfing (rippling water)", rate: 10)), .surf)
+    }
+
+    func test_treeRockAndSurfMixes_onlyUseRowsOfTheirOwnMethod() throws {
+        let locations = PokemonLocations(locationsByGame: [.Heartgold: [
+            target: [makeRow("Route 30", "Grass or cave", rate: 30), makeRow("Route 30", "Headbutt (normal tree)", rate: 20),
+                     makeRow("Route 30", "Rock Smash", rate: 10), makeRow("Route 30", "Surfing", rate: 5)],
+            common: [makeRow("Route 30", "Headbutt (normal tree)", rate: 80), makeRow("Route 30", "Grass or cave", rate: 70)],
+            rare: [makeRow("Route 30", "Rock Smash", rate: 90)],
+            fish: [makeRow("Route 30", "Surfing", rate: 95)]
+        ]])
+
+        let tree = try XCTUnwrap(WildEncounterMix.find(for: target, in: .Heartgold, habitat: .tree, locations: locations))
+        let rock = try XCTUnwrap(WildEncounterMix.find(for: target, in: .Heartgold, habitat: .rock, locations: locations))
+        let surf = try XCTUnwrap(WildEncounterMix.find(for: target, in: .Heartgold, habitat: .surf, locations: locations))
+        let land = try XCTUnwrap(WildEncounterMix.find(for: target, in: .Heartgold, habitat: .land, locations: locations))
+
+        XCTAssertEqual(tree.shares, [WildEncounterMix.Share(number: common, ratePercent: 80), WildEncounterMix.Share(number: target, ratePercent: 20)])
+        XCTAssertEqual(rock.shares, [WildEncounterMix.Share(number: rare, ratePercent: 90), WildEncounterMix.Share(number: target, ratePercent: 10)])
+        XCTAssertEqual(surf.shares, [WildEncounterMix.Share(number: fish, ratePercent: 95), WildEncounterMix.Share(number: target, ratePercent: 5)])
+        XCTAssertEqual(land.method, "Grass or cave")
+    }
+
     func test_sequence_matchesTheRates_andSpreadsThePokemonOut() {
         let mix = WildEncounterMix(area: "Route 30", method: "Grass or cave", shares: [WildEncounterMix.Share(number: common, ratePercent: 50),
                                                                                       WildEncounterMix.Share(number: target, ratePercent: 40),

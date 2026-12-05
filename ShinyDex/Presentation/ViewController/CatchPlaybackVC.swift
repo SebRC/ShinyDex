@@ -102,6 +102,9 @@ final class CatchPlaybackVC: UIViewController {
         let regular = OverworldSprites.makeRegularCompanionSheet(number: caughtStage?.number ?? caught.number,
                                                                  formId: caughtStage?.number == caught.number || caughtStage == nil ? caught.formId : nil, gender: caught.gender)
         let regulars = style == .gift ? [regular].compactMap { $0 } : makeWildSheets(regular: regular, caughtAs: caughtStage?.number ?? caught.number)
+        let sceneryArts = style == .surfing ? [OverworldSprites.makeSurfingSceneryArt(game: caught.game, scenery: findSceneryForStyle())]
+            : OverworldSprites.makeSceneryArts(game: caught.game, scenery: findSceneryForStyle())
+        let player = style == .surfing ? OverworldSprites.makeSurfingPlayerSheet(game: caught.game, isFemale: playback.isPlayerFemale) ?? playerSheet : playerSheet
         let burstSheets = makePhaseBurstSheets(reusing: regular, caughtAs: caughtStage?.number ?? caught.number)
         let phases = playback.settings.includesPhases ? playback.phases.enumerated().compactMap { index, phase -> CatchPlaybackView.Find? in
             guard let sheet = OverworldSprites.makeCompanionSheet(number: phase.caught.number, formId: phase.caught.formId, gender: phase.caught.gender) else { return nil }
@@ -110,20 +113,27 @@ final class CatchPlaybackVC: UIViewController {
                                           burst: burstSheets.indices.contains(index) ? burstSheets[index] : [])
         } : []
         let subtitle = [caught.game.displayName, caught.formattedCaughtDate].compactMap { $0 }.joined(separator: " · ")
-        return CatchPlaybackView(style: style, title: caught.pokemonName, subtitle: subtitle, recap: makeRecap(), badge: makeLuckBadge(), player: playerSheet, stages: stages,
+        return CatchPlaybackView(style: style, title: caught.pokemonName, subtitle: subtitle, recap: makeRecap(), badge: makeLuckBadge(), player: player, stages: stages,
                                  shinyBall: caught.isFailed ? nil : CatchPlaybackView.makeBallImage(named: caught.caughtBall),
                                  heldBallName: caught.isFailed ? nil : caught.caughtBall, regulars: regulars,
                                  encounters: playback.totalEncounters, gotAway: caught.isFailed, phases: phases,
-                                 sceneries: OverworldSprites.makeSceneryArts(game: caught.game, scenery: findSceneryForStyle()), weather: weather,
+                                 sceneries: sceneryArts, weather: weather,
                                  opponent: regular ?? OverworldSprites.makeRegularCompanionSheet(number: CatchPlaybackVC.fallbackOpponentNumber, formId: nil, gender: nil),
-                                 fishingPlayer: style == .fishing ? OverworldSprites.makeFishingPlayerSheet(game: caught.game, isFemale: playback.isPlayerFemale) : nil)
+                                 fishingPlayer: style == .fishing ? OverworldSprites.makeFishingPlayerSheet(game: caught.game, isFemale: playback.isPlayerFemale) : nil,
+                                 headbuttTree: sceneryArts.first.flatMap(OverworldSprites.findHeadbuttTree),
+                                 rock: style == .rockSmash ? OverworldSprites.makeRockSmashRockSheet(game: caught.game) : nil)
     }
 
     fileprivate static func findDefaultStyle(for playback: CatchPlayback) -> CatchPlaybackStyle {
         if playback.giftArea != nil && playback.encounterAreas.isEmpty {
             return .gift
         }
-        return playback.isCaughtByFishing ? .fishing : .run
+        switch playback.chosenAreaMethod {
+        case .headbutt: return .headbutt
+        case .rockSmash: return .rockSmash
+        case .surfing: return .surfing
+        default: return playback.isCaughtByFishing ? .fishing : .run
+        }
     }
 
     fileprivate func findSceneryForStyle() -> OverworldSprites.Scenery {
@@ -132,22 +142,25 @@ final class CatchPlaybackVC: UIViewController {
         case .gift:
             guard !OverworldSprites.giftSceneries.contains(scenery) else { return scenery }
             return OverworldSprites.findDefaultGiftScenery(for: playback.caught.game, giftArea: playback.giftArea)
-        case .fishing:
+        case .fishing, .surfing:
             let available = catchSceneries.filter { OverworldSprites.fishingSceneries.contains($0) }
             return available.contains(scenery) ? scenery : available.first ?? scenery
-        case .run, .rain:
+        case .rockSmash:
+            guard !catchSceneries.contains(scenery) else { return scenery }
+            return catchSceneries.contains(.cave) ? .cave : catchSceneries.first ?? .none
+        case .run, .rain, .headbutt:
             guard !catchSceneries.contains(scenery) else { return scenery }
             return catchSceneries.contains(.route) ? .route : catchSceneries.first ?? .none
         }
     }
 
     fileprivate func makePhaseBurstSheets(reusing regular: OverworldSheet?, caughtAs: Int) -> [[OverworldSheet]] {
-        guard style == .fishing else { return [] }
+        guard style.hasPhaseBursts else { return [] }
         var sheetsByNumber = [Int: OverworldSheet]()
         if let regular = regular {
             sheetsByNumber[caughtAs] = regular
         }
-        return playback.fishingPhaseBursts.map { burst in
+        return findPhaseBursts().map { burst in
             burst.compactMap { number in
                 if let known = sheetsByNumber[number] { return known }
                 let sheet = OverworldSprites.makeRegularCompanionSheet(number: number, formId: nil, gender: nil)
@@ -157,9 +170,30 @@ final class CatchPlaybackVC: UIViewController {
         }
     }
 
+    fileprivate func findWildEncounters() -> [Int] {
+        switch style {
+        case .fishing: return playback.fishingEncounters
+        case .headbutt: return playback.headbutt.encounters
+        case .rockSmash: return playback.rockSmash.encounters
+        case .surfing: return playback.surfing.encounters
+        case .run, .rain, .gift: return playback.routeEncounters
+        }
+    }
+
+    fileprivate func findPhaseBursts() -> [[Int]] {
+        switch style {
+        case .fishing: return playback.fishingPhaseBursts
+        case .headbutt: return playback.headbutt.phaseBursts
+        case .rockSmash: return playback.rockSmash.phaseBursts
+        case .surfing: return playback.surfing.phaseBursts
+        case .run, .rain, .gift: return []
+        }
+    }
+
     fileprivate func makeWildSheets(regular: OverworldSheet?, caughtAs: Int) -> [OverworldSheet] {
         let fallback = regular.map { [$0] } ?? []
-        let encounters = style == .fishing ? playback.fishingEncounters : playback.routeEncounters
+        let styleEncounters = findWildEncounters()
+        let encounters = styleEncounters.isEmpty ? playback.routeEncounters : styleEncounters
         guard !encounters.isEmpty else { return fallback }
         var sheetsByNumber = [Int: OverworldSheet]()
         if let regular = regular {

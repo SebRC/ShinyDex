@@ -94,6 +94,27 @@ enum OverworldSprites {
         return OverworldSheet(image: image, stepFrames: [0, 1, 2, 3], forwardFrame: 2, rodTips: [2: tips.raised, 3: tips.lineOut])
     }
 
+    static func makeSurfingPlayerSheet(game: Games, isFemale: Bool) -> OverworldSheet? {
+        let name = findPlayerStyle(of: game).map { "\($0)-\(isFemale ? "female" : "male")" }
+        guard let name = name, let image = UIImage(named: "player-\(name)-surfing")?.cgImage else { return nil }
+        return OverworldSheet(image: image, stepFrames: [0], forwardFrame: 0)
+    }
+
+    static func makeRockSmashRockSheet(game: Games) -> OverworldSheet? {
+        let rock: String?
+        switch findPlayerStyle(of: game) {
+        case "rubysapphire", "emerald": rock = "emerald"
+        case "diamondpearl", "platinum": rock = "platinum"
+        case let style: rock = style
+        }
+        guard let rock = rock, let image = UIImage(named: "rock-smash-\(rock)")?.cgImage else { return nil }
+        return OverworldSheet(image: image, stepFrames: [0], forwardFrame: 0)
+    }
+
+    static func findHeadbuttTree(in art: SceneryArt) -> UIImage? {
+        return art.treesAreBuildings ? UIImage(named: "tree-heartgoldsoulsilver") : art.trees.first ?? UIImage(named: "tree-heartgoldsoulsilver")
+    }
+
     fileprivate static let fishingRodTips: [String: (raised: CGPoint, lineOut: CGPoint)] = [
         "heartgoldsoulsilver-male": (CGPoint(x: 30, y: 12), CGPoint(x: 31, y: 21)),
         "heartgoldsoulsilver-female": (CGPoint(x: 29, y: 12), CGPoint(x: 30, y: 21)),
@@ -181,6 +202,36 @@ enum OverworldSprites {
 
         fileprivate var artName: String {
             return self == .fall ? "fall" : rawValue
+        }
+
+        fileprivate func makeSurfingArt() -> SceneryArt {
+            var art = makeArt()
+            let image = { (name: String) in UIImage(named: name) }
+            art.backdropParallax = 1
+            art.backdropDrift = 0
+            art.backdropBottomEdge = nil
+            art.backdropBottomEdgeFrames = []
+            art.pathTopEdge = nil
+            art.pathEdgeProps = []
+            art.belowPathFlows = false
+            switch self {
+            case .lakeside:
+                art.path = image("scenery-lake-deep")
+                art.belowPath = image("scenery-lake-deep")
+                art.belowPathRows = 2
+            case .beach:
+                art.path = image("scenery-beach-sea")
+                art.belowPath = image("scenery-beach-sea")
+                art.belowPathRows = 2
+            case .bridge:
+                art.path = image("scenery-lake-deep")
+                art.pathBottomEdge = image("scenery-edge-logs-top")
+                art.belowPath = image("scenery-bridge-logs")
+                art.belowPathRows = 4
+            default:
+                break
+            }
+            return art
         }
 
         fileprivate func makeArt() -> SceneryArt {
@@ -427,6 +478,13 @@ enum OverworldSprites {
     }
 
     static let fishingSceneries: [Scenery] = [.lakeside, .bridge, .beach]
+
+    static let surfingSceneries = fishingSceneries
+
+    static func makeSurfingSceneryArt(game: Games, scenery: Scenery) -> SceneryArt {
+        guard findSceneries(for: game).contains(scenery), surfingSceneries.contains(scenery) else { return makeSceneryArt(game: game, scenery: scenery) }
+        return scenery.makeSurfingArt()
+    }
 
     static let giftSceneries: [Scenery] = [.lab, .gameCorner, .briefcase]
 

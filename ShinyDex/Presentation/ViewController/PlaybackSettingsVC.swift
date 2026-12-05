@@ -97,7 +97,7 @@ final class PlaybackSettingsVC: UIViewController {
         }
         if !sceneries.isEmpty {
             addSection("Scenery", content: makeGrid(sceneries.map { scenery in
-                makeTile(title: scenery.title, sceneries: OverworldSprites.makeSceneryArts(game: settings.game, scenery: scenery), isSelected: scenery == settings.scenery) {
+                makeTile(title: scenery.title, sceneries: makeSceneryArts(for: scenery, in: settings.game), isSelected: scenery == settings.scenery) {
                     $0.scenery = scenery
                 }
             }))
@@ -146,15 +146,20 @@ final class PlaybackSettingsVC: UIViewController {
                               game: Games? = nil, pixelScale: CGFloat? = nil, isSelected: Bool, change: @escaping (inout PlaybackSettings) -> Void) -> UIView {
         let previewGame = game ?? settings.game
         let previewScenery = findSceneries(for: previewGame).contains(settings.scenery) ? settings.scenery : findSceneries(for: previewGame).first ?? .none
-        let previewSceneries = sceneries ?? Array(OverworldSprites.makeSceneryArts(game: previewGame, scenery: previewScenery).prefix(1))
+        let previewSceneries = sceneries ?? Array(makeSceneryArts(for: previewScenery, in: previewGame).prefix(1))
         let previewWeather = (weather ?? settings.weather) ?? previewSceneries.first?.weather ?? .clear
-        let player = OverworldSprites.makePlayerSheet(game: previewGame, isFemale: isPlayerFemale ?? settings.isPlayerFemale)
+        let player = makePlayerSheet(game: previewGame, isFemale: isPlayerFemale ?? settings.isPlayerFemale)
         let image = PlaybackPreview.makeImage(sceneries: previewSceneries, weather: previewWeather, player: player, size: findTileImageSize(),
                                              pixelScale: pixelScale ?? sceneryPreviewScale, traits: traitCollection)
         let tile = PlaybackOptionTile(title: title, image: image)
         tile.isSelected = isSelected
         tile.addAction(UIAction { [weak self] _ in self?.update(change) }, for: .touchUpInside)
         return tile
+    }
+
+    fileprivate func makePlayerSheet(game: Games, isFemale: Bool) -> OverworldSheet? {
+        guard settings.style == .surfing else { return OverworldSprites.makePlayerSheet(game: game, isFemale: isFemale) }
+        return OverworldSprites.makeSurfingPlayerSheet(game: game, isFemale: isFemale)
     }
 
     fileprivate func findTileImageSize() -> CGSize {
@@ -164,14 +169,12 @@ final class PlaybackSettingsVC: UIViewController {
     }
 
     fileprivate func makeStyleControl(selecting style: CatchPlaybackStyle) -> UIView {
-        let styles = CatchPlaybackStyle.allCases
-        let control = UISegmentedControl(items: styles.map { $0.title })
-        control.selectedSegmentIndex = styles.firstIndex(of: style) ?? 0
-        control.addAction(UIAction { [weak self, weak control] _ in
-            guard let control = control, styles.indices.contains(control.selectedSegmentIndex) else { return }
-            self?.update { $0.style = styles[control.selectedSegmentIndex] }
-        }, for: .valueChanged)
-        return control
+        let actions = CatchPlaybackStyle.allCases.map { option in
+            MenuCard.makeAction(title: option.title, subtitle: nil, isSelected: option == style) { [weak self] in
+                self?.update { $0.style = option }
+            }
+        }
+        return MenuCard.make(rows: [MenuCard.Row(title: "Replay", value: style.title, menu: UIMenu(children: actions))])
     }
 
     fileprivate func makePhasesControl() -> UIView {
@@ -188,7 +191,16 @@ final class PlaybackSettingsVC: UIViewController {
     fileprivate func findSceneries(for game: Games) -> [OverworldSprites.Scenery] {
         guard settings.style != .gift else { return OverworldSprites.giftSceneries }
         let sceneries = options.includesTour ? OverworldSprites.findSceneries(for: game) : OverworldSprites.findCatchSceneries(for: game)
-        return settings.style == .fishing ? sceneries.filter { OverworldSprites.fishingSceneries.contains($0) } : sceneries
+        switch settings.style {
+        case .fishing: return sceneries.filter { OverworldSprites.fishingSceneries.contains($0) }
+        case .surfing: return sceneries.filter { OverworldSprites.surfingSceneries.contains($0) }
+        default: return sceneries
+        }
+    }
+
+    fileprivate func makeSceneryArts(for scenery: OverworldSprites.Scenery, in game: Games) -> [OverworldSprites.SceneryArt] {
+        guard settings.style == .surfing else { return OverworldSprites.makeSceneryArts(game: game, scenery: scenery) }
+        return [OverworldSprites.makeSurfingSceneryArt(game: game, scenery: scenery)]
     }
 
     fileprivate func findChosenArea() -> EncounterArea? {
