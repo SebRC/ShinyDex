@@ -4,8 +4,13 @@ class LocationsOverviewTVC: UITableViewController {
     fileprivate struct Section {
         let title: String
         let footer: String?
-        let games: [LocationsOverview.GameSummary]
+        var games: [LocationsOverview.GameSummary] = []
+        var places: [HuntPlaces.Place] = []
         var tagsHuntingGame = true
+
+        var rowCount: Int {
+            return places.isEmpty ? games.count : places.count
+        }
     }
 
     fileprivate static let bestGameCount = 3
@@ -14,6 +19,7 @@ class LocationsOverviewTVC: UITableViewController {
     fileprivate let number: Int
     fileprivate let onHuntGameChanged: () -> Void
     fileprivate var overview: LocationsOverview?
+    fileprivate var huntPlaces: HuntPlaces?
     fileprivate var sections = [Section]()
 
     init(container: AppContainer, number: Int, onHuntGameChanged: @escaping () -> Void = {}) {
@@ -35,6 +41,7 @@ class LocationsOverviewTVC: UITableViewController {
         tableView.rowHeight = UITableView.automaticDimension
         tableView.estimatedRowHeight = 72
         tableView.register(GameLocationCell.self, forCellReuseIdentifier: GameLocationCell.reuseIdentifier)
+        tableView.register(HuntPlaceCell.self, forCellReuseIdentifier: HuntPlaceCell.reuseIdentifier)
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -44,6 +51,7 @@ class LocationsOverviewTVC: UITableViewController {
 
     fileprivate func reload() {
         overview = container.getLocationsOverview.handle(GetLocationsOverviewQuery(number: number))
+        huntPlaces = container.getHuntPlaces.handle(GetHuntPlacesQuery(number: number))
         title = overview.map { "Where to find \($0.pokemonName)" } ?? "Locations"
         sections = makeSections()
         tableView.reloadData()
@@ -56,7 +64,10 @@ class LocationsOverviewTVC: UITableViewController {
             sections.append(Section(title: "Your hunt game", footer: nil, games: [huntingGame], tagsHuntingGame: false))
         }
         let bestGames = Array(overview.bestGames.prefix(LocationsOverviewTVC.bestGameCount))
-        if !bestGames.isEmpty {
+        if let huntPlaces = huntPlaces, !huntPlaces.places.isEmpty {
+            sections.append(Section(title: "Where to hunt", footer: LocationsOverviewTVC.makeHuntPlacesFooter(for: huntPlaces), places: huntPlaces.places))
+        }
+        else if !bestGames.isEmpty {
             sections.append(Section(title: "Best odds", footer: "Rates are per encounter, with the lead technique that helps most.", games: bestGames))
         }
         let generations = Dictionary(grouping: overview.games) { $0.generation }
@@ -66,6 +77,18 @@ class LocationsOverviewTVC: UITableViewController {
         return sections
     }
 
+    fileprivate static func makeHuntPlacesFooter(for huntPlaces: HuntPlaces) -> String {
+        let games: String
+        if huntPlaces.isLimitedToOwnedGames {
+            games = "in the games in your save files and hunting scope."
+        }
+        else {
+            games = huntPlaces.hasOwnedGames ? "in your hunting scope, as your save files' games have no wild spots for it." : "in your hunting scope."
+        }
+        let odds = huntPlaces.isFullOdds ? "Full odds." : "Odds use the Shiny Charm, and Chain Fishing for rods where the game has it."
+        return "Ranked by the average encounters to see this shiny, \(games) \(odds)"
+    }
+
     // MARK: Table
 
     override func numberOfSections(in tableView: UITableView) -> Int {
@@ -73,7 +96,7 @@ class LocationsOverviewTVC: UITableViewController {
     }
 
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        return sections[section].games.count
+        return sections[section].rowCount
     }
 
     override func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
@@ -87,6 +110,11 @@ class LocationsOverviewTVC: UITableViewController {
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: GameLocationCell.reuseIdentifier, for: indexPath) as! GameLocationCell
         let section = sections[indexPath.section]
+        if let place = section.places[safe: indexPath.row] {
+            let cell = tableView.dequeueReusableCell(withIdentifier: HuntPlaceCell.reuseIdentifier, for: indexPath) as! HuntPlaceCell
+            cell.configure(place: place)
+            return cell
+        }
         let summary = section.games[indexPath.row]
         cell.configure(summary: summary, isHuntingGame: section.tagsHuntingGame && summary.game == overview?.huntingGame)
         return cell
@@ -94,11 +122,87 @@ class LocationsOverviewTVC: UITableViewController {
 
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
+        if let place = sections[indexPath.section].places[safe: indexPath.row] {
+            openArea(of: place)
+            return
+        }
         let game = sections[indexPath.section].games[indexPath.row].game
         let locations = LocationsTVC(container: container, number: number, game: game) { [weak self] in
             self?.onHuntGameChanged()
         }
         navigationController?.pushViewController(locations, animated: true)
+    }
+
+    fileprivate func openArea(of place: HuntPlaces.Place) {
+        guard let area = LocationNeighboursTVC(container: container, number: number, game: place.game, area: place.area, method: place.method,
+                                               condition: place.condition, technique: place.technique?.technique) else { return }
+        navigationController?.pushViewController(area, animated: true)
+    }
+}
+
+fileprivate class HuntPlaceCell: UITableViewCell {
+    static let reuseIdentifier = "huntPlaceCell"
+    static let iconSize: CGFloat = 44
+
+    fileprivate let iconImageView = UIImageView()
+    fileprivate let gameLabel = UILabel(style: .body, weight: .semibold, color: Color.textPrimary)
+    fileprivate let placeLabel = UILabel(style: .subheadline, color: Color.textSecondary, lines: 0)
+    fileprivate let setupLabel = UILabel(style: .subheadline, weight: .semibold, color: Color.accent, lines: 0)
+    fileprivate let oddsLabel = UILabel(style: .footnote, color: Color.textTertiary, lines: 0)
+    fileprivate let encountersLabel = UILabel(style: .title3, weight: .bold, color: Color.textPrimary)
+    fileprivate let encountersCaptionLabel = UILabel(style: .caption2, weight: .semibold, color: Color.textTertiary)
+
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+        super.init(style: style, reuseIdentifier: reuseIdentifier)
+        backgroundColor = Color.surface
+        let selectedBackground = UIView()
+        selectedBackground.backgroundColor = Color.surfaceRaised
+        selectedBackgroundView = selectedBackground
+        accessoryType = .disclosureIndicator
+
+        iconImageView.contentMode = .scaleAspectFit
+        iconImageView.layer.magnificationFilter = .nearest
+        encountersLabel.font = UIFont.make(.title3, weight: .bold, monospacedDigits: true)
+        encountersLabel.textAlignment = .right
+        encountersCaptionLabel.text = "ENCOUNTERS"
+        encountersCaptionLabel.textAlignment = .right
+        for label in [encountersLabel, encountersCaptionLabel] {
+            label.setContentHuggingPriority(.required, for: .horizontal)
+            label.setContentCompressionResistancePriority(.required, for: .horizontal)
+        }
+
+        let labels = UIStackView(arrangedSubviews: [gameLabel, placeLabel, setupLabel, oddsLabel])
+        labels.axis = .vertical
+        labels.spacing = 2
+        let encounters = UIStackView(arrangedSubviews: [encountersLabel, encountersCaptionLabel])
+        encounters.axis = .vertical
+        encounters.alignment = .trailing
+        let row = UIStackView(arrangedSubviews: [iconImageView, labels, encounters])
+        row.spacing = Spacing.medium
+        row.alignment = .center
+        contentView.addAutoLayoutSubviews(row)
+        row.pinEdges(to: contentView, insets: UIEdgeInsets(top: Spacing.medium, left: Spacing.large, bottom: Spacing.medium, right: Spacing.small))
+        NSLayoutConstraint.activate([
+            iconImageView.widthAnchor.constraint(equalToConstant: HuntPlaceCell.iconSize),
+            iconImageView.heightAnchor.constraint(equalToConstant: HuntPlaceCell.iconSize)
+        ])
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    func configure(place: HuntPlaces.Place) {
+        let text = ShinyExpectationText(expectation: place.expectation)
+        iconImageView.image = place.game.makeIcon(side: HuntPlaceCell.iconSize)
+        gameLabel.text = place.game.displayName
+        placeLabel.text = "\(place.area) · \(place.method)"
+        let technique = place.technique.map { option in [option.technique.title, option.leadLevel.map { "Lv. \($0) lead" }].compactMap { $0 }.joined(separator: ", ") }
+        setupLabel.text = [place.condition ?? "Any Time", technique].compactMap { $0 }.joined(separator: " · ")
+        oddsLabel.text = "\(text.share) · \(text.odds) · \(text.phases) phases"
+        encountersLabel.text = text.encounters
+        accessibilityLabel = [place.game.displayName, place.area, place.method, setupLabel.text, oddsLabel.text, "about \(place.expectation.expectedEncounters) encounters"]
+            .compactMap { $0 }.joined(separator: ", ")
     }
 }
 

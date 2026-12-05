@@ -7,6 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		E70B52605F3215667BC6CEAF /* ShinyExpectationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81CB2BE1FE3B32A1091681A8 /* ShinyExpectationTests.swift */; };
+		2AEC4E9D302A2108DBCDA1DA /* ShinyExpectationText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 957D3874CF9D840176595F5F /* ShinyExpectationText.swift */; };
+		B20F8DD88EFFA587719D3A52 /* GetHuntPlaces.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39C4A5B0D53667A424551759 /* GetHuntPlaces.swift */; };
+		A32371DE91391EBEBDA6F7CF /* ShinyExpectationFinder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48C3D41405F0D93C8BBCC61A /* ShinyExpectationFinder.swift */; };
+		A5327AFA033DD0679AA65D40 /* ShinyExpectation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FA77022E12C4A451D416E7B /* ShinyExpectation.swift */; };
 		3EA5209EB996E38A37B23FB2 /* MenuCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3FA28399793BC87B2572691 /* MenuCard.swift */; };
 		62AC7F3CB4802759599B6250 /* EncounterArea.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AA9E1E98EEFCC464C911ABD /* EncounterArea.swift */; };
 		4BB297EFCDCF92C3EFFFEE92 /* PlaybackFishingTackleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 627BCB28A5F72EA0BCB29B95 /* PlaybackFishingTackleView.swift */; };
@@ -587,6 +592,11 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		81CB2BE1FE3B32A1091681A8 /* ShinyExpectationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShinyExpectationTests.swift; sourceTree = "<group>"; };
+		957D3874CF9D840176595F5F /* ShinyExpectationText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShinyExpectationText.swift; sourceTree = "<group>"; };
+		39C4A5B0D53667A424551759 /* GetHuntPlaces.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetHuntPlaces.swift; sourceTree = "<group>"; };
+		48C3D41405F0D93C8BBCC61A /* ShinyExpectationFinder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShinyExpectationFinder.swift; sourceTree = "<group>"; };
+		4FA77022E12C4A451D416E7B /* ShinyExpectation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShinyExpectation.swift; sourceTree = "<group>"; };
 		E3FA28399793BC87B2572691 /* MenuCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuCard.swift; sourceTree = "<group>"; };
 		1AA9E1E98EEFCC464C911ABD /* EncounterArea.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EncounterArea.swift; sourceTree = "<group>"; };
 		627BCB28A5F72EA0BCB29B95 /* PlaybackFishingTackleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackFishingTackleView.swift; sourceTree = "<group>"; };
@@ -1415,6 +1425,8 @@
 				B20200000000000000000005 /* GetPokemonLocations.swift */,
 				B29700000000000000A10001 /* GetLocationNeighbours.swift */,
 				1AA9E1E98EEFCC464C911ABD /* EncounterArea.swift */,
+				39C4A5B0D53667A424551759 /* GetHuntPlaces.swift */,
+				48C3D41405F0D93C8BBCC61A /* ShinyExpectationFinder.swift */,
 			);
 			path = Locations;
 			sourceTree = "<group>";
@@ -1424,6 +1436,7 @@
 			children = (
 				B20200000000000000000001 /* PokemonLocations.swift */,
 				1906039C57ABEFF609453D73 /* WildEncounterMix.swift */,
+				4FA77022E12C4A451D416E7B /* ShinyExpectation.swift */,
 				B29700000000000000D10001 /* EncounterCondition.swift */,
 			);
 			path = Location;
@@ -1885,6 +1898,7 @@
 				0C9C370A546E449E3F5222BE /* HuntHandlerTests.swift */,
 				5E4791FBB126AD2D6201BFBB /* CatchHandlerTests.swift */,
 				CDC1885D18ECCC5CC4E5826C /* WildEncounterMixTests.swift */,
+				81CB2BE1FE3B32A1091681A8 /* ShinyExpectationTests.swift */,
 				84632A60B3AAC40CC10A4204 /* PhaseTimelineTests.swift */,
 				B1A5309A0000000000000003 /* PhaseBurstTests.swift */,
 				B1A5311A0000000000000001 /* ScopedCatchListTests.swift */,
@@ -2140,6 +2154,7 @@
 				B19100000000000000000001 /* HuntLuckText.swift */,
 				B28100000000000000000101 /* CatchLuckText.swift */,
 				B28600000000000000000D01 /* HuntSuggestionText.swift */,
+				957D3874CF9D840176595F5F /* ShinyExpectationText.swift */,
 				C4A1A0000000000000000003 /* HuntCounterText.swift */,
 				F0A1B2000000000000000101 /* FormPicker.swift */,
 				F0A1B2000000000000000007 /* PokemonSprites.swift */,
@@ -2611,6 +2626,7 @@
 				CAA975314595A527C863132D /* HuntHandlerTests.swift in Sources */,
 				9822C69A72301A237CECF56C /* CatchHandlerTests.swift in Sources */,
 				6685447A19A68356CFF7F5E0 /* WildEncounterMixTests.swift in Sources */,
+				E70B52605F3215667BC6CEAF /* ShinyExpectationTests.swift in Sources */,
 				AF6A215EEA4125B8584B86D7 /* PhaseTimelineTests.swift in Sources */,
 				B1A5309A0000000000000004 /* PhaseBurstTests.swift in Sources */,
 				B1A5311A0000000000000002 /* ScopedCatchListTests.swift in Sources */,
@@ -2730,6 +2746,7 @@
 				B20200000000000000000004 /* PokemonLocationsLoader.swift in Sources */,
 				B20200000000000000000002 /* PokemonLocations.swift in Sources */,
 				D5E0CDC0ECD4A6A2670F4D66 /* WildEncounterMix.swift in Sources */,
+				A5327AFA033DD0679AA65D40 /* ShinyExpectation.swift in Sources */,
 				B17600000000000000000006 /* GetGameChoices.swift in Sources */,
 				B17600000000000000000004 /* GameAvailabilityLoader.swift in Sources */,
 				B17600000000000000000002 /* GameAvailability.swift in Sources */,
@@ -2755,6 +2772,7 @@
 				B19100000000000000000002 /* HuntLuckText.swift in Sources */,
 				B28100000000000000000102 /* CatchLuckText.swift in Sources */,
 				B28600000000000000000D02 /* HuntSuggestionText.swift in Sources */,
+				2AEC4E9D302A2108DBCDA1DA /* ShinyExpectationText.swift in Sources */,
 				B19000000000000000000004 /* HuntingCalendarView.swift in Sources */,
 				B19000000000000000000002 /* HuntingDayStreaks.swift in Sources */,
 				B18900000000000000000008 /* YearInReviewVC.swift in Sources */,
@@ -3068,6 +3086,8 @@
 				B29700000000000000B10002 /* LocationNeighboursTVC.swift in Sources */,
 				B29700000000000000A10002 /* GetLocationNeighbours.swift in Sources */,
 				62AC7F3CB4802759599B6250 /* EncounterArea.swift in Sources */,
+				B20F8DD88EFFA587719D3A52 /* GetHuntPlaces.swift in Sources */,
+				A32371DE91391EBEBDA6F7CF /* ShinyExpectationFinder.swift in Sources */,
 				B29700000000000000D10002 /* EncounterCondition.swift in Sources */,
 				B29500000000000000B60002 /* SafariLeadControls.swift in Sources */,
 				B29500000000000000D20002 /* SafariLead.swift in Sources */,
