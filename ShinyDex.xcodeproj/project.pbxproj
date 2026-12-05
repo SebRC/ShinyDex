@@ -14,6 +14,7 @@
 		D5E0CDC0ECD4A6A2670F4D66 /* WildEncounterMix.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1906039C57ABEFF609453D73 /* WildEncounterMix.swift */; };
 		AF6A215EEA4125B8584B86D7 /* PhaseTimelineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84632A60B3AAC40CC10A4204 /* PhaseTimelineTests.swift */; };
 		B1A5309A0000000000000004 /* PhaseBurstTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1A5309A0000000000000003 /* PhaseBurstTests.swift */; };
+		B1A5311A0000000000000002 /* ScopedCatchListTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1A5311A0000000000000001 /* ScopedCatchListTests.swift */; };
 		F3A706FAA8ED1524DE05A392 /* PhaseTimeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEAFF9F2F4FB94C7ED32DBEB /* PhaseTimeline.swift */; };
 		B1A5309A0000000000000002 /* PhaseBurst.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1A5309A0000000000000001 /* PhaseBurst.swift */; };
 		DECEF6094033924B7BEEB138 /* HuntingScopeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFF984E8026AE2B09CB1C40D /* HuntingScopeTests.swift */; };
@@ -591,6 +592,7 @@
 		1906039C57ABEFF609453D73 /* WildEncounterMix.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WildEncounterMix.swift; sourceTree = "<group>"; };
 		84632A60B3AAC40CC10A4204 /* PhaseTimelineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhaseTimelineTests.swift; sourceTree = "<group>"; };
 		B1A5309A0000000000000003 /* PhaseBurstTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhaseBurstTests.swift; sourceTree = "<group>"; };
+		B1A5311A0000000000000001 /* ScopedCatchListTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScopedCatchListTests.swift; sourceTree = "<group>"; };
 		CEAFF9F2F4FB94C7ED32DBEB /* PhaseTimeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhaseTimeline.swift; sourceTree = "<group>"; };
 		B1A5309A0000000000000001 /* PhaseBurst.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhaseBurst.swift; sourceTree = "<group>"; };
 		CFF984E8026AE2B09CB1C40D /* HuntingScopeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HuntingScopeTests.swift; sourceTree = "<group>"; };
@@ -1879,6 +1881,7 @@
 				CDC1885D18ECCC5CC4E5826C /* WildEncounterMixTests.swift */,
 				84632A60B3AAC40CC10A4204 /* PhaseTimelineTests.swift */,
 				B1A5309A0000000000000003 /* PhaseBurstTests.swift */,
+				B1A5311A0000000000000001 /* ScopedCatchListTests.swift */,
 				B29500000000000000C10001 /* SafariZoneTests.swift */,
 				B29700000000000000C10001 /* LocationNeighboursTests.swift */,
 				B28700000000000000000D01 /* CatchReportTests.swift */,
@@ -2603,6 +2606,7 @@
 				6685447A19A68356CFF7F5E0 /* WildEncounterMixTests.swift in Sources */,
 				AF6A215EEA4125B8584B86D7 /* PhaseTimelineTests.swift in Sources */,
 				B1A5309A0000000000000004 /* PhaseBurstTests.swift in Sources */,
+				B1A5311A0000000000000002 /* ScopedCatchListTests.swift in Sources */,
 				B29500000000000000C10002 /* SafariZoneTests.swift in Sources */,
 				B29700000000000000C10002 /* LocationNeighboursTests.swift in Sources */,
 				B28700000000000000000D02 /* CatchReportTests.swift in Sources */,

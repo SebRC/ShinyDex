@@ -111,7 +111,7 @@ final class AppContainer {
 
     // MARK: Catches
 
-    var getCatches: GetCatchesHandler { GetCatchesHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, forms: forms, genders: genders) }
+    var getCatches: GetCatchesHandler { GetCatchesHandler(catchRepository: scopedCatchRepository, pokemonRepository: pokemonRepository, forms: forms, genders: genders) }
     var getCatchDetails: GetCatchDetailsHandler { GetCatchDetailsHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, evolutions: evolutions, forms: forms, abilities: abilities, makeLearnsets: { [unowned self] in self.learnsets }, genders: genders) }
     var getCatchStatistics: GetCatchStatisticsHandler { GetCatchStatisticsHandler(catchRepository: scopedCatchRepository, pokemonRepository: pokemonRepository, ledgerRepository: encounterLedgerRepository, yearlyGoalRepository: yearlyGoalRepository, dailyEncountersRepository: dailyEncountersRepository, forms: forms, genders: genders) }
     var getBallNames: GetBallNamesHandler { GetBallNamesHandler(resourceLoader: resourceLoader) }
@@ -166,7 +166,7 @@ final class AppContainer {
     var createTeam: CreateTeamHandler { CreateTeamHandler(teamRepository: teamRepository) }
     var updateTeam: UpdateTeamHandler { UpdateTeamHandler(teamRepository: teamRepository) }
     var deleteTeam: DeleteTeamHandler { DeleteTeamHandler(teamRepository: teamRepository) }
-    var rankByStat: RankByStatHandler { RankByStatHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, forms: forms, baseStats: baseStats) }
+    var rankByStat: RankByStatHandler { RankByStatHandler(catchRepository: scopedCatchRepository, pokemonRepository: pokemonRepository, forms: forms, baseStats: baseStats) }
 
     // MARK: Achievements
 
@@ -188,8 +188,8 @@ final class AppContainer {
 
     // MARK: Progress
 
-    var getYearInReview: GetYearInReviewHandler { GetYearInReviewHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, yearlyGoalRepository: yearlyGoalRepository, dailyEncountersRepository: dailyEncountersRepository, forms: forms) }
-    var getYearComparison: GetYearComparisonHandler { GetYearComparisonHandler(catchRepository: catchRepository, dailyEncountersRepository: dailyEncountersRepository) }
+    var getYearInReview: GetYearInReviewHandler { GetYearInReviewHandler(catchRepository: scopedCatchRepository, pokemonRepository: pokemonRepository, yearlyGoalRepository: yearlyGoalRepository, dailyEncountersRepository: dailyEncountersRepository, forms: forms) }
+    var getYearComparison: GetYearComparisonHandler { GetYearComparisonHandler(catchRepository: scopedCatchRepository, dailyEncountersRepository: dailyEncountersRepository) }
     var getEncounterHistory: GetEncounterHistoryHandler { GetEncounterHistoryHandler(dailyEncountersRepository: dailyEncountersRepository, catchRepository: catchRepository) }
     var getEncounterDay: GetEncounterDayHandler { GetEncounterDayHandler(dailyEncountersRepository: dailyEncountersRepository, pokemonRepository: pokemonRepository, catchRepository: catchRepository, forms: forms) }
     var setYearlyGoal: SetYearlyGoalHandler { SetYearlyGoalHandler(yearlyGoalRepository: yearlyGoalRepository) }
