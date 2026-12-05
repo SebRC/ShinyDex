@@ -36,6 +36,7 @@ struct SaveFileDetails: Equatable {
     let living: [CatchSummary]
     let caughtHere: [CatchSummary]
     let journeys: [LinkedJourney]
+    var moveChoices: [CatchID: [SaveFileSummary]] = [:]
 }
 
 struct CatchWhereabouts: Equatable {
@@ -79,6 +80,12 @@ struct SaveFileSummaries {
 
     func findSummary(of id: UUID?) -> SaveFileSummary? {
         return id.flatMap { id in saveFiles.first { $0.id == id } }.map(makeSummary)
+    }
+
+    func makeMoveChoices(for caught: Catch) -> [SaveFileSummary] {
+        let home = log.findHome(of: caught.id)
+        let sourceGame = saveFiles.first { $0.id == home }?.game ?? caught.game
+        return makeSortedSummaries(of: saveFiles.filter { $0.id != home && TransferRules.canMove(number: caught.number, from: sourceGame, to: $0.game) })
     }
 
     func makeSortedSummaries(of files: [SaveFile]) -> [SaveFileSummary] {

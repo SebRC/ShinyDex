@@ -15,12 +15,15 @@ final class SaveFileTVC: UITableViewController {
     fileprivate var progress: SaveFileProgress?
     fileprivate var sections = [Section]()
     fileprivate let favouriteButton = UIBarButtonItem()
+    fileprivate var home: SaveFileHomeView?
+    fileprivate var arrivingCatchId: CatchID?
 
-    init?(container: AppContainer, saveFileId: SaveFileID) {
+    init?(container: AppContainer, saveFileId: SaveFileID, arrivingCatchId: CatchID? = nil) {
         guard let details = container.getSaveFileDetails.handle(GetSaveFileDetailsQuery(saveFileId: saveFileId)) else { return nil }
         self.container = container
         self.saveFileId = saveFileId
         self.details = details
+        self.arrivingCatchId = arrivingCatchId
         super.init(style: .insetGrouped)
     }
 
@@ -48,17 +51,23 @@ final class SaveFileTVC: UITableViewController {
     }
 
     fileprivate func reload() {
-        guard let updated = container.getSaveFileDetails.handle(GetSaveFileDetailsQuery(saveFileId: saveFileId)) else {
+        guard refreshContent() else {
             navigationController?.popViewController(animated: true)
             return
         }
+        tableView.tableHeaderView = makeHeader()
+        arrivingCatchId = nil
+    }
+
+    fileprivate func refreshContent() -> Bool {
+        guard let updated = container.getSaveFileDetails.handle(GetSaveFileDetailsQuery(saveFileId: saveFileId)) else { return false }
         details = updated
         progress = container.getSaveFileProgress.handle(GetSaveFileProgressQuery(saveFileId: saveFileId)).flatMap { $0.isEmpty ? nil : $0 }
         title = details.summary.title
         updateFavouriteButton()
         sections = (progress == nil ? [] : [.progress]) + [.living, .caughtHere] + (details.journeys.isEmpty ? [] : [.journeys]) + [.delete]
-        tableView.tableHeaderView = makeHeader()
         tableView.reloadData()
+        return true
     }
 
     fileprivate func makeHeader() -> UIView {
@@ -82,10 +91,15 @@ final class SaveFileTVC: UITableViewController {
         stack.axis = .vertical
         stack.spacing = Spacing.medium
         let residents = summary.game.hasOverworldSprites ? details.living.compactMap(makeResident) : []
+        home = nil
         if !residents.isEmpty {
-            let home = SaveFileHomeView(residents: residents)
+            let home = SaveFileHomeView(residents: residents, arrivingId: arrivingCatchId)
             home.heightAnchor.constraint(equalToConstant: SaveFileHomeView.height).isActive = true
+            home.onMove = { [weak self] catchId in
+                self?.showMoveChoices(for: catchId)
+            }
             stack.addArrangedSubview(home)
+            self.home = home
         }
         let header = UIView()
         header.addAutoLayoutSubviews(stack)
@@ -106,7 +120,63 @@ final class SaveFileTVC: UITableViewController {
 
     fileprivate func makeResident(from caught: CatchSummary) -> SaveFileHomeView.Resident? {
         guard let sheet = OverworldSprites.makeCompanionSheet(number: caught.number, formId: caught.formId, gender: caught.gender) else { return nil }
-        return SaveFileHomeView.Resident(sheet: sheet, ball: CatchPlaybackView.makeBallImage(named: caught.caughtBall))
+        return SaveFileHomeView.Resident(id: caught.id, sheet: sheet, ball: CatchPlaybackView.makeBallImage(named: caught.caughtBall))
+    }
+
+    // MARK: Moving
+
+    fileprivate func findLiving(_ catchId: CatchID) -> CatchSummary? {
+        return details.living.first { $0.id == catchId }
+    }
+
+    fileprivate func showMoveChoices(for catchId: CatchID) {
+        guard let caught = findLiving(catchId) else { return }
+        let name = caught.nickname ?? caught.pokemonName
+        let choices = details.moveChoices[catchId] ?? []
+        guard !choices.isEmpty else {
+            let alert = UIAlertController(title: "Nowhere to Move \(name)",
+                                          message: "\(name) can only move to save files of games its generation can reach. Add one to your collection first.",
+                                          preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "OK", style: .cancel))
+            present(alert, animated: true)
+            return
+        }
+        let sheet = UIAlertController(title: "Move \(name)", message: "It keeps where it was caught and its history.", preferredStyle: .actionSheet)
+        for choice in choices {
+            sheet.addAction(UIAlertAction(title: choice.titleWithGame, style: .default) { [weak self] _ in
+                self?.move(catchId, to: choice)
+            })
+        }
+        sheet.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        sheet.popoverPresentationController?.sourceView = home ?? view
+        present(sheet, animated: true)
+    }
+
+    fileprivate func makeMoveMenu(for caught: CatchSummary) -> UIMenu {
+        let choices = details.moveChoices[caught.id] ?? []
+        let moves = choices.map { choice in
+            UIAction(title: choice.titleWithGame, image: choice.game.icon) { [weak self] _ in
+                self?.move(caught.id, to: choice)
+            }
+        }
+        return UIMenu(title: "Move To", image: UIImage(systemName: "arrow.left.arrow.right"), children: moves)
+    }
+
+    fileprivate func move(_ catchId: CatchID, to destination: SaveFileSummary) {
+        container.moveCatch.handle(MoveCatchCommand(catchId: catchId, saveFileId: destination.id))
+        Haptics.playSuccess()
+        AchievementAnnouncer.announceNewUnlocks(using: container)
+        _ = refreshContent()
+        let openDestination = { [weak self] in
+            guard let self = self, let destinationVC = SaveFileTVC(container: self.container, saveFileId: destination.id, arrivingCatchId: catchId) else { return }
+            self.navigationController?.pushViewController(destinationVC, animated: true)
+        }
+        guard let home = home else {
+            openDestination()
+            return
+        }
+        tableView.setContentOffset(CGPoint(x: 0, y: -tableView.adjustedContentInset.top), animated: true)
+        home.walkOut(catchId, completion: openDestination)
     }
 
     // MARK: Table view
@@ -170,7 +240,7 @@ final class SaveFileTVC: UITableViewController {
         case .progress:
             break
         case .living:
-            cell.textLabel?.text = "Move shinies here from their catch page."
+            cell.textLabel?.text = "Move shinies here from another save file or their catch page."
             cell.textLabel?.textColor = Color.textTertiary
             cell.selectionStyle = .none
         case .caughtHere:
@@ -208,6 +278,13 @@ final class SaveFileTVC: UITableViewController {
             }
         default:
             break
+        }
+    }
+
+    override func tableView(_ tableView: UITableView, contextMenuConfigurationForRowAt indexPath: IndexPath, point: CGPoint) -> UIContextMenuConfiguration? {
+        guard sections[indexPath.section] == .living, let caught = findCatch(at: indexPath), details.moveChoices[caught.id]?.isEmpty == false else { return nil }
+        return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
+            self?.makeMoveMenu(for: caught)
         }
     }
 

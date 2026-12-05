@@ -26,8 +26,9 @@ final class MoveCatchHandler {
     func handle(_ command: MoveCatchCommand) {
         let catchId = command.catchId.rawValue
         let saveFileId = command.saveFileId.rawValue
-        guard let caught = catchRepository.get(id: catchId), !caught.isFailed,
-              saveFileRepository.getAll().contains(where: { $0.id == saveFileId }), findLog().findHome(of: catchId) != saveFileId else { return }
+        guard let caught = catchRepository.get(id: catchId), !caught.isFailed else { return }
+        let summaries = SaveFileSummaries(saveFiles: saveFileRepository.getAll(), placements: catchPlacementRepository.getAll(), catches: [caught])
+        guard summaries.makeMoveChoices(for: caught).contains(where: { $0.id == command.saveFileId }) else { return }
         catchPlacementRepository.save(CatchPlacement(catchId: catchId, saveFileId: saveFileId, kind: .moved, date: makeCurrentDate()))
     }
 

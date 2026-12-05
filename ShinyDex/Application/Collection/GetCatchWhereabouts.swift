@@ -28,6 +28,6 @@ final class GetCatchWhereaboutsHandler {
                                 home: summaries.findSummary(of: home),
                                 history: history,
                                 saveFiles: summaries.makeSortedSummaries(of: saveFiles),
-                                moveChoices: summaries.makeSortedSummaries(of: saveFiles.filter { $0.id != home }))
+                                moveChoices: summaries.makeMoveChoices(for: caught))
     }
 }

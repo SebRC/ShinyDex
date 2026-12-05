@@ -31,6 +31,7 @@
 		7071A9C4600D0CA6D04B6956 /* SaveFile+Display.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16ECDE89E3BBB64E304D7711 /* SaveFile+Display.swift */; };
 		84F7CFBB2AC98340B7086FF2 /* SaveFileProgress+Display.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3D107A91E5637527E4A98E3 /* SaveFileProgress+Display.swift */; };
 		E4AB32BE3750365DC61B2548 /* SaveFileTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DA2907F5177EA6B523D248E /* SaveFileTests.swift */; };
+		49C29F0D22EF46CD8151F9D4 /* TransferRulesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C607262FB8540B09821929B /* TransferRulesTests.swift */; };
 		46BA49F9288CD9C116653A20 /* SaveFileProgressTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D557BA98FFFA51E93826C573 /* SaveFileProgressTests.swift */; };
 		701D4EEB28DCE068C2B3A220 /* CoreDataSaveFileRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63E4CF3F06531A4F2753F2F2 /* CoreDataSaveFileRepository.swift */; };
 		AB7CEAA1225F962E94C39C49 /* LinkJourneyToSaveFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8B52BCD4B7826A7D11D54A1 /* LinkJourneyToSaveFile.swift */; };
@@ -48,6 +49,7 @@
 		55CCEB52003389169725C559 /* SaveFileDTOs.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE89EE1A173635698DF9EF99 /* SaveFileDTOs.swift */; };
 		9B1904CF43CB22CE1879825A /* SaveFileRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = D241A0AB6E8D8264D9930FA0 /* SaveFileRepository.swift */; };
 		C3EC5AA585113DD7407E3F95 /* CatchPlacement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DCBA1912A61C5A9C99990C6 /* CatchPlacement.swift */; };
+		6EA4F252A3494F6CBC268288 /* TransferRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 484A3A1349844EA8BEC2E8F4 /* TransferRules.swift */; };
 		CD916AB630CEA6B84726D054 /* Milestones.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81AE222B42459A20C4411CD2 /* Milestones.swift */; };
 		787CA767B9B25E739EDE1CBC /* SaveFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = D26445955F493653BC48EDC8 /* SaveFile.swift */; };
 		B29900000000000000A10002 /* PreferredCatchBall.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29900000000000000A10001 /* PreferredCatchBall.swift */; };
@@ -609,6 +611,7 @@
 		16ECDE89E3BBB64E304D7711 /* SaveFile+Display.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SaveFile+Display.swift"; sourceTree = "<group>"; };
 		D3D107A91E5637527E4A98E3 /* SaveFileProgress+Display.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SaveFileProgress+Display.swift"; sourceTree = "<group>"; };
 		5DA2907F5177EA6B523D248E /* SaveFileTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveFileTests.swift; sourceTree = "<group>"; };
+		2C607262FB8540B09821929B /* TransferRulesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferRulesTests.swift; sourceTree = "<group>"; };
 		D557BA98FFFA51E93826C573 /* SaveFileProgressTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveFileProgressTests.swift; sourceTree = "<group>"; };
 		63E4CF3F06531A4F2753F2F2 /* CoreDataSaveFileRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreDataSaveFileRepository.swift; sourceTree = "<group>"; };
 		D8B52BCD4B7826A7D11D54A1 /* LinkJourneyToSaveFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkJourneyToSaveFile.swift; sourceTree = "<group>"; };
@@ -626,6 +629,7 @@
 		FE89EE1A173635698DF9EF99 /* SaveFileDTOs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveFileDTOs.swift; sourceTree = "<group>"; };
 		D241A0AB6E8D8264D9930FA0 /* SaveFileRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveFileRepository.swift; sourceTree = "<group>"; };
 		7DCBA1912A61C5A9C99990C6 /* CatchPlacement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatchPlacement.swift; sourceTree = "<group>"; };
+		484A3A1349844EA8BEC2E8F4 /* TransferRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferRules.swift; sourceTree = "<group>"; };
 		81AE222B42459A20C4411CD2 /* Milestones.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Milestones.swift; sourceTree = "<group>"; };
 		D26445955F493653BC48EDC8 /* SaveFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveFile.swift; sourceTree = "<group>"; };
 		B29900000000000000A10001 /* PreferredCatchBall.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferredCatchBall.swift; sourceTree = "<group>"; };
@@ -1255,6 +1259,7 @@
 			children = (
 				D241A0AB6E8D8264D9930FA0 /* SaveFileRepository.swift */,
 				7DCBA1912A61C5A9C99990C6 /* CatchPlacement.swift */,
+				484A3A1349844EA8BEC2E8F4 /* TransferRules.swift */,
 				81AE222B42459A20C4411CD2 /* Milestones.swift */,
 				D26445955F493653BC48EDC8 /* SaveFile.swift */,
 			);
@@ -1809,6 +1814,7 @@
 			children = (
 				CFF984E8026AE2B09CB1C40D /* HuntingScopeTests.swift */,
 				5DA2907F5177EA6B523D248E /* SaveFileTests.swift */,
+				2C607262FB8540B09821929B /* TransferRulesTests.swift */,
 				D557BA98FFFA51E93826C573 /* SaveFileProgressTests.swift */,
 				B21200000000000000001A00 /* CatchRateTests.swift */,
 				B21200000000000000001200 /* AchievementTests.swift */,
@@ -2598,6 +2604,7 @@
 				CC77B8FF7BB25D84E0630439 /* InMemoryRepositories.swift in Sources */,
 				B28400000000000000002802 /* TeamTests.swift in Sources */,
 				E4AB32BE3750365DC61B2548 /* SaveFileTests.swift in Sources */,
+				49C29F0D22EF46CD8151F9D4 /* TransferRulesTests.swift in Sources */,
 				46BA49F9288CD9C116653A20 /* SaveFileProgressTests.swift in Sources */,
 				B27800000000000000000502 /* OddsCurveTests.swift in Sources */,
 				A938B4EFF40CFE805F668099 /* PokemonHandlerTests.swift in Sources */,
@@ -2711,6 +2718,7 @@
 				55CCEB52003389169725C559 /* SaveFileDTOs.swift in Sources */,
 				9B1904CF43CB22CE1879825A /* SaveFileRepository.swift in Sources */,
 				C3EC5AA585113DD7407E3F95 /* CatchPlacement.swift in Sources */,
+				6EA4F252A3494F6CBC268288 /* TransferRules.swift in Sources */,
 				CD916AB630CEA6B84726D054 /* Milestones.swift in Sources */,
 				787CA767B9B25E739EDE1CBC /* SaveFile.swift in Sources */,
 				B21200000000000000000003 /* BaseStats.swift in Sources */,

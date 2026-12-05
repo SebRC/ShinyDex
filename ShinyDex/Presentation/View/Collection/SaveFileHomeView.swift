@@ -3,6 +3,7 @@ import UIKit
 final class SaveFileHomeView: UIView {
     fileprivate enum Motion {
         static let walkSpeed: CGFloat = 22
+        static let travelSpeed: CGFloat = 60
         static let stepDuration: CFTimeInterval = 0.18
         static let idleDuration: CFTimeInterval = 0.5
         static let shortestPause: CFTimeInterval = 0.8
@@ -16,9 +17,13 @@ final class SaveFileHomeView: UIView {
         static let wobbleAngle: CGFloat = 0.35
         static let shortestWobbleGap: CFTimeInterval = 2
         static let longestWobbleGap: CFTimeInterval = 6
+        static let liftHeight: CGFloat = 6
+        static let cameraEase: CGFloat = 0.12
+        static let cameraPanDuration: CFTimeInterval = 0.5
     }
 
     struct Resident {
+        let id: CatchID
         let sheet: OverworldSheet
         let ball: UIImage?
     }
@@ -30,7 +35,14 @@ final class SaveFileHomeView: UIView {
         case releasing(since: CFTimeInterval)
     }
 
+    fileprivate enum Journey {
+        case roaming
+        case arriving
+        case leaving(completion: () -> Void)
+    }
+
     fileprivate final class Wanderer {
+        let id: CatchID
         let sheet: OverworldSheet
         let layer = CALayer()
         let ballLayer = CALayer()
@@ -39,11 +51,14 @@ final class SaveFileHomeView: UIView {
         var pauseUntil: CFTimeInterval
         var facesLeft = false
         var presence = Presence.out
+        var journey = Journey.roaming
+        var isLifted = false
         var sparkle: PlaybackSparkleView?
         var sparkleStartedAt: CFTimeInterval = 0
         var nextWobbleAt: CFTimeInterval = 0
 
         init(resident: Resident, position: CGPoint, pauseUntil: CFTimeInterval) {
+            id = resident.id
             sheet = resident.sheet
             self.position = position
             target = position
@@ -58,6 +73,13 @@ final class SaveFileHomeView: UIView {
             ballLayer.anchorPoint = CGPoint(x: 0.5, y: 1)
             ballLayer.isHidden = true
         }
+
+        var isTravelling: Bool {
+            if case .roaming = journey {
+                return false
+            }
+            return true
+        }
     }
 
     static let height: CGFloat = 200
@@ -65,23 +87,32 @@ final class SaveFileHomeView: UIView {
     fileprivate static let zoomButtonDiameter: CGFloat = 36
     fileprivate static let zoomDuration: TimeInterval = 0.35
     fileprivate static let ballTouchSlop: CGFloat = Spacing.medium
+    fileprivate static let dragThreshold: CGFloat = Spacing.small
+
+    var onMove: ((CatchID) -> Void)?
 
     fileprivate let pixelScale: CGFloat
     fileprivate let scrollView = UIScrollView()
     fileprivate let world = UIView()
     fileprivate let groundLayer = CALayer()
     fileprivate let zoomButton = UIButton.makeRoundButton(.secondary, symbolName: "minus.magnifyingglass", diameter: SaveFileHomeView.zoomButtonDiameter)
+    fileprivate let moveTarget = UIButton.make(.pill, title: "Move to Another Save File", symbolName: "arrow.left.arrow.right", typeStyle: .footnote, symbolSize: 13)
     fileprivate var isZoomedOut = false
     fileprivate var zoomedInOffset = CGPoint.zero
     fileprivate var wanderers = [Wanderer]()
     fileprivate let residents: [Resident]
+    fileprivate let arrivingId: CatchID?
+    fileprivate var liftOffset = CGPoint.zero
+    fileprivate var liftStart = CGPoint.zero
+    fileprivate var hasDraggedLifted = false
     fileprivate var displayLink: CADisplayLink?
     fileprivate var lastTimestamp: CFTimeInterval?
     fileprivate var clock: CFTimeInterval = 0
     fileprivate var generator = SystemRandomNumberGenerator()
 
-    init(residents: [Resident], pixelScale: CGFloat = 2) {
+    init(residents: [Resident], arrivingId: CatchID? = nil, pixelScale: CGFloat = 2) {
         self.residents = residents
+        self.arrivingId = arrivingId
         self.pixelScale = pixelScale
         super.init(frame: .zero)
         clipsToBounds = true
@@ -97,15 +128,20 @@ final class SaveFileHomeView: UIView {
         scrollView.contentInsetAdjustmentBehavior = .never
         scrollView.addSubview(world)
         scrollView.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(worldTapped)))
+        scrollView.addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(residentHeld)))
         addSubview(scrollView)
         zoomButton.accessibilityLabel = "Zoom out"
         zoomButton.addTarget(self, action: #selector(zoomPressed), for: .touchUpInside)
-        addAutoLayoutSubviews(zoomButton)
+        moveTarget.isUserInteractionEnabled = false
+        moveTarget.alpha = 0
+        addAutoLayoutSubviews(zoomButton, moveTarget)
         NSLayoutConstraint.activate([
             zoomButton.widthAnchor.constraint(equalToConstant: Self.zoomButtonDiameter),
             zoomButton.heightAnchor.constraint(equalToConstant: Self.zoomButtonDiameter),
             zoomButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Spacing.small),
-            zoomButton.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -Spacing.small)
+            zoomButton.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -Spacing.small),
+            moveTarget.centerXAnchor.constraint(equalTo: centerXAnchor),
+            moveTarget.topAnchor.constraint(equalTo: topAnchor, constant: Spacing.small)
         ])
         scrollView.isAccessibilityElement = true
         scrollView.accessibilityLabel = residents.count == 1 ? "1 shiny walking around" : "\(residents.count) shinies walking around"
@@ -132,6 +168,9 @@ final class SaveFileHomeView: UIView {
             world.layer.addSublayer(wanderer.ballLayer)
             return wanderer
         }
+        if let arriving = wanderers.first(where: { $0.id == arrivingId }) {
+            startArrival(of: arriving)
+        }
         render()
     }
 
@@ -151,6 +190,59 @@ final class SaveFileHomeView: UIView {
         link.add(to: .main, forMode: .common)
         displayLink = link
     }
+
+    // MARK: Travel
+
+    func walkOut(_ id: CatchID, completion: @escaping () -> Void) {
+        guard let wanderer = wanderers.first(where: { $0.id == id }), !UIAccessibility.isReduceMotionEnabled, window != nil else {
+            completion()
+            return
+        }
+        if isZoomedOut {
+            zoomPressed()
+        }
+        wanderer.presence = .out
+        wanderer.isLifted = false
+        wanderer.pauseUntil = clock + Motion.cameraPanDuration
+        let maximumOffset = max(world.bounds.width - bounds.width, 0)
+        let centeredOffset = CGPoint(x: min(max(wanderer.position.x - bounds.width / 2, 0), maximumOffset), y: 0)
+        scrollView.setContentOffset(centeredOffset, animated: true)
+        let visible = CGRect(origin: centeredOffset, size: bounds.size)
+        let halfWidth = calculateSpriteSize(of: wanderer.sheet).width / 2
+        let exitsLeft = wanderer.position.x - visible.minX < visible.maxX - wanderer.position.x
+        wanderer.target = CGPoint(x: exitsLeft ? visible.minX - halfWidth * 2 : visible.maxX + halfWidth * 2, y: wanderer.position.y)
+        wanderer.journey = .leaving(completion: completion)
+    }
+
+    fileprivate func startArrival(of wanderer: Wanderer) {
+        let maximumOffset = max(world.bounds.width - bounds.width, 0)
+        scrollView.contentOffset = CGPoint(x: min(max(wanderer.position.x - bounds.width / 2, 0), maximumOffset), y: 0)
+        guard !UIAccessibility.isReduceMotionEnabled else { return }
+        let halfWidth = calculateSpriteSize(of: wanderer.sheet).width / 2
+        wanderer.target = wanderer.position
+        wanderer.position = CGPoint(x: scrollView.contentOffset.x - halfWidth * 2, y: wanderer.target.y)
+        wanderer.pauseUntil = 0
+        wanderer.journey = .arriving
+    }
+
+    fileprivate func finishTravel(of wanderer: Wanderer) {
+        switch wanderer.journey {
+        case .roaming:
+            break
+        case .arriving:
+            wanderer.journey = .roaming
+            startSparkle(over: wanderer)
+            Haptics.playBulk()
+        case .leaving(let completion):
+            wanderer.layer.removeFromSuperlayer()
+            wanderer.ballLayer.removeFromSuperlayer()
+            wanderer.sparkle?.removeFromSuperview()
+            wanderers.removeAll { $0 === wanderer }
+            completion()
+        }
+    }
+
+    // MARK: Zoom
 
     @objc fileprivate func zoomPressed() {
         if !isZoomedOut {
@@ -176,8 +268,10 @@ final class SaveFileHomeView: UIView {
         scrollView.isScrollEnabled = !isZoomedOut
     }
 
+    // MARK: Gestures
+
     @objc fileprivate func worldTapped(_ gesture: UITapGestureRecognizer) {
-        guard let wanderer = findWanderer(at: gesture.location(in: world)) else { return }
+        guard let wanderer = findWanderer(at: gesture.location(in: world)), !wanderer.isTravelling else { return }
         switch wanderer.presence {
         case .out:
             recall(wanderer)
@@ -186,6 +280,69 @@ final class SaveFileHomeView: UIView {
         case .recalling, .releasing:
             break
         }
+    }
+
+    @objc fileprivate func residentHeld(_ gesture: UILongPressGestureRecognizer) {
+        let point = gesture.location(in: world)
+        switch gesture.state {
+        case .began:
+            guard let wanderer = findWanderer(at: point), !wanderer.isTravelling else { return }
+            wanderer.isLifted = true
+            wanderer.facesLeft = false
+            liftOffset = CGPoint(x: wanderer.position.x - point.x, y: wanderer.position.y - point.y)
+            liftStart = point
+            hasDraggedLifted = false
+            Haptics.tap()
+            if onMove != nil {
+                showMoveTarget(true)
+            }
+            render()
+        case .changed:
+            guard let wanderer = findLiftedWanderer(), onMove != nil else { return }
+            hasDraggedLifted = hasDraggedLifted || hypot(point.x - liftStart.x, point.y - liftStart.y) > Self.dragThreshold
+            wanderer.position = CGPoint(x: point.x + liftOffset.x, y: point.y + liftOffset.y)
+            wanderer.target = wanderer.position
+            highlightMoveTarget(isTargeted(gesture))
+            render()
+        case .ended, .cancelled, .failed:
+            guard let wanderer = findLiftedWanderer() else { return }
+            wanderer.isLifted = false
+            showMoveTarget(false)
+            wanderer.target = clampToWalkableArea(wanderer.position, for: wanderer.sheet)
+            wanderer.pauseUntil = clock
+            render()
+            if gesture.state == .ended && hasDraggedLifted && isTargeted(gesture) {
+                onMove?(wanderer.id)
+            }
+        default:
+            break
+        }
+    }
+
+    fileprivate func isTargeted(_ gesture: UIGestureRecognizer) -> Bool {
+        return moveTarget.frame.insetBy(dx: -Spacing.medium, dy: -Spacing.medium).contains(gesture.location(in: self))
+    }
+
+    fileprivate func showMoveTarget(_ isShown: Bool) {
+        highlightMoveTarget(false)
+        UIView.animate(withDuration: 0.2) {
+            self.moveTarget.alpha = isShown ? 1 : 0
+        }
+    }
+
+    fileprivate func highlightMoveTarget(_ isHighlighted: Bool) {
+        let scale: CGFloat = isHighlighted ? 1.12 : 1
+        guard moveTarget.transform.a != scale else { return }
+        if isHighlighted {
+            Haptics.tap()
+        }
+        UIView.animate(withDuration: 0.15) {
+            self.moveTarget.transform = CGAffineTransform(scaleX: scale, y: scale)
+        }
+    }
+
+    fileprivate func findLiftedWanderer() -> Wanderer? {
+        return wanderers.first { $0.isLifted }
     }
 
     fileprivate func findWanderer(at point: CGPoint) -> Wanderer? {
@@ -201,6 +358,8 @@ final class SaveFileHomeView: UIView {
         }
         return touched.max { $0.position.y < $1.position.y }
     }
+
+    // MARK: Ball
 
     fileprivate func recall(_ wanderer: Wanderer) {
         wanderer.target = wanderer.position
@@ -239,6 +398,8 @@ final class SaveFileHomeView: UIView {
         return CGFloat(sin(2 * .pi * shake)) * Motion.wobbleAngle
     }
 
+    // MARK: Animation
+
     @objc fileprivate func tick(_ link: CADisplayLink) {
         let delta = lastTimestamp.map { min(link.timestamp - $0, 0.1) } ?? 0
         lastTimestamp = link.timestamp
@@ -247,6 +408,7 @@ final class SaveFileHomeView: UIView {
             advancePresence(of: wanderer)
             step(wanderer, by: delta)
         }
+        followTravellers()
         render()
     }
 
@@ -266,6 +428,15 @@ final class SaveFileHomeView: UIView {
         }
     }
 
+    fileprivate func followTravellers() {
+        guard !isZoomedOut, !scrollView.isTracking, !scrollView.isDecelerating,
+              let traveller = wanderers.first(where: { if case .arriving = $0.journey { return true } else { return false } }) else { return }
+        let maximumOffset = max(world.bounds.width - bounds.width, 0)
+        let desired = min(max(traveller.position.x - bounds.width / 2, 0), maximumOffset)
+        let current = scrollView.contentOffset.x
+        scrollView.contentOffset.x = current + (desired - current) * Motion.cameraEase
+    }
+
     fileprivate func startSparkle(over wanderer: Wanderer) {
         let sparkle = PlaybackSparkleView()
         sparkle.pixelScale = pixelScale
@@ -276,16 +447,21 @@ final class SaveFileHomeView: UIView {
     }
 
     fileprivate func step(_ wanderer: Wanderer, by delta: CFTimeInterval) {
-        guard wanderer.presence == .out, clock >= wanderer.pauseUntil else { return }
+        guard wanderer.presence == .out, !wanderer.isLifted, clock >= wanderer.pauseUntil else { return }
         let offset = CGPoint(x: wanderer.target.x - wanderer.position.x, y: wanderer.target.y - wanderer.position.y)
         let distance = hypot(offset.x, offset.y)
         guard distance > 0.5 else {
             wanderer.position = wanderer.target
+            if wanderer.isTravelling {
+                finishTravel(of: wanderer)
+                return
+            }
             wanderer.pauseUntil = clock + Double.random(in: Motion.shortestPause...Motion.longestPause, using: &generator)
             wanderer.target = makeNextSpot(from: wanderer.position, for: wanderer.sheet)
             return
         }
-        let travel = min(Motion.walkSpeed * pixelScale * CGFloat(delta), distance)
+        let speed = wanderer.isTravelling ? Motion.travelSpeed : Motion.walkSpeed
+        let travel = min(speed * pixelScale * CGFloat(delta), distance)
         wanderer.position = CGPoint(x: wanderer.position.x + offset.x / distance * travel, y: wanderer.position.y + offset.y / distance * travel)
         if abs(offset.x) > 0.5 {
             wanderer.facesLeft = offset.x < 0
@@ -298,13 +474,14 @@ final class SaveFileHomeView: UIView {
         for wanderer in wanderers {
             let size = calculateSpriteSize(of: wanderer.sheet)
             let growth = calculateGrowth(of: wanderer)
+            let lift = wanderer.isLifted ? Motion.liftHeight * pixelScale : 0
             wanderer.layer.bounds = CGRect(origin: .zero, size: size)
-            wanderer.layer.position = CGPoint(x: wanderer.position.x, y: wanderer.position.y - size.height * growth / 2)
-            wanderer.layer.zPosition = wanderer.position.y
+            wanderer.layer.position = CGPoint(x: wanderer.position.x, y: wanderer.position.y - lift - size.height * growth / 2)
+            wanderer.layer.zPosition = wanderer.isLifted ? world.bounds.height * 2 : wanderer.position.y
             wanderer.layer.isHidden = growth == 0
             renderBall(of: wanderer)
             renderSparkle(of: wanderer, spriteSize: size)
-            let isWalking = wanderer.presence == .out && clock >= wanderer.pauseUntil && wanderer.position != wanderer.target
+            let isWalking = wanderer.presence == .out && !wanderer.isLifted && clock >= wanderer.pauseUntil && wanderer.position != wanderer.target
             let frame: Int
             if isWalking {
                 frame = wanderer.sheet.stepFrames[Int(clock / Motion.stepDuration) % wanderer.sheet.stepFrames.count]
@@ -340,7 +517,7 @@ final class SaveFileHomeView: UIView {
             wanderer.ballLayer.bounds = CGRect(x: 0, y: 0, width: side, height: side)
             wanderer.ballLayer.position = wanderer.position
             wanderer.ballLayer.transform = CATransform3DMakeRotation(calculateWobbleAngle(of: wanderer), 0, 0, 1)
-            wanderer.ballLayer.zPosition = wanderer.position.y + 1
+            wanderer.ballLayer.zPosition = wanderer.isLifted ? world.bounds.height * 2 : wanderer.position.y + 1
         case .out, .releasing:
             wanderer.ballLayer.isHidden = true
         }
@@ -360,6 +537,8 @@ final class SaveFileHomeView: UIView {
         sparkle.progress = progress
     }
 
+    // MARK: Ground
+
     fileprivate func findWalkableArea(for sheet: OverworldSheet) -> CGRect {
         let size = calculateSpriteSize(of: sheet)
         return CGRect(x: size.width / 2, y: size.height, width: max(world.bounds.width - size.width, 1), height: max(world.bounds.height - size.height, 1))
@@ -375,17 +554,21 @@ final class SaveFileHomeView: UIView {
         return CGSize(width: sheet.frameSizeInPixels.width * pixelScale, height: sheet.frameSizeInPixels.height * pixelScale)
     }
 
+    fileprivate func clampToWalkableArea(_ point: CGPoint, for sheet: OverworldSheet) -> CGPoint {
+        let area = findWalkableArea(for: sheet)
+        return CGPoint(x: min(max(point.x, area.minX), area.maxX), y: min(max(point.y, area.minY), area.maxY))
+    }
+
     fileprivate func makeRandomSpot(for sheet: OverworldSheet) -> CGPoint {
         let area = findWalkableArea(for: sheet)
         return CGPoint(x: CGFloat.random(in: area.minX...area.maxX, using: &generator), y: CGFloat.random(in: area.minY...area.maxY, using: &generator))
     }
 
     fileprivate func makeNextSpot(from position: CGPoint, for sheet: OverworldSheet) -> CGPoint {
-        let area = findWalkableArea(for: sheet)
         let reach = Motion.longestWalk * pixelScale
         let x = position.x + CGFloat.random(in: -reach...reach, using: &generator)
         let y = position.y + CGFloat.random(in: -reach / 2...reach / 2, using: &generator)
-        return CGPoint(x: min(max(x, area.minX), area.maxX), y: min(max(y, area.minY), area.maxY))
+        return clampToWalkableArea(CGPoint(x: x, y: y), for: sheet)
     }
 }
 
