@@ -4,6 +4,9 @@ enum CatchPlaybackStyle: String, CaseIterable {
     case run
     case rain
     case fishing
+    case headbutt
+    case rockSmash
+    case surfing
     case gift
 
     var title: String {
@@ -11,8 +14,23 @@ enum CatchPlaybackStyle: String, CaseIterable {
         case .run: return "Route Run"
         case .rain: return "Pokémon Rain"
         case .fishing: return "Fishing"
+        case .headbutt: return "Headbutt"
+        case .rockSmash: return "Rock Smash"
+        case .surfing: return "Surfing"
         case .gift: return "Gift"
         }
+    }
+
+    var hasPhaseBursts: Bool {
+        return [.fishing, .headbutt, .rockSmash, .surfing].contains(self)
+    }
+
+    fileprivate var scrolls: Bool {
+        return [.run, .rockSmash, .surfing].contains(self)
+    }
+
+    fileprivate var hasSplashes: Bool {
+        return self == .fishing || self == .surfing
     }
 }
 
@@ -113,8 +131,28 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         static let lineSnap: CFTimeInterval = 0.12
         static let reel: CFTimeInterval = 0.5
         static let splash: CFTimeInterval = 0.4
-        static let phaseLanding: CFTimeInterval = reel + phaseThrowDelay + ballFlight + absorb + phaseShakeDelay * 2 + phaseShake
-        static let phaseCatchSpacing: CFTimeInterval = castLead + phaseLanding
+        static let phaseCatch: CFTimeInterval = phaseThrowDelay + ballFlight + absorb + phaseShakeDelay * 2 + phaseShake
+        static let headbuttInterval: CFTimeInterval = 1.25
+        static let headbuttLead: CFTimeInterval = 0.3
+        static let treeShake: CFTimeInterval = 0.45
+        static let treeShakesPerSecond: Double = 7
+        static let dropDelay: CFTimeInterval = 0.12
+        static let canopyFall: CFTimeInterval = 0.4
+        static let fallenStand: CFTimeInterval = 0.25
+        static let runOff: CFTimeInterval = 0.8
+        static let smashInterval: CFTimeInterval = 1.5
+        static let smashLead: CFTimeInterval = 0.3
+        static let smashPose: CFTimeInterval = 0.4
+        static let rockBreakStep: CFTimeInterval = 0.1
+        static let rockPopDelay: CFTimeInterval = 0.2
+        static let smashedStand: CFTimeInterval = 0.3
+        static let surfInterval: CFTimeInterval = 0.85
+        static let surfaced: CFTimeInterval = 0.75
+        static let surfBobsPerSecond: Double = 2
+    }
+
+    fileprivate enum FieldMove {
+        static let emptyRockEvery = 3
     }
 
     fileprivate enum Metrics {
@@ -190,6 +228,25 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         static let burstDriftRange: CGFloat = 330
         static let burstDriftJitter: CGFloat = 10
         static let burstLandingDepths: [CGFloat] = [-30, 6, -14, -4, -24, 2]
+        static let groundBurstLandingDepths: [CGFloat] = [-8, 4, -4, 6, -10, 2]
+        static let treeReach: CGFloat = 30
+        static let treeRootDepth: CGFloat = 2
+        static let canopyDrop = CGPoint(x: 12, y: -36)
+        static let canopyBurstSpread: CGFloat = 24
+        static let lungeDistance: CGFloat = 5
+        static let treeShakeDistance: CGFloat = 1
+        static let runOffSpeed: CGFloat = 150
+        static let rockReach: CGFloat = 30
+        static let rockSpacing: CGFloat = 46
+        static let surfSpeed: CGFloat = 44
+        static let surfBob: CGFloat = 1
+        static let surfacingLanes: [CGFloat] = [-9, 3, -5, 5]
+        static let shinySurfacingLane: CGFloat = -2
+        static let maximumHeadbutts = 8
+        static let maximumSmashes = 7
+        static let maximumSurfacings = 12
+        static let fieldMovesPerDoubling: Double = 0.9
+        static let surfacingsPerDoubling: Double = 1.2
     }
 
     fileprivate struct BurstLeap {
@@ -209,6 +266,12 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
             let t = CGFloat(seconds)
             return launchSpeed * t - Metrics.burstGravity * t * t / 2
         }
+    }
+
+    fileprivate struct RockSmash {
+        let time: CFTimeInterval
+        let busy: CFTimeInterval
+        let rock: Int
     }
 
     fileprivate struct FishingCast {
@@ -267,6 +330,8 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
     fileprivate let roomClip = UIView()
     fileprivate let roomView = UIImageView()
     fileprivate let giftPropView = UIImageView()
+    fileprivate let treeView = UIImageView()
+    fileprivate let rockViews: [OverworldSpriteView]
     fileprivate let titleLabel = UILabel(style: .title2, weight: .bold, color: Color.textPrimary)
     fileprivate let subtitleLabel = UILabel(style: .subheadline, weight: .semibold, color: Color.accent)
     fileprivate let captionLabel = UILabel(style: .footnote, weight: .semibold, color: Color.textSecondary)
@@ -283,6 +348,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
     fileprivate var isRecording = false
     fileprivate lazy var regularsCrowdedByPhases = findRegularsCrowdedByPhases()
     fileprivate lazy var phaseTimes = findPhaseTimes()
+    fileprivate lazy var rockSmashes = findRockSmashes()
 
     var recordingDuration: CFTimeInterval {
         return duration + Timing.recordedEndHold
@@ -297,11 +363,48 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         case .rain:
             let lastDrop = (regularTimes.last ?? Timing.intro) - Timing.intro
             return max(lastDrop + Timing.fall, Timing.shortestRun)
-        case .fishing:
-            return max(Double(regularViews.count) * Timing.fishingInterval, Double(phases.count) * Timing.phaseCatchSpacing, Timing.shortestRun)
+        case .fishing, .headbutt, .rockSmash:
+            return max(Double(regularViews.count) * attemptInterval, Double(phases.count) * phaseCatchSpacing, Timing.shortestRun)
+        case .surfing:
+            return max(Double(max(regularViews.count, phases.count)) * Timing.surfInterval, Timing.shortestRun)
         case .gift:
             return Double(regularViews.count) * Timing.giftInterval
         }
+    }
+
+    fileprivate var attemptInterval: CFTimeInterval {
+        switch style {
+        case .headbutt: return Timing.headbuttInterval
+        case .rockSmash: return Timing.smashInterval
+        default: return Timing.fishingInterval
+        }
+    }
+
+    fileprivate var attemptLead: CFTimeInterval {
+        switch style {
+        case .fishing: return Timing.castLead
+        case .headbutt: return Timing.headbuttLead
+        case .rockSmash: return Timing.smashLead
+        default: return 0
+        }
+    }
+
+    fileprivate var phaseArrivalDelay: CFTimeInterval {
+        switch style {
+        case .fishing: return Timing.reel
+        case .headbutt: return Timing.dropDelay + Timing.canopyFall
+        case .rockSmash: return Timing.rockPopDelay
+        default: return 0
+        }
+    }
+
+    fileprivate var phaseLanding: CFTimeInterval {
+        return phaseArrivalDelay + Timing.phaseCatch
+    }
+
+    fileprivate var phaseCatchSpacing: CFTimeInterval {
+        let walkToNextRock = style == .rockSmash ? CFTimeInterval(Metrics.rockSpacing / Metrics.runSpeed) + Timing.phaseFlee : 0
+        return attemptLead + phaseLanding + walkToNextRock
     }
 
     fileprivate var shinyDropTime: CFTimeInterval {
@@ -316,7 +419,8 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         switch style {
         case .run: return Timing.intro + encounterSpan + Timing.revealDelay
         case .rain: return shinyHitTime + Timing.shinyBounce
-        case .fishing: return Timing.intro + encounterSpan + Timing.castLead + Timing.revealDelay
+        case .fishing, .headbutt, .rockSmash: return Timing.intro + encounterSpan + attemptLead + Timing.revealDelay
+        case .surfing: return Timing.intro + encounterSpan + Timing.revealDelay
         case .gift: return Timing.intro + encounterSpan + Timing.giftHold
         }
     }
@@ -327,8 +431,10 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
 
     fileprivate var burstTime: CFTimeInterval {
         switch style {
-        case .run: return revealTime + Timing.pop
+        case .run, .surfing: return revealTime + Timing.pop
         case .rain, .fishing: return revealTime
+        case .headbutt: return revealTime + Timing.dropDelay + Timing.canopyFall
+        case .rockSmash: return revealTime + Timing.rockPopDelay + Timing.pop
         case .gift: return releaseTime
         }
     }
@@ -395,7 +501,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
 
     init(style: CatchPlaybackStyle, title: String, subtitle: String, recap: String?, badge: Badge?, player: OverworldSheet, stages: [Stage], shinyBall ball: UIImage?, heldBallName: String?,
          regulars: [OverworldSheet], encounters: Int, gotAway: Bool, phases: [Find], sceneries: [OverworldSprites.SceneryArt], weather: OverworldSprites.Weather?,
-         opponent: OverworldSheet? = nil, fishingPlayer: OverworldSheet? = nil) {
+         opponent: OverworldSheet? = nil, fishingPlayer: OverworldSheet? = nil, headbuttTree: UIImage? = nil, rock: OverworldSheet? = nil) {
         self.opponent = opponent.map { OverworldSpriteView(sheet: $0) }
         self.fishingPlayer = fishingPlayer.map { OverworldSpriteView(sheet: $0) }
         self.style = style
@@ -421,7 +527,10 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
             return view
         }
         phaseSparkles = phases.map { _ in PlaybackSparkleView() }
-        phaseBurstViews = phases.map { style == .fishing ? $0.burst.map { OverworldSpriteView(sheet: $0) } : [] }
+        phaseBurstViews = phases.map { style.hasPhaseBursts ? $0.burst.map { OverworldSpriteView(sheet: $0) } : [] }
+        let rockCount = style == .rockSmash ? regularViews.count + phases.count + 1 : 0
+        rockViews = rock.map { sheet in (0..<rockCount).map { _ in OverworldSpriteView(sheet: sheet) } } ?? []
+        treeView.image = style == .headbutt ? headbuttTree : nil
         weatherOverride = weather
         badgeLabel = badge.map { PlaybackBadgeLabel(text: $0.text, isHighlighted: $0.isHighlighted) }
         ground.sceneries = sceneries
@@ -452,8 +561,12 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         addSubview(stage)
         stage.addSubview(ground)
         setUpGiftScenery()
-        tackle.isHidden = style != .fishing
+        tackle.isHidden = !style.hasSplashes
         stage.addSubview(tackle)
+        treeView.layer.magnificationFilter = .nearest
+        treeView.isHidden = treeView.image == nil
+        stage.addSubview(treeView)
+        rockViews.forEach(stage.addSubview)
         regularViews.forEach(stage.addSubview)
         phaseViews.forEach(stage.addSubview)
         phaseBurstViews.joined().forEach(stage.addSubview)
@@ -512,6 +625,15 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         case .gift:
             let count = min(Metrics.maximumGifts, max(1, Int(doublings * Metrics.giftsPerDoubling)))
             return (0..<count).map { Timing.intro + Double($0) * Timing.giftInterval }
+        case .headbutt:
+            let count = min(Metrics.maximumHeadbutts, max(1, Int(doublings * Metrics.fieldMovesPerDoubling)))
+            return (0..<count).map { Timing.intro + Timing.headbuttLead + Double($0) * Timing.headbuttInterval }
+        case .rockSmash:
+            let count = min(Metrics.maximumSmashes, max(1, Int(doublings * Metrics.fieldMovesPerDoubling)))
+            return (0..<count).map { Timing.intro + Timing.smashLead + Double($0) * Timing.smashInterval + Timing.smashInterval / 2 }
+        case .surfing:
+            let count = min(Metrics.maximumSurfacings, max(1, Int(doublings * Metrics.surfacingsPerDoubling)))
+            return (0..<count).map { Timing.intro + Double($0) * Timing.surfInterval }
         }
     }
 
@@ -578,7 +700,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         switch style {
         case .rain: position = Metrics.rainPlayerPosition
         case .gift: position = Metrics.giftPlayerPosition
-        case .run, .fishing: position = Metrics.playerPosition
+        case .run, .fishing, .headbutt, .rockSmash, .surfing: position = Metrics.playerPosition
         }
         stage.transform = .identity
         stage.frame = bounds
@@ -693,8 +815,8 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
 
     fileprivate func findPhaseTimes() -> [CFTimeInterval] {
         let proportionalTimes = phases.indices.map(findProportionalPhaseTime)
-        guard style == .fishing else { return proportionalTimes }
-        return spaceOut(proportionalTimes, by: Timing.phaseCatchSpacing, before: revealTime - Timing.phaseCatchSpacing)
+        guard [.fishing, .headbutt, .rockSmash].contains(style) else { return proportionalTimes }
+        return spaceOut(proportionalTimes, by: phaseCatchSpacing, before: revealTime - phaseCatchSpacing)
     }
 
     fileprivate func spaceOut(_ times: [CFTimeInterval], by spacing: CFTimeInterval, before latest: CFTimeInterval) -> [CFTimeInterval] {
@@ -713,14 +835,15 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         let share = encounters > 0 ? Double(phases[index].foundAt) / Double(encounters) : Double(index + 1) / Double(phases.count + 1)
         let countingSpan = style == .rain ? encounterSpan : revealTime - Timing.intro
         let time = Timing.intro + min(max(share, 0), Metrics.latestPhaseShare) * countingSpan
-        return style == .fishing ? max(time, Timing.intro + Timing.castLead) : time
+        return max(time, Timing.intro + attemptLead + (style == .rockSmash ? CFTimeInterval(Metrics.rockSpacing / Metrics.runSpeed) : 0))
     }
 
     fileprivate func findRegularsCrowdedByPhases() -> Set<Int> {
-        guard style == .fishing else { return [] }
+        guard [.fishing, .headbutt, .rockSmash].contains(style) else { return [] }
         let phaseHooks = phases.indices.map { findPhaseTime($0) }
+        let before = style == .rockSmash ? phaseCatchSpacing : attemptInterval
         return Set(regularTimes.indices.filter { index in
-            phaseHooks.contains { regularTimes[index] > $0 - Timing.fishingInterval && regularTimes[index] < $0 + Timing.phaseLanding }
+            phaseHooks.contains { regularTimes[index] > $0 - before && regularTimes[index] < $0 + phaseLanding + (style == .rockSmash ? phaseCatchSpacing - phaseLanding : 0) }
         })
     }
 
@@ -747,8 +870,11 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
     }
 
     fileprivate func findScrollDistance(at time: CFTimeInterval) -> CGFloat {
-        guard style == .run else { return 0 }
-        let speed = Metrics.runSpeed * layout.pixelScale
+        if style == .rockSmash {
+            return findRockSmashWalk(at: time).scroll
+        }
+        guard style == .run || style == .surfing else { return 0 }
+        let speed = (style == .surfing ? Metrics.surfSpeed : Metrics.runSpeed) * layout.pixelScale
         guard time > revealTime else { return speed * CGFloat(time) }
         let braking = CGFloat(min(time - revealTime, Timing.stopping))
         return speed * CGFloat(revealTime) + speed * (braking - braking * braking / (2 * CGFloat(Timing.stopping)))
@@ -756,6 +882,216 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
 
     fileprivate var headPoint: CGPoint {
         return CGPoint(x: layout.playerFeet.x, y: layout.playerFeet.y - player.sheet.frameSizeInPixels.height * layout.pixelScale * Metrics.headHeight)
+    }
+
+    // MARK: Field moves
+
+    fileprivate func isEmptyRock(_ index: Int) -> Bool {
+        return index % FieldMove.emptyRockEvery == FieldMove.emptyRockEvery - 1
+    }
+
+    fileprivate func findRockSmashes() -> [RockSmash] {
+        guard style == .rockSmash else { return [] }
+        let regularBusy = { (index: Int) in Timing.rockBreakStep * 3 + (self.isEmptyRock(index) ? 0 : Timing.rockPopDelay) }
+        let regulars = regularTimes.indices.filter { !regularsCrowdedByPhases.contains($0) }.map { RockSmash(time: regularTimes[$0], busy: regularBusy($0), rock: $0) }
+        let phaseSmashes = phases.indices.map { RockSmash(time: findPhaseTime($0), busy: phaseLanding + Timing.phaseFlee, rock: regularTimes.count + $0) }
+        let final = RockSmash(time: revealTime, busy: .infinity, rock: regularTimes.count + phases.count)
+        return (regulars + phaseSmashes + [final]).sorted { $0.time < $1.time }
+    }
+
+    fileprivate func findRockSmashWalk(at time: CFTimeInterval) -> (scroll: CGFloat, isWalking: Bool) {
+        let spacing = Metrics.rockSpacing * layout.pixelScale
+        var position: CGFloat = 0
+        var free: CFTimeInterval = 0
+        for (order, smash) in rockSmashes.enumerated() {
+            let stop = spacing * CGFloat(order + 1)
+            let arrival = smash.time - Timing.smashLead
+            if time < arrival {
+                guard time > free, arrival > free else { return (position, false) }
+                let progress = CGFloat((time - free) / (arrival - free))
+                return (position + (stop - position) * progress, true)
+            }
+            position = stop
+            free = smash.time + smash.busy
+        }
+        return (position, false)
+    }
+
+    fileprivate func findRockFeet(ofRock rock: Int, at time: CFTimeInterval) -> CGPoint? {
+        guard let order = rockSmashes.firstIndex(where: { $0.rock == rock }) else { return nil }
+        let worldX = Metrics.rockSpacing * layout.pixelScale * CGFloat(order + 1) + layout.playerFeet.x + Metrics.rockReach * layout.pixelScale
+        return CGPoint(x: worldX - findScrollDistance(at: time), y: layout.playerFeet.y)
+    }
+
+    fileprivate func updateRocks(at time: CFTimeInterval) {
+        for (rock, view) in rockViews.enumerated() {
+            guard let smash = rockSmashes.first(where: { $0.rock == rock }), let feet = findRockFeet(ofRock: rock, at: time) else {
+                view.isHidden = true
+                continue
+            }
+            let breakStep = Int(((time - smash.time) / Timing.rockBreakStep).rounded(.down)) + 1
+            view.isHidden = breakStep > 3 || feet.x - view.bounds.width > bounds.width
+            view.transform = .identity
+            view.showFrame(time < smash.time ? 0 : min(breakStep, 3))
+            place(view, feet: feet, hop: 0)
+            view.layer.zPosition = feet.y - 0.5
+        }
+    }
+
+    fileprivate func findRunOffFeet(from start: CGPoint, after seconds: CFTimeInterval, speedFactor: CGFloat = 1) -> CGPoint {
+        return CGPoint(x: start.x + CGFloat(max(seconds, 0)) * Metrics.runOffSpeed * speedFactor * layout.pixelScale, y: start.y)
+    }
+
+    fileprivate func showRunning(_ view: OverworldSpriteView, at time: CFTimeInterval, stagger: CFTimeInterval) {
+        view.showFrame(view.sheet.stepFrames[Int((time + stagger) * Timing.companionStepsPerSecond * 2) % view.sheet.stepFrames.count])
+    }
+
+    fileprivate func updateSmashedRegular(_ index: Int, at time: CFTimeInterval) {
+        let view = regularViews[index]
+        let popped = regularTimes[index] + Timing.rockPopDelay
+        let running = popped + Timing.smashedStand
+        view.transform = .identity
+        guard !regularsCrowdedByPhases.contains(index), !isEmptyRock(index), time >= popped, let rockFeet = findRockFeet(ofRock: index, at: time) else {
+            view.isHidden = true
+            return
+        }
+        let feet = findRunOffFeet(from: rockFeet, after: time - running)
+        view.isHidden = feet.x - view.bounds.width / 2 > bounds.width
+        if time < running {
+            showIdle(view, at: time, stagger: Double(index) * 0.3)
+        } else {
+            showRunning(view, at: time, stagger: Double(index) * 0.1)
+        }
+        place(view, feet: feet, hop: 0)
+        popOut(view, progress: (time - popped) / Timing.pop)
+    }
+
+    fileprivate var treeFeet: CGPoint {
+        return CGPoint(x: layout.playerFeet.x + Metrics.treeReach * layout.pixelScale, y: layout.playerFeet.y - Metrics.treeRootDepth * layout.pixelScale)
+    }
+
+    fileprivate var canopyPoint: CGPoint {
+        let scale = layout.pixelScale
+        return CGPoint(x: treeFeet.x + Metrics.canopyDrop.x * scale, y: treeFeet.y + Metrics.canopyDrop.y * scale)
+    }
+
+    fileprivate var droppedFeet: CGPoint {
+        return CGPoint(x: layout.playerFeet.x + Metrics.shinyGap * layout.pixelScale, y: layout.playerFeet.y)
+    }
+
+    fileprivate func findHeadbuttImpacts() -> [CFTimeInterval] {
+        let regulars = regularTimes.indices.filter { !regularsCrowdedByPhases.contains($0) }.map { regularTimes[$0] }
+        return regulars + phases.indices.map { findPhaseTime($0) } + [revealTime]
+    }
+
+    fileprivate func findCanopyFallFeet(to landing: CGPoint, progress: CFTimeInterval) -> CGPoint {
+        let fall = CGFloat(min(max(progress, 0), 1))
+        let start = canopyPoint
+        return CGPoint(x: start.x + (landing.x - start.x) * fall, y: start.y + (landing.y - start.y) * fall * fall)
+    }
+
+    fileprivate func updateTree(at time: CFTimeInterval) {
+        guard style == .headbutt, let tree = treeView.image else { return }
+        let scale = layout.pixelScale
+        let shake = findHeadbuttImpacts().lazy.map { (impact: CFTimeInterval) -> CFTimeInterval in (time - impact) / Timing.treeShake }.first { $0 >= 0 && $0 < 1 }
+        let swings = Timing.treeShakesPerSecond * Timing.treeShake
+        let sway = shake.map { (progress: CFTimeInterval) -> CGFloat in CGFloat(sin(progress * 2 * Double.pi * swings) * (1 - progress)) } ?? 0
+        let reducedSway = UIAccessibility.isReduceMotionEnabled ? 0 : (sway * Metrics.treeShakeDistance * scale * 2).rounded() / 2
+        let size = CGSize(width: tree.size.width * tree.scale * scale, height: tree.size.height * tree.scale * scale)
+        treeView.frame = CGRect(x: (treeFeet.x - size.width / 2 + reducedSway).rounded(), y: treeFeet.y - size.height, width: size.width, height: size.height)
+        treeView.layer.zPosition = treeFeet.y
+    }
+
+    fileprivate func findLunge(at time: CFTimeInterval) -> CGFloat {
+        guard style == .headbutt, !UIAccessibility.isReduceMotionEnabled else { return 0 }
+        let lungeLength = Timing.headbuttLead * 2
+        let progress = findHeadbuttImpacts().lazy.map { (impact: CFTimeInterval) -> CFTimeInterval in (time - impact + Timing.headbuttLead) / lungeLength }.first { $0 >= 0 && $0 < 1 }
+        guard let progress = progress else { return 0 }
+        return CGFloat(sin(Double.pi * progress)) * Metrics.lungeDistance * layout.pixelScale
+    }
+
+    fileprivate func updateHeadbuttRegular(_ index: Int, at time: CFTimeInterval) {
+        let view = regularViews[index]
+        let dropped = regularTimes[index] + Timing.dropDelay
+        let landed = dropped + Timing.canopyFall
+        let running = landed + Timing.fallenStand
+        view.transform = .identity
+        let landing = CGPoint(x: droppedFeet.x + CGFloat((index * 37) % 9 - 4) * layout.pixelScale, y: droppedFeet.y + CGFloat(index % 3) * layout.pixelScale)
+        let feet = time < landed ? findCanopyFallFeet(to: landing, progress: (time - dropped) / Timing.canopyFall) : findRunOffFeet(from: landing, after: time - running)
+        view.isHidden = regularsCrowdedByPhases.contains(index) || time < dropped || feet.x - view.bounds.width / 2 > bounds.width
+        guard !view.isHidden else { return }
+        if time < running {
+            showIdle(view, at: time, stagger: Double(index) * 0.3)
+        } else {
+            showRunning(view, at: time, stagger: Double(index) * 0.1)
+        }
+        place(view, feet: feet, hop: 0)
+        if time < landed {
+            view.layer.zPosition = treeFeet.y + 1
+        }
+    }
+
+    fileprivate func findSurfacingFeet(_ index: Int, appearingAt appear: CFTimeInterval, at time: CFTimeInterval) -> CGPoint {
+        let scale = layout.pixelScale
+        let worldX = bounds.width * Metrics.encounterPosition + CGFloat((index * 37) % 9 - 4) * scale + findScrollDistance(at: appear)
+        let lane = Metrics.surfacingLanes[index % Metrics.surfacingLanes.count]
+        return CGPoint(x: worldX - findScrollDistance(at: time), y: layout.playerFeet.y + lane * scale)
+    }
+
+    fileprivate func findSurfBob(at time: CFTimeInterval, stagger: CFTimeInterval) -> CGFloat {
+        guard !UIAccessibility.isReduceMotionEnabled else { return 0 }
+        return sin((time + stagger) * 2 * .pi * Timing.surfBobsPerSecond) > 0 ? -Metrics.surfBob * layout.pixelScale : 0
+    }
+
+    fileprivate func updateSurfacingRegular(_ index: Int, at time: CFTimeInterval) {
+        let view = regularViews[index]
+        let appear = regularTimes[index]
+        let progress = (time - appear) / Timing.surfaced
+        view.transform = .identity
+        view.isHidden = progress < 0 || progress >= 1
+        guard !view.isHidden else { return }
+        showIdle(view, at: time, stagger: Double(index) * 0.3)
+        let feet = findSurfacingFeet(index, appearingAt: appear, at: time)
+        place(view, feet: feet, hop: findSurfBob(at: time, stagger: Double(index) * 0.2))
+        popOut(view, progress: (time - appear) / Timing.pop)
+        let diving = (progress - 0.75) / 0.25
+        if diving > 0 {
+            let height = max(1 - CGFloat(diving), 0.01)
+            view.transform = CGAffineTransform(translationX: 0, y: view.bounds.height * (1 - height) / 2).scaledBy(x: 1, y: height)
+        }
+    }
+
+    fileprivate func findSurfingSplashes(at time: CFTimeInterval) -> [PlaybackFishingTackleView.Splash] {
+        let regularSplashes = regularTimes.indices.flatMap { index -> [PlaybackFishingTackleView.Splash] in
+            let appear = regularTimes[index]
+            let dive = appear + Timing.surfaced * 0.85
+            return [PlaybackFishingTackleView.Splash(center: findSurfacingFeet(index, appearingAt: appear, at: time), progress: CGFloat((time - appear) / Timing.splash)),
+                    PlaybackFishingTackleView.Splash(center: findSurfacingFeet(index, appearingAt: appear, at: time), progress: CGFloat((time - dive) / Timing.splash))]
+        }
+        let phaseSplashes = phases.indices.map { index in
+            PlaybackFishingTackleView.Splash(center: findPhaseRestingFeet(index, at: time), progress: CGFloat((time - findPhaseTime(index)) / Timing.splash))
+        }
+        let shinySplash = PlaybackFishingTackleView.Splash(center: CGPoint(x: shiny.frame.midX, y: shiny.frame.maxY), progress: CGFloat((time - revealTime) / Timing.splash))
+        return regularSplashes + phaseSplashes + [shinySplash] + findBurstSplashes(at: time)
+    }
+
+    fileprivate func findPhaseRestingFeet(_ index: Int, at time: CFTimeInterval) -> CGPoint {
+        let scale = layout.pixelScale
+        let appear = findPhaseTime(index)
+        switch style {
+        case .fishing:
+            return CGPoint(x: bounds.width * Metrics.encounterPosition, y: layout.playerFeet.y)
+        case .headbutt:
+            return droppedFeet
+        case .rockSmash:
+            return findRockFeet(ofRock: regularTimes.count + index, at: time) ?? droppedFeet
+        case .surfing:
+            let worldX = bounds.width * Metrics.encounterPosition + findScrollDistance(at: appear)
+            return CGPoint(x: worldX - findScrollDistance(at: time), y: layout.playerFeet.y + Metrics.shinySurfacingLane * scale)
+        default:
+            let worldX = bounds.width * Metrics.encounterPosition + findScrollDistance(at: appear)
+            return CGPoint(x: worldX - findScrollDistance(at: time), y: layout.playerFeet.y - Metrics.grassRise * scale)
+        }
     }
 
     // MARK: Frame
@@ -778,8 +1114,13 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
             case .rain: updateFallingRegular(index, at: time)
             case .fishing: updateFishedRegular(index, at: time)
             case .gift: updateGiftedRegular(index, at: time)
+            case .headbutt: updateHeadbuttRegular(index, at: time)
+            case .rockSmash: updateSmashedRegular(index, at: time)
+            case .surfing: updateSurfacingRegular(index, at: time)
             }
         }
+        updateTree(at: time)
+        updateRocks(at: time)
         for index in phases.indices {
             updatePhase(index, at: time, scroll: scroll)
             updatePhaseBurst(index, at: time)
@@ -814,12 +1155,13 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
     }
 
     fileprivate func updatePlayer(at time: CFTimeInterval) {
-        let isRunning = style == .run && time < stopEnd
+        let isRunning = (style == .run && time < stopEnd) || (style == .rockSmash && findRockSmashWalk(at: time).isWalking)
         let step = player.sheet.stepFrames[Int(time * Timing.playerStepsPerSecond) % player.sheet.stepFrames.count]
         let frame = isRunning ? step : findPlayerFrame(at: time)
         player.showFrame(frame)
         player.transform = .identity
-        place(player, feet: layout.playerFeet, hop: findHop(at: time, after: turnTime))
+        let surfBob = style == .surfing ? findSurfBob(at: time, stagger: 0) : 0
+        place(player, feet: CGPoint(x: layout.playerFeet.x + findLunge(at: time), y: layout.playerFeet.y), hop: findHop(at: time, after: turnTime) + surfBob)
         placeHeldBall(onFrame: frame)
         let isHoldingRod = style == .fishing && isHoldingRod(at: time)
         player.isHidden = isHoldingRod && fishingPlayer != nil
@@ -913,43 +1255,83 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         place(view, feet: CGPoint(x: float.x + CGFloat(leap) * Metrics.leapDrift * scale, y: float.y), hop: -CGFloat(sin(.pi * leap)) * Metrics.leapHeight * scale)
     }
 
+    fileprivate var burstsLandOnGround: Bool {
+        return style == .headbutt || style == .rockSmash
+    }
+
     fileprivate func findBurstLeap(phase: Int, member: Int) -> BurstLeap {
         let count = phaseBurstViews[phase].count
         let spread = count > 1 ? CGFloat(member) / CGFloat(count - 1) : 0.5
         let jitter = CGFloat((phase * 37 + member * 11) % 5 - 2) * Metrics.burstDriftJitter
         let apex = Metrics.burstLowestApex + CGFloat((member * 29 + phase * 13) % 4) * Metrics.burstApexStep
-        let depth = Metrics.burstLandingDepths[(member + phase) % Metrics.burstLandingDepths.count]
+        let depths = burstsLandOnGround ? Metrics.groundBurstLandingDepths : Metrics.burstLandingDepths
+        let depth = depths[(member + phase) % depths.count] + (style == .headbutt ? -Metrics.canopyDrop.y : 0)
         return BurstLeap(driftPerSecond: Metrics.burstSlowestDrift + spread * Metrics.burstDriftRange + jitter, apex: apex, landingDepth: depth)
     }
 
-    fileprivate func findBurstFeet(of leap: BurstLeap, after seconds: CFTimeInterval) -> CGPoint {
-        let float = floatPoint
-        let flight = CGFloat(min(max(seconds / leap.airtime, 0), 1))
-        return CGPoint(x: float.x + leap.driftPerSecond * CGFloat(max(seconds, 0)) * layout.pixelScale, y: float.y + leap.landingDepth * flight * layout.pixelScale)
+    fileprivate func findBurstStart(of phase: Int) -> CFTimeInterval {
+        switch style {
+        case .headbutt: return findPhaseTime(phase) + Timing.dropDelay
+        case .rockSmash: return findPhaseTime(phase) + Timing.rockPopDelay
+        default: return findPhaseTime(phase)
+        }
+    }
+
+    fileprivate func findBurstOrigin(of phase: Int, at time: CFTimeInterval) -> CGPoint {
+        switch style {
+        case .headbutt: return canopyPoint
+        case .rockSmash, .surfing: return findPhaseRestingFeet(phase, at: time)
+        default: return floatPoint
+        }
+    }
+
+    fileprivate func findBurstFeet(of leap: BurstLeap, phase: Int, member: Int, at time: CFTimeInterval) -> CGPoint {
+        let seconds = time - findBurstStart(of: phase)
+        let origin = findBurstOrigin(of: phase, at: time)
+        let airborne = min(max(seconds, 0), leap.airtime)
+        let flight = CGFloat(airborne / leap.airtime)
+        let landed = CGPoint(x: origin.x + leap.driftPerSecond * CGFloat(airborne) * layout.pixelScale, y: origin.y + leap.landingDepth * flight * layout.pixelScale)
+        guard burstsLandOnGround else {
+            return CGPoint(x: origin.x + leap.driftPerSecond * CGFloat(max(seconds, 0)) * layout.pixelScale, y: landed.y)
+        }
+        return findRunOffFeet(from: landed, after: seconds - leap.airtime - Timing.fallenStand, speedFactor: 0.8 + CGFloat((phase + member) % 3) * 0.2)
     }
 
     fileprivate func updatePhaseBurst(_ index: Int, at time: CFTimeInterval) {
-        let sinceHook = time - findPhaseTime(index)
+        let sinceStart = time - findBurstStart(of: index)
         let scale = layout.pixelScale
         for (member, view) in phaseBurstViews[index].enumerated() {
             let leap = findBurstLeap(phase: index, member: member)
             view.transform = .identity
-            let feet = findBurstFeet(of: leap, after: sinceHook)
-            view.isHidden = sinceHook < 0 || sinceHook >= leap.airtime || feet.x - view.bounds.width / 2 > bounds.width
+            let feet = findBurstFeet(of: leap, phase: index, member: member, at: time)
+            let isUnderwater = !burstsLandOnGround && sinceStart >= leap.airtime
+            view.isHidden = sinceStart < 0 || isUnderwater || feet.x - view.bounds.width / 2 > bounds.width || feet.x + view.bounds.width / 2 < 0
             guard !view.isHidden else { continue }
-            view.showFrame(view.sheet.stepFrames[Int((time + Double(member) * 0.07) * Timing.companionStepsPerSecond * 2) % view.sheet.stepFrames.count])
-            place(view, feet: feet, hop: -leap.findHeight(after: sinceHook) * scale)
-            popOut(view, progress: sinceHook / Timing.pop)
+            let isAirborne = sinceStart < leap.airtime
+            let isStanding = burstsLandOnGround && !isAirborne && sinceStart < leap.airtime + Timing.fallenStand
+            if isStanding {
+                showIdle(view, at: time, stagger: Double(member) * 0.3)
+            } else {
+                showRunning(view, at: time, stagger: Double(member) * 0.07)
+            }
+            place(view, feet: feet, hop: isAirborne ? -leap.findHeight(after: sinceStart) * scale : 0)
+            if style == .headbutt && isAirborne {
+                view.layer.zPosition = treeFeet.y + 1
+            } else {
+                popOut(view, progress: sinceStart / Timing.pop)
+            }
         }
     }
 
     fileprivate func findBurstSplashes(at time: CFTimeInterval) -> [PlaybackFishingTackleView.Splash] {
+        guard !burstsLandOnGround else { return [] }
         return phaseBurstViews.indices.flatMap { index in
             phaseBurstViews[index].indices.compactMap { member -> PlaybackFishingTackleView.Splash? in
                 let leap = findBurstLeap(phase: index, member: member)
-                let landing = findBurstFeet(of: leap, after: leap.airtime)
+                let landingTime = findBurstStart(of: index) + leap.airtime
+                let landing = findBurstFeet(of: leap, phase: index, member: member, at: min(time, landingTime))
                 guard landing.x < bounds.width else { return nil }
-                return PlaybackFishingTackleView.Splash(center: landing, progress: CGFloat((time - findPhaseTime(index) - leap.airtime) / Timing.splash))
+                return PlaybackFishingTackleView.Splash(center: landing, progress: CGFloat((time - landingTime) / Timing.splash))
             }
         }
     }
@@ -982,6 +1364,11 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
     }
 
     fileprivate func updateTackle(at time: CFTimeInterval) {
+        if style == .surfing {
+            tackle.splashes = findSurfingSplashes(at: time)
+            tackle.layer.zPosition = layout.playerFeet.y + 0.25
+            tackle.setNeedsDisplay()
+        }
         guard style == .fishing else { return }
         let scale = layout.pixelScale
         let holdsRod = isHoldingRod(at: time)
@@ -1111,22 +1498,40 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
             placeSparkle(phaseSparkles[index], over: view, progress: findSparkleProgress(at: time, triggers: [appear, settled]))
             return
         }
-        let reeledIn = style == .fishing ? appear + Timing.reel : appear
+        let reeledIn = appear + phaseArrivalDelay
         let thrown = reeledIn + Timing.phaseThrowDelay
         let landed = thrown + Timing.ballFlight
         let joined = landed + Timing.absorb
         let shakeStart = joined + Timing.phaseShakeDelay
         let breakFree = shakeStart + Timing.phaseShake + Timing.phaseShakeDelay
-        let worldX = bounds.width * Metrics.encounterPosition + findScrollDistance(at: appear)
-        let shoreFeet = CGPoint(x: worldX, y: layout.playerFeet.y)
-        let reeled = findReeledFeet(from: floatPoint, to: shoreFeet, progress: (time - appear) / Timing.reel)
-        let wildFeet = style == .fishing ? reeled.feet : CGPoint(x: worldX - scroll, y: layout.playerFeet.y - Metrics.grassRise * scale)
+        let restingFeet = findPhaseRestingFeet(index, at: time)
+        let reeled = findReeledFeet(from: floatPoint, to: restingFeet, progress: (time - appear) / Timing.reel)
+        let wildFeet: CGPoint
+        let wildHop: CGFloat
+        let surfaced: CFTimeInterval
+        switch style {
+        case .fishing:
+            (wildFeet, wildHop, surfaced) = (reeled.feet, reeled.hop, appear)
+        case .headbutt:
+            let falling = findCanopyFallFeet(to: restingFeet, progress: (time - appear - Timing.dropDelay) / Timing.canopyFall)
+            (wildFeet, wildHop, surfaced) = (time < reeledIn ? falling : restingFeet, 0, appear + Timing.dropDelay)
+        case .rockSmash:
+            (wildFeet, wildHop, surfaced) = (restingFeet, 0, appear + Timing.rockPopDelay)
+        case .surfing:
+            (wildFeet, wildHop, surfaced) = (restingFeet, findSurfBob(at: time, stagger: Double(index) * 0.2), appear)
+        default:
+            (wildFeet, wildHop, surfaced) = (restingFeet, 0, appear)
+        }
         let ballSize = Metrics.ballSize * scale
         if time < joined {
-            view.isHidden = time < appear
+            view.isHidden = time < surfaced
             showIdle(view, at: time, stagger: 0)
-            place(view, feet: wildFeet, hop: style == .fishing ? reeled.hop : 0)
-            popOut(view, progress: (time - appear) / Timing.pop)
+            place(view, feet: wildFeet, hop: wildHop)
+            if style == .headbutt && time < reeledIn {
+                view.layer.zPosition = treeFeet.y + 1
+            } else {
+                popOut(view, progress: (time - surfaced) / Timing.pop)
+            }
             absorb(view, progress: (time - landed) / Timing.absorb)
         } else if fled {
             let flee = CGFloat((time - breakFree) / Timing.phaseFlee)
@@ -1142,7 +1547,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
             place(view, feet: slot, hop: followerHop)
             popOut(view, progress: (time - joined) / Timing.pop)
         }
-        let landingFeet = style == .fishing ? shoreFeet : CGPoint(x: worldX - findScrollDistance(at: landed), y: wildFeet.y)
+        let landingFeet = findPhaseRestingFeet(index, at: landed)
         if time < landed || !fled {
             placeThrownBall(ball, target: landingFeet, progress: (time - thrown) / Timing.ballFlight)
         } else {
@@ -1160,7 +1565,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
 
     fileprivate func updateShiny(at time: CFTimeInterval, scroll: CGFloat) {
         let scale = layout.pixelScale
-        let restingX = layout.playerFeet.x + Metrics.shinyGap * scale
+        let restingX = layout.playerFeet.x + (style == .rockSmash ? Metrics.rockReach : Metrics.shinyGap) * scale
         let wildFeet = CGPoint(x: restingX + findScrollDistance(at: stopEnd) - scroll, y: layout.playerFeet.y)
         let ballSize = Metrics.ballSize * scale
         shiny.transform = .identity
@@ -1178,12 +1583,24 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
                 place(shiny, feet: feet, hop: -sin(.pi * q) * Metrics.shinyBounceArc * scale)
             }
         } else if time < releaseTime {
-            shiny.isHidden = style == .gift || (time < revealTime && style != .rain)
+            let surfaced = revealTime + (style == .headbutt ? Timing.dropDelay : (style == .rockSmash ? Timing.rockPopDelay : 0))
+            let landed = surfaced + (style == .headbutt ? Timing.canopyFall : 0)
+            shiny.isHidden = style == .gift || (time < surfaced && style != .rain)
             showIdle(shiny, at: time, stagger: 0)
             let reeled = findReeledFeet(from: floatPoint, to: wildFeet, progress: (time - revealTime) / Timing.reel)
-            place(shiny, feet: style == .fishing ? reeled.feet : wildFeet, hop: style == .fishing ? reeled.hop : 0)
-            if style != .rain {
-                popOut(shiny, progress: (time - revealTime) / Timing.pop)
+            switch style {
+            case .fishing:
+                place(shiny, feet: reeled.feet, hop: reeled.hop)
+            case .headbutt where time < landed:
+                place(shiny, feet: findCanopyFallFeet(to: wildFeet, progress: (time - surfaced) / Timing.canopyFall), hop: 0)
+                shiny.layer.zPosition = treeFeet.y + 1
+            case .surfing:
+                place(shiny, feet: wildFeet, hop: findSurfBob(at: time, stagger: 0.1))
+            default:
+                place(shiny, feet: wildFeet, hop: 0)
+            }
+            if style != .rain && style != .headbutt {
+                popOut(shiny, progress: (time - surfaced) / Timing.pop)
             }
             absorb(shiny, progress: (time - landTime) / Timing.absorb)
         } else if gotAway {
@@ -1324,9 +1741,9 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         let share: Double
         let pops: [CFTimeInterval]
         switch style {
-        case .run, .fishing, .gift:
+        case .run, .fishing, .gift, .headbutt, .rockSmash, .surfing:
             share = min(max((time - Timing.intro) / (revealTime - Timing.intro), 0), 1)
-            let shownRegularTimes = regularTimes.indices.filter { !regularsCrowdedByPhases.contains($0) }.map { regularTimes[$0] }
+            let shownRegularTimes = regularTimes.indices.filter { !regularsCrowdedByPhases.contains($0) && !(style == .rockSmash && isEmptyRock($0)) }.map { regularTimes[$0] }
             pops = (shownRegularTimes + phases.indices.map { findPhaseTime($0) } + [revealTime]).sorted()
         case .rain:
             let hits = regularTimes.map { $0 + Timing.fall }
@@ -1380,7 +1797,8 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
             let isThrowing = throwTimes.contains { time >= $0 - Timing.throwGesture / 2 && time < $0 + Timing.throwGesture / 2 }
             let isFishing = style == .fishing && time < throwTime
             let waitingFrame = isFishing ? player.sheet.stepFrames.first ?? player.sheet.forwardFrame : player.sheet.forwardFrame
-            return isThrowing ? raising.first ?? player.sheet.forwardFrame : waitingFrame
+            let isSmashing = rockSmashes.contains { time >= $0.time - Timing.smashLead && time < $0.time - Timing.smashLead + Timing.smashPose }
+            return isThrowing || isSmashing ? raising.first ?? player.sheet.forwardFrame : waitingFrame
         }
         let raisingSteps = Int(((time - turnTime) / Timing.ballRaiseStep).rounded(.down))
         guard !gotAway, raisingSteps > 0, !raising.isEmpty else { return player.sheet.forwardFrame }

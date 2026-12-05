@@ -421,6 +421,66 @@ final class CatchHandlerTests: XCTestCase {
         XCTAssertTrue(bulbasaurPlayback.isCaughtByFishing)
     }
 
+    func test_catchPlayback_mixesHeadbuttRockSmashAndSurfEncounters_fromTheirOwnTables() throws {
+        let hunted = pokemon.get(number: venusaur)!
+        hunted.game = .Heartgold
+        pokemon.save(hunted)
+        log(venusaur, ball: "ultra", on: makeDay(4))
+        let locations = PokemonLocations(locationsByGame: [.Heartgold: [
+            venusaur: [EncounterLocation(area: "Route 1", method: "Grass or cave", minimumLevel: 2, maximumLevel: 4, ratePercent: 25, condition: nil),
+                       EncounterLocation(area: "Route 1", method: "Headbutt (normal tree)", minimumLevel: 2, maximumLevel: 4, ratePercent: 40, condition: nil),
+                       EncounterLocation(area: "Route 1", method: "Surfing", minimumLevel: 2, maximumLevel: 4, ratePercent: 10, condition: nil)],
+            ivysaur: [EncounterLocation(area: "Route 1", method: "Headbutt (normal tree)", minimumLevel: 2, maximumLevel: 4, ratePercent: 60, condition: nil),
+                      EncounterLocation(area: "Route 1", method: "Grass or cave", minimumLevel: 2, maximumLevel: 4, ratePercent: 75, condition: nil)],
+            bulbasaur: [EncounterLocation(area: "Route 1", method: "Surfing", minimumLevel: 2, maximumLevel: 4, ratePercent: 90, condition: nil)]
+        ]])
+        let store = InMemoryKeyValueStore()
+        let getPlayback = GetCatchPlaybackHandler(catchRepository: catches, pokemonRepository: pokemon, keyValueStore: store,
+                                                  evolutions: Evolutions(evolvesFrom: [-1, -1, -1]), locations: locations)
+        let id = CatchID(rawValue: try XCTUnwrap(catches.getAll(number: venusaur).first).id)
+
+        let playback = try XCTUnwrap(getPlayback.handle(GetCatchPlaybackQuery(catchId: id)))
+
+        XCTAssertEqual(playback.chosenAreaMethod, .land)
+        XCTAssertEqual(Set(playback.headbutt.encounters), [venusaur, ivysaur])
+        XCTAssertEqual(playback.headbutt.encounters.filter { $0 == ivysaur }.count, 18)
+        XCTAssertEqual(Set(playback.surfing.encounters), [venusaur, bulbasaur])
+        XCTAssertTrue(playback.rockSmash.encounters.isEmpty)
+
+        SaveCatchPlaybackSettingsHandler(catchRepository: catches, keyValueStore: store)
+            .handle(SaveCatchPlaybackSettingsCommand(catchId: id, settings: CatchPlaybackSettings(encounterArea: "Route 1|Headbutt (normal tree)|")))
+        let headbutted = try XCTUnwrap(getPlayback.handle(GetCatchPlaybackQuery(catchId: id)))
+
+        XCTAssertEqual(headbutted.chosenAreaMethod, .headbutt)
+        XCTAssertEqual(headbutted.routeEncounters, headbutted.headbutt.encounters)
+    }
+
+    func test_catchPlayback_givesEachPhaseItsOwnBurst_fromTheMethodsMix_orTheRouteMixWithoutOne() throws {
+        let hunted = pokemon.get(number: venusaur)!
+        hunted.game = .Heartgold
+        pokemon.save(hunted)
+        log(ivysaur, ball: "poke", on: makeDay(3))
+        log(venusaur, ball: "ultra", on: makeDay(4))
+        let target = try XCTUnwrap(catches.getAll(number: venusaur).first)
+        let phase = try XCTUnwrap(catches.getAll(number: ivysaur).first)
+        ChangeCatchPhasesHandler(catchRepository: catches, pokemonRepository: pokemon)
+            .handle(ChangeCatchPhasesCommand(catchId: CatchID(rawValue: target.id), change: .link(CatchID(rawValue: phase.id))))
+        let locations = PokemonLocations(locationsByGame: [.Heartgold: [
+            venusaur: [EncounterLocation(area: "Route 1", method: "Grass or cave", minimumLevel: 2, maximumLevel: 4, ratePercent: 100, condition: nil),
+                       EncounterLocation(area: "Route 1", method: "Rock Smash", minimumLevel: 2, maximumLevel: 4, ratePercent: 50, condition: nil)],
+            bulbasaur: [EncounterLocation(area: "Route 1", method: "Rock Smash", minimumLevel: 2, maximumLevel: 4, ratePercent: 50, condition: nil)]
+        ]])
+        let getPlayback = GetCatchPlaybackHandler(catchRepository: catches, pokemonRepository: pokemon, keyValueStore: InMemoryKeyValueStore(),
+                                                  evolutions: Evolutions(evolvesFrom: [-1, -1, -1]), locations: locations)
+
+        let playback = try XCTUnwrap(getPlayback.handle(GetCatchPlaybackQuery(catchId: CatchID(rawValue: target.id))))
+
+        XCTAssertEqual(playback.rockSmash.phaseBursts.count, 1)
+        XCTAssertEqual(Set(playback.rockSmash.phaseBursts[0]), [venusaur, bulbasaur])
+        XCTAssertEqual(Set(playback.headbutt.phaseBursts[0]), [venusaur])
+        XCTAssertEqual(playback.headbutt.phaseBursts[0].count, PhaseBurst.calculateSize(encountersSincePreviousFind: playback.phases[0].foundAt ?? 0))
+    }
+
     func test_catchPlayback_ofAGiftPokemon_namesWhereItWasGiven() throws {
         let hunted = pokemon.get(number: venusaur)!
         hunted.game = .Heartgold

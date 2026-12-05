@@ -5,6 +5,19 @@ struct GetCatchPlaybackQuery {
 }
 
 struct CatchPlayback: Equatable {
+    enum EncounterMethod: Equatable {
+        case land
+        case fishing
+        case headbutt
+        case rockSmash
+        case surfing
+    }
+
+    struct WildEncounters: Equatable {
+        var encounters: [Int] = []
+        var phaseBursts: [[Int]] = []
+    }
+
     struct Evolution: Equatable {
         enum Kind: Equatable {
             case level
@@ -35,6 +48,10 @@ struct CatchPlayback: Equatable {
     var fishingEncounters: [Int] = []
     var fishingPhaseBursts: [[Int]] = []
     var isCaughtByFishing = false
+    var headbutt = WildEncounters()
+    var rockSmash = WildEncounters()
+    var surfing = WildEncounters()
+    var chosenAreaMethod: EncounterMethod? = nil
     var encounterAreas: [EncounterArea] = []
     var giftArea: String? = nil
 }
@@ -116,7 +133,7 @@ final class GetCatchPlaybackHandler {
         let areas = WildEncounterMix.findAreas(for: caughtAs, in: caught.game, locations: locations)
         let savedArea = keyValueStore.getString(forKey: CatchPlaybackKeys.makeEncounterAreaKey(for: query.catchId))
         let findBest = { (rows: [EncounterLocation]) in rows.max { $0.ratePercent < $1.ratePercent } }
-        let bestLandArea = findBest(areas.filter { !WildEncounterMix.isFishing($0) && !$0.method.hasPrefix("Surfing") })
+        let bestLandArea = findBest(areas.filter { WildEncounterMix.findHabitat(of: $0) == .land })
         let bestFishingArea = findBest(areas.filter(WildEncounterMix.isFishing))
         let chosenArea = areas.first { $0.placeIdentifier == savedArea } ?? bestLandArea ?? bestFishingArea ?? findBest(areas)
         let technique = keyValueStore.getString(forKey: CatchPlaybackKeys.makeTechniqueKey(for: query.catchId)).flatMap(WildEncounterMix.Technique.init(rawValue:))
@@ -128,18 +145,35 @@ final class GetCatchPlaybackHandler {
                                              style: keyValueStore.getString(forKey: CatchPlaybackKeys.makeStyleKey(for: caught.number)),
                                              encounterArea: chosenArea?.placeIdentifier, technique: technique?.rawValue)
         let routeMix = chosenArea.map { WildEncounterMix.make(for: caughtAs, at: $0, using: technique, in: caught.game, locations: locations) }
-        let isChosenAreaFishing = chosenArea.map(WildEncounterMix.isFishing) ?? false
-        let fishingMix = isChosenAreaFishing ? routeMix : WildEncounterMix.find(for: caughtAs, in: caught.game, habitat: .water, locations: locations)
+        let chosenHabitat = chosenArea.map(WildEncounterMix.findHabitat)
+        let isChosenAreaFishing = chosenHabitat == .water
         let routeEncounters = routeMix?.makeSequence(length: GetCatchPlaybackHandler.encounterSequenceLength) ?? []
-        let fishingEncounters = fishingMix?.makeSequence(length: GetCatchPlaybackHandler.encounterSequenceLength) ?? []
-        let phaseBursts = PhaseBurst.makeBursts(forFindsAt: phases.map { $0.foundAt ?? 0 }, from: fishingEncounters.isEmpty ? routeEncounters : fishingEncounters)
+        let findMarks = phases.map { $0.foundAt ?? 0 }
+        let makeWildEncounters = { (habitat: WildEncounterMix.Habitat) -> CatchPlayback.WildEncounters in
+            let mix = chosenHabitat == habitat ? routeMix : WildEncounterMix.find(for: caughtAs, in: caught.game, habitat: habitat, locations: self.locations)
+            let encounters = mix?.makeSequence(length: GetCatchPlaybackHandler.encounterSequenceLength) ?? []
+            return CatchPlayback.WildEncounters(encounters: encounters, phaseBursts: PhaseBurst.makeBursts(forFindsAt: findMarks, from: encounters.isEmpty ? routeEncounters : encounters))
+        }
+        let fishing = makeWildEncounters(.water)
         let stageEvolutions = stages.dropFirst().map { stage in evolutionMethods.findMethod(evolvingInto: stage.number).map(GetCatchPlaybackHandler.makeEvolution) }
         return CatchPlayback(caught: summary, totalEncounters: timeline.totalEncounters,
                              chanceOfFindingSooner: CatchOdds.calculateChanceOfFindingSooner(caught), stages: stages, evolutions: stageEvolutions, phases: phases, isPlayerFemale: keyValueStore.getBool(forKey: JourneyPlaybackKeys.isPlayerFemale), settings: settings,
-                             routeEncounters: routeEncounters, fishingEncounters: fishingEncounters, fishingPhaseBursts: phaseBursts,
+                             routeEncounters: routeEncounters, fishingEncounters: fishing.encounters, fishingPhaseBursts: fishing.phaseBursts,
                              isCaughtByFishing: caught.huntMethod == .ChainFishing || isChosenAreaFishing,
+                             headbutt: makeWildEncounters(.tree), rockSmash: makeWildEncounters(.rock), surfing: makeWildEncounters(.surf),
+                             chosenAreaMethod: chosenHabitat.map(GetCatchPlaybackHandler.makeEncounterMethod),
                              encounterAreas: areas.map(EncounterArea.init(row:)),
                              giftArea: locations.findLocations(of: caughtAs, in: caught.game).first { $0.method.hasPrefix("Gift") }?.area)
+    }
+
+    private static func makeEncounterMethod(_ habitat: WildEncounterMix.Habitat) -> CatchPlayback.EncounterMethod {
+        switch habitat {
+        case .land: return .land
+        case .water: return .fishing
+        case .tree: return .headbutt
+        case .rock: return .rockSmash
+        case .surf: return .surfing
+        }
     }
 
     private static func makeEvolution(_ method: EvolutionMethod) -> CatchPlayback.Evolution {
