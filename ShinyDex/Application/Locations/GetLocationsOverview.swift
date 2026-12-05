@@ -89,30 +89,32 @@ final class GetLocationsOverviewHandler {
         let candidates = result.places.flatMap { place in
             place.encounters.filter { !$0.isShinyLocked }.map { encounter in
                 LocationsOverview.BestPlace(area: place.area, method: encounter.method, ratePercent: encounter.ratePercent, isOneTime: encounter.isOneTime,
-                                            technique: findBestTechnique(for: encounter))
+                                            technique: encounter.findBestTechnique())
             }
         }
         return candidates.max { lhs, rhs in
             lhs.bestRatePercent != rhs.bestRatePercent ? lhs.bestRatePercent < rhs.bestRatePercent : lhs.ratePercent < rhs.ratePercent
         }
     }
+}
 
-    private static func findBestTechnique(for encounter: PokemonLocationsResult.Encounter) -> LocationsOverview.Technique? {
+extension PokemonLocationsResult.Encounter {
+    func findBestTechnique() -> LocationsOverview.Technique? {
         var techniques = [LocationsOverview.Technique]()
-        if let repel = encounter.repelTrick {
+        if let repel = repelTrick {
             techniques.append(LocationsOverview.Technique(kind: .repel, ratePercent: repel.ratePercent, encounterPercent: repel.encounterPercent))
             if let withPressure = repel.withPressureRatePercent {
                 techniques.append(LocationsOverview.Technique(kind: .repelWithPressure, ratePercent: withPressure, encounterPercent: repel.withPressureEncounterPercent))
             }
         }
-        if let keenEye = encounter.keenEyeBoost {
+        if let keenEye = keenEyeBoost {
             techniques.append(LocationsOverview.Technique(kind: .keenEye, ratePercent: keenEye.ratePercent))
         }
-        for boost in encounter.abilityBoosts {
+        for boost in abilityBoosts {
             techniques.append(LocationsOverview.Technique(kind: boost.ability == .staticAbility ? .staticAbility : .magnetPull, ratePercent: boost.ratePercent))
         }
         return techniques
-            .filter { $0.ratePercent >= encounter.ratePercent + 5 || Double($0.ratePercent) >= Double(encounter.ratePercent) * 1.5 }
+            .filter { $0.ratePercent >= ratePercent + 5 || Double($0.ratePercent) >= Double(ratePercent) * 1.5 }
             .max { $0.ratePercent < $1.ratePercent }
     }
 }

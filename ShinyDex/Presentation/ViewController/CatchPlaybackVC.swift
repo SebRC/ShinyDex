@@ -36,11 +36,11 @@ final class CatchPlaybackVC: UIViewController {
         self.container = container
         self.catchId = catchId
         self.playback = playback
-        let sceneries = OverworldSprites.findSceneries(for: playback.caught.game)
+        let sceneries = OverworldSprites.findCatchSceneries(for: playback.caught.game)
         let saved = playback.settings.scenery.flatMap(OverworldSprites.Scenery.init(rawValue:)).flatMap { sceneries.contains($0) ? $0 : nil }
         scenery = saved ?? (sceneries.contains(.route) ? .route : sceneries.first ?? .none)
         weather = playback.settings.weather.flatMap(OverworldSprites.Weather.init(rawValue:))
-        style = playback.settings.style.flatMap(CatchPlaybackStyle.init(rawValue:)) ?? .run
+        style = playback.settings.style.flatMap(CatchPlaybackStyle.init(rawValue:)) ?? CatchPlaybackVC.findDefaultStyle(for: playback)
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -101,6 +101,7 @@ final class CatchPlaybackVC: UIViewController {
         let caughtStage = playback.stages.count == stages.count ? playback.stages.first : nil
         let regular = OverworldSprites.makeRegularCompanionSheet(number: caughtStage?.number ?? caught.number,
                                                                  formId: caughtStage?.number == caught.number || caughtStage == nil ? caught.formId : nil, gender: caught.gender)
+        let regulars = makeWildSheets(regular: regular, caughtAs: caughtStage?.number ?? caught.number)
         let phases = playback.settings.includesPhases ? playback.phases.compactMap { phase -> CatchPlaybackView.Find? in
             guard let sheet = OverworldSprites.makeCompanionSheet(number: phase.caught.number, formId: phase.caught.formId, gender: phase.caught.gender) else { return nil }
             let ball = CatchPlaybackView.makeBallImage(named: phase.caught.isFailed ? "poke" : phase.caught.caughtBall)
@@ -109,10 +110,38 @@ final class CatchPlaybackVC: UIViewController {
         let subtitle = [caught.game.displayName, caught.formattedCaughtDate].compactMap { $0 }.joined(separator: " · ")
         return CatchPlaybackView(style: style, title: caught.pokemonName, subtitle: subtitle, recap: makeRecap(), badge: makeLuckBadge(), player: playerSheet, stages: stages,
                                  shinyBall: caught.isFailed ? nil : CatchPlaybackView.makeBallImage(named: caught.caughtBall),
-                                 heldBallName: caught.isFailed ? nil : caught.caughtBall, regular: regular,
+                                 heldBallName: caught.isFailed ? nil : caught.caughtBall, regulars: regulars,
                                  encounters: playback.totalEncounters, gotAway: caught.isFailed, phases: phases,
-                                 sceneries: OverworldSprites.makeSceneryArts(game: caught.game, scenery: scenery), weather: weather,
-                                 opponent: regular ?? OverworldSprites.makeRegularCompanionSheet(number: CatchPlaybackVC.fallbackOpponentNumber, formId: nil, gender: nil))
+                                 sceneries: OverworldSprites.makeSceneryArts(game: caught.game, scenery: findSceneryForStyle()), weather: weather,
+                                 opponent: regular ?? OverworldSprites.makeRegularCompanionSheet(number: CatchPlaybackVC.fallbackOpponentNumber, formId: nil, gender: nil),
+                                 fishingPlayer: style == .fishing ? OverworldSprites.makeFishingPlayerSheet(game: caught.game, isFemale: playback.isPlayerFemale) : nil)
+    }
+
+    fileprivate static func findDefaultStyle(for playback: CatchPlayback) -> CatchPlaybackStyle {
+        return playback.isCaughtByFishing ? .fishing : .run
+    }
+
+    fileprivate func findSceneryForStyle() -> OverworldSprites.Scenery {
+        let available = OverworldSprites.findCatchSceneries(for: playback.caught.game).filter { OverworldSprites.fishingSceneries.contains($0) }
+        guard style == .fishing, !available.contains(scenery) else { return scenery }
+        return available.first ?? scenery
+    }
+
+    fileprivate func makeWildSheets(regular: OverworldSheet?, caughtAs: Int) -> [OverworldSheet] {
+        let fallback = regular.map { [$0] } ?? []
+        let encounters = style == .fishing ? playback.fishingEncounters : playback.routeEncounters
+        guard !encounters.isEmpty else { return fallback }
+        var sheetsByNumber = [Int: OverworldSheet]()
+        if let regular = regular {
+            sheetsByNumber[caughtAs] = regular
+        }
+        let sheets = encounters.compactMap { number -> OverworldSheet? in
+            if let known = sheetsByNumber[number] { return known }
+            let sheet = OverworldSprites.makeRegularCompanionSheet(number: number, formId: nil, gender: nil)
+            sheetsByNumber[number] = sheet
+            return sheet
+        }
+        return sheets.isEmpty ? fallback : sheets
     }
 
     // MARK: Evolution moments
@@ -180,8 +209,10 @@ final class CatchPlaybackVC: UIViewController {
 
     @objc fileprivate func settingsPressed() {
         let settings = PlaybackSettings(game: playback.caught.game, isPlayerFemale: playback.isPlayerFemale, includesPhases: playback.settings.includesPhases,
-                                        scenery: scenery, weather: weather, showsCrown: false, style: style)
-        let options = PlaybackSettingsOptions(games: [playback.caught.game], canChoosePhases: !playback.phases.isEmpty, canShowTargetsOnly: true, canShowCrown: false)
+                                        scenery: findSceneryForStyle(), weather: weather, showsCrown: false, style: style, encounterArea: playback.settings.encounterArea,
+                                        technique: playback.settings.technique.flatMap(EncounterArea.Technique.init(rawValue:)))
+        let options = PlaybackSettingsOptions(games: [playback.caught.game], canChoosePhases: !playback.phases.isEmpty, canShowTargetsOnly: true, canShowCrown: false,
+                                              encounterAreas: playback.encounterAreas, includesTour: false)
         let settingsVC = PlaybackSettingsVC(settings: settings, options: options)
         settingsVC.onFinish = { [weak self] updated in
             guard updated != settings else { return }
@@ -199,8 +230,9 @@ final class CatchPlaybackVC: UIViewController {
         scenery = settings.scenery
         weather = settings.weather
         style = settings.style ?? style
-        let saved = CatchPlaybackSettings(scenery: scenery.rawValue, weather: weather?.rawValue, includesPhases: settings.includesPhases, style: style.rawValue)
-        container.saveCatchPlaybackSettings.handle(SaveCatchPlaybackSettingsCommand(settings: saved))
+        let saved = CatchPlaybackSettings(scenery: scenery.rawValue, weather: weather?.rawValue, includesPhases: settings.includesPhases, style: style.rawValue,
+                                          encounterArea: settings.encounterArea, technique: settings.technique?.rawValue)
+        container.saveCatchPlaybackSettings.handle(SaveCatchPlaybackSettingsCommand(catchId: catchId, settings: saved))
         if let updated = container.getCatchPlayback.handle(GetCatchPlaybackQuery(catchId: catchId)) {
             playback = updated
         }

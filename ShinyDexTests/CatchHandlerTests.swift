@@ -371,9 +371,86 @@ final class CatchHandlerTests: XCTestCase {
         XCTAssertEqual(playback.settings, CatchPlaybackSettings())
         XCTAssertEqual(playback.stages.map { $0.name }, ["Venusaur"])
 
-        SaveCatchPlaybackSettingsHandler(keyValueStore: store).handle(SaveCatchPlaybackSettingsCommand(settings: CatchPlaybackSettings(scenery: "beach", weather: "rain", includesPhases: false, style: "rain")))
+        SaveCatchPlaybackSettingsHandler(catchRepository: catches, keyValueStore: store)
+            .handle(SaveCatchPlaybackSettingsCommand(catchId: CatchID(rawValue: target.id), settings: CatchPlaybackSettings(scenery: "beach", weather: "rain", includesPhases: false, style: "rain")))
         XCTAssertEqual(getPlayback.handle(GetCatchPlaybackQuery(catchId: CatchID(rawValue: target.id)))?.settings,
                        CatchPlaybackSettings(scenery: "beach", weather: "rain", includesPhases: false, style: "rain"))
+    }
+
+    func test_catchPlaybackStyle_isSavedPerPokemon() throws {
+        log(venusaur, ball: "ultra", on: makeDay(4))
+        log(bulbasaur, ball: "poke", on: makeDay(5))
+        let store = InMemoryKeyValueStore()
+        let venusaurId = CatchID(rawValue: try XCTUnwrap(catches.getAll(number: venusaur).first).id)
+        let bulbasaurId = CatchID(rawValue: try XCTUnwrap(catches.getAll(number: bulbasaur).first).id)
+        let getPlayback = GetCatchPlaybackHandler(catchRepository: catches, pokemonRepository: pokemon, keyValueStore: store, evolutions: Evolutions(evolvesFrom: [-1, -1, -1]))
+
+        SaveCatchPlaybackSettingsHandler(catchRepository: catches, keyValueStore: store)
+            .handle(SaveCatchPlaybackSettingsCommand(catchId: venusaurId, settings: CatchPlaybackSettings(scenery: "beach", style: "rain")))
+
+        XCTAssertEqual(getPlayback.handle(GetCatchPlaybackQuery(catchId: venusaurId))?.settings.style, "rain")
+        XCTAssertNil(getPlayback.handle(GetCatchPlaybackQuery(catchId: bulbasaurId))?.settings.style)
+        XCTAssertEqual(getPlayback.handle(GetCatchPlaybackQuery(catchId: bulbasaurId))?.settings.scenery, "beach")
+    }
+
+    func test_catchPlayback_mixesInThePokemonFoundWhereTheCatchLives_andSuggestsFishingForWaterOnlyCatches() throws {
+        for number in [venusaur, bulbasaur] {
+            let hunted = pokemon.get(number: number)!
+            hunted.game = .Platinum
+            pokemon.save(hunted)
+        }
+        log(venusaur, ball: "ultra", on: makeDay(4))
+        log(bulbasaur, ball: "poke", on: makeDay(5))
+        let locations = PokemonLocations(locationsByGame: [.Platinum: [
+            venusaur: [EncounterLocation(area: "Route 1", method: "Grass or cave", minimumLevel: 2, maximumLevel: 4, ratePercent: 25, condition: nil)],
+            ivysaur: [EncounterLocation(area: "Route 1", method: "Grass or cave", minimumLevel: 2, maximumLevel: 4, ratePercent: 75, condition: nil)],
+            bulbasaur: [EncounterLocation(area: "Lake", method: "Old Rod", minimumLevel: 5, maximumLevel: 10, ratePercent: 100, condition: nil)]
+        ]])
+        let getPlayback = GetCatchPlaybackHandler(catchRepository: catches, pokemonRepository: pokemon, keyValueStore: InMemoryKeyValueStore(),
+                                                  evolutions: Evolutions(evolvesFrom: [-1, -1, -1]), locations: locations)
+        let venusaurPlayback = try XCTUnwrap(getPlayback.handle(GetCatchPlaybackQuery(catchId: CatchID(rawValue: try XCTUnwrap(catches.getAll(number: venusaur).first).id))))
+        let bulbasaurPlayback = try XCTUnwrap(getPlayback.handle(GetCatchPlaybackQuery(catchId: CatchID(rawValue: try XCTUnwrap(catches.getAll(number: bulbasaur).first).id))))
+
+        XCTAssertEqual(venusaurPlayback.routeEncounters.count, GetCatchPlaybackHandler.encounterSequenceLength)
+        XCTAssertEqual(Array(venusaurPlayback.routeEncounters.prefix(4)).sorted(), [ivysaur, ivysaur, ivysaur, venusaur].sorted())
+        XCTAssertFalse(venusaurPlayback.isCaughtByFishing)
+        XCTAssertEqual(Set(bulbasaurPlayback.fishingEncounters), [bulbasaur])
+        XCTAssertEqual(Set(bulbasaurPlayback.routeEncounters), [bulbasaur])
+        XCTAssertTrue(bulbasaurPlayback.isCaughtByFishing)
+    }
+
+    func test_catchPlaybackEncounterAreaAndTechnique_areSavedPerCatch() throws {
+        let hunted = pokemon.get(number: venusaur)!
+        hunted.game = .Platinum
+        pokemon.save(hunted)
+        log(venusaur, ball: "ultra", on: makeDay(4))
+        log(venusaur, ball: "poke", on: makeDay(5))
+        let ids = catches.getAll(number: venusaur).map { CatchID(rawValue: $0.id) }
+        let repelled = EncounterLocation.RepelTrick(leadLevel: 6, ratePercent: 100)
+        let locations = PokemonLocations(locationsByGame: [.Platinum: [
+            venusaur: [EncounterLocation(area: "Route 1", method: "Grass or cave", minimumLevel: 2, maximumLevel: 4, ratePercent: 25, condition: nil),
+                       EncounterLocation(area: "Route 2", method: "Grass or cave", minimumLevel: 6, maximumLevel: 6, ratePercent: 20, condition: nil, repelTrick: repelled)],
+            ivysaur: [EncounterLocation(area: "Route 1", method: "Grass or cave", minimumLevel: 2, maximumLevel: 4, ratePercent: 75, condition: nil),
+                      EncounterLocation(area: "Route 2", method: "Grass or cave", minimumLevel: 2, maximumLevel: 4, ratePercent: 80, condition: nil)]
+        ]])
+        let store = InMemoryKeyValueStore()
+        let getPlayback = GetCatchPlaybackHandler(catchRepository: catches, pokemonRepository: pokemon, keyValueStore: store,
+                                                  evolutions: Evolutions(evolvesFrom: [-1, -1, -1]), locations: locations)
+        let route2 = "Route 2|Grass or cave|"
+
+        SaveCatchPlaybackSettingsHandler(catchRepository: catches, keyValueStore: store)
+            .handle(SaveCatchPlaybackSettingsCommand(catchId: ids[0], settings: CatchPlaybackSettings(encounterArea: route2, technique: "repel")))
+        let chosen = try XCTUnwrap(getPlayback.handle(GetCatchPlaybackQuery(catchId: ids[0])))
+        let other = try XCTUnwrap(getPlayback.handle(GetCatchPlaybackQuery(catchId: ids[1])))
+
+        XCTAssertEqual(chosen.settings.encounterArea, route2)
+        XCTAssertEqual(chosen.settings.technique, "repel")
+        XCTAssertEqual(Set(chosen.routeEncounters), [venusaur])
+        XCTAssertEqual(chosen.encounterAreas.map { $0.id }, ["Route 1|Grass or cave|", route2])
+        XCTAssertEqual(chosen.encounterAreas[1].techniques, [EncounterArea.TechniqueOption(technique: .repel, ratePercent: 100, leadLevel: 6)])
+        XCTAssertEqual(other.settings.encounterArea, "Route 1|Grass or cave|")
+        XCTAssertNil(other.settings.technique)
+        XCTAssertEqual(Set(other.routeEncounters), [venusaur, ivysaur])
     }
 
     func test_catchPlayback_ofAnEvolvedCatch_startsAtTheStageItWasCaughtAs() throws {
@@ -434,6 +511,22 @@ final class CatchHandlerTests: XCTestCase {
         XCTAssertEqual(playback.totalEncounters, 1400)
         XCTAssertEqual(playback.phases.map { $0.caught.pokemonName }, ["Ivysaur", "Bulbasaur"])
         XCTAssertEqual(playback.phases.map { $0.foundAt }, [400, 700])
+    }
+
+    func test_catchPlayback_ofOldPhases_whereTheTargetWasCountedFromTheLatestPhase_spreadsThePhasesAndCountsThem() throws {
+        let target = Catch(number: venusaur, caughtBall: "ultra", game: .Platinum, huntMethod: .Encounters, encounters: 200, isShinyCharmActive: false, caughtDate: makeDay(9))
+        let firstPhase = Catch(number: bulbasaur, caughtBall: "poke", game: .Platinum, huntMethod: .Encounters, encounters: 300, isShinyCharmActive: false, caughtDate: makeDay(3))
+        let secondPhase = Catch(number: ivysaur, caughtBall: "great", game: .Platinum, huntMethod: .Encounters, encounters: 450, isShinyCharmActive: false, caughtDate: makeDay(6))
+        target.legacyPhaseCatchIds = [firstPhase.id, secondPhase.id]
+        target.convertLegacyPhases(using: [firstPhase.id: firstPhase, secondPhase.id: secondPhase])
+        [target, firstPhase, secondPhase].forEach { catches.insert($0) }
+
+        let playback = try XCTUnwrap(GetCatchPlaybackHandler(catchRepository: catches, pokemonRepository: pokemon, keyValueStore: InMemoryKeyValueStore(),
+                                                             evolutions: Evolutions(evolvesFrom: [-1, 0, 1])).handle(GetCatchPlaybackQuery(catchId: CatchID(rawValue: target.id))))
+
+        XCTAssertEqual(playback.totalEncounters, 950)
+        XCTAssertEqual(playback.phases.map { $0.foundAt }, [300, 750])
+        XCTAssertEqual(getPhases(.caught(CatchID(rawValue: target.id)))?.tallyEncounters, 950)
     }
 
     func test_catchPlayback_givesTheChanceOfFindingTheShinySooner_atTheCatchOdds() throws {

@@ -8,6 +8,7 @@ struct OverworldSheet {
     var ballRaisingFrames = [Int]()
     var heldBallCenters = [Int: CGPoint]()
     var heldBallSide = 6
+    var rodTips = [Int: CGPoint]()
 
     var frameCount: Int {
         return image.width / image.height
@@ -86,6 +87,27 @@ enum OverworldSprites {
         return OverworldSheet(image: image, stepFrames: sheet.stepFrames, forwardFrame: sheet.forwardFrame, ballRaisingFrames: ballRaisingFrames,
                               heldBallCenters: heldBall?.centers ?? [:], heldBallSide: heldBall?.side ?? 6)
     }
+
+    static func makeFishingPlayerSheet(game: Games, isFemale: Bool) -> OverworldSheet? {
+        let name = findPlayerStyle(of: game).map { "\($0)-\(isFemale ? "female" : "male")" }
+        guard let name = name, let image = UIImage(named: "player-\(name)-fishing")?.cgImage, let tips = fishingRodTips[name] else { return nil }
+        return OverworldSheet(image: image, stepFrames: [0, 1, 2, 3], forwardFrame: 2, rodTips: [2: tips.raised, 3: tips.lineOut])
+    }
+
+    fileprivate static let fishingRodTips: [String: (raised: CGPoint, lineOut: CGPoint)] = [
+        "heartgoldsoulsilver-male": (CGPoint(x: 30, y: 12), CGPoint(x: 31, y: 21)),
+        "heartgoldsoulsilver-female": (CGPoint(x: 29, y: 12), CGPoint(x: 30, y: 21)),
+        "diamondpearl-male": (CGPoint(x: 30, y: 12), CGPoint(x: 31, y: 21)),
+        "diamondpearl-female": (CGPoint(x: 30, y: 12), CGPoint(x: 31, y: 21)),
+        "platinum-male": (CGPoint(x: 28, y: 12), CGPoint(x: 29, y: 21)),
+        "platinum-female": (CGPoint(x: 28, y: 12), CGPoint(x: 29, y: 21)),
+        "rubysapphire-male": (CGPoint(x: 26, y: 10), CGPoint(x: 28, y: 21)),
+        "rubysapphire-female": (CGPoint(x: 26, y: 10), CGPoint(x: 28, y: 21)),
+        "emerald-male": (CGPoint(x: 26, y: 10), CGPoint(x: 28, y: 21)),
+        "emerald-female": (CGPoint(x: 26, y: 10), CGPoint(x: 28, y: 21)),
+        "fireredleafgreen-male": (CGPoint(x: 26, y: 11), CGPoint(x: 28, y: 22)),
+        "fireredleafgreen-female": (CGPoint(x: 26, y: 11), CGPoint(x: 28, y: 22))
+    ]
 
     fileprivate static let heldBallSpots: [String: (centers: [Int: CGPoint], side: Int)] = [
         "emerald-female": ([5: CGPoint(x: 8.5, y: 18.5), 6: CGPoint(x: 7.5, y: 18.5)], 7),
@@ -222,7 +244,7 @@ enum OverworldSprites {
                 art.backdropRows = 3
                 art.backdropTop = image("scenery-route-tallgrass-top")
                 art.path = image("scenery-road-dirt")
-                art.pathTopEdge = image("scenery-edge-dirt-top")
+                art.pathTopEdge = image("scenery-edge-route-top")
                 art.pathBottomEdge = image("scenery-edge-dirt-bottom")
                 art.belowPath = grass
                 art.belowPathRows = 1
@@ -354,6 +376,12 @@ enum OverworldSprites {
         case "rubysapphire", "emerald", "fireredleafgreen": return [.forest, .town, .route, .meadow, .lakeside, .bridge, .beach, .cave, .fall, .snow, .tour, .none]
         default: return []
         }
+    }
+
+    static let fishingSceneries: [Scenery] = [.lakeside, .bridge, .beach]
+
+    static func findCatchSceneries(for game: Games) -> [Scenery] {
+        return findSceneries(for: game).filter { $0 != .tour }
     }
 
     static func makeSceneryArt(game: Games, scenery: Scenery) -> SceneryArt {

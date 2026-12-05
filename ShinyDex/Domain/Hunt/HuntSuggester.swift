@@ -16,7 +16,6 @@ struct HuntSuggestion: Equatable {
 struct HuntSuggester {
     static let maximumLegendaryCatchRate = 3
     fileprivate static let unsuggestedMethods: Set<HuntMethod> = [.Gen2Breeding, .FriendSafari]
-    fileprivate static let nonWildMethods: Set<String> = ["Gift", "Gift egg", "In-game trade", "Static encounter", "Horde encounter", "Max Raid Battle", "Dynamax Adventure"]
 
     let locations: PokemonLocations
     let availability: GameAvailability
@@ -110,7 +109,7 @@ struct HuntSuggester {
     }
 
     fileprivate static func isRow(_ row: EncounterLocation, suitedTo method: HuntMethod) -> Bool {
-        let isWild = !nonWildMethods.contains(row.method) && !row.method.hasPrefix("Roaming")
+        let isWild = row.isWild
         switch method {
         case .Encounters: return true
         case .ChainFishing: return row.method.contains("Rod")

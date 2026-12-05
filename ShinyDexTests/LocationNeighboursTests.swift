@@ -47,11 +47,19 @@ final class LocationNeighboursTests: XCTestCase {
         let handler = GetLocationNeighboursHandler(pokemonRepository: InMemoryPokemonRepository(names: ["Pidgey", "Rattata", "Spearow", "Ekans"]),
                                                    locations: PokemonLocations(locationsByGame: [.Heartgold: [0: [target], 1: [weaker], 2: [stronger], 3: [elsewhere]]]))
 
-        let result = try XCTUnwrap(handler.handle(GetLocationNeighboursQuery(number: 0, game: .Heartgold, area: "Route 1", method: "Grass or cave", condition: nil)))
+        let plain = try XCTUnwrap(handler.handle(GetLocationNeighboursQuery(number: 0, game: .Heartgold, area: "Route 1", method: "Grass or cave", condition: nil)))
+        let result = try XCTUnwrap(handler.handle(GetLocationNeighboursQuery(number: 0, game: .Heartgold, area: "Route 1", method: "Grass or cave", condition: nil,
+                                                                              technique: .repel)))
 
+        XCTAssertNil(plain.repelLeadLevel)
+        XCTAssertEqual(plain.neighbours.map { $0.ratePercent }, [60, 20])
         XCTAssertEqual(result.repelLeadLevel, 20)
+        XCTAssertEqual(result.technique, .repel)
+        XCTAssertEqual(result.target.ratePercent, 50)
         XCTAssertEqual(result.neighbours.map { $0.name }, ["Spearow", "Rattata"])
+        XCTAssertEqual(result.neighbours.map { $0.ratePercent }, [50, 0])
         XCTAssertEqual(result.neighbours.map { $0.isClearedByRepel }, [false, true])
+        XCTAssertEqual(result.setups.map { $0.techniques.map { $0.technique } }, [[.repel]])
     }
 
     func test_unknownLocations_returnNothing() {

@@ -8,6 +8,8 @@ struct PlaybackSettings: Equatable {
     var weather: OverworldSprites.Weather?
     var showsCrown: Bool
     var style: CatchPlaybackStyle? = nil
+    var encounterArea: String? = nil
+    var technique: EncounterArea.Technique? = nil
 }
 
 struct PlaybackSettingsOptions {
@@ -15,6 +17,8 @@ struct PlaybackSettingsOptions {
     let canChoosePhases: Bool
     let canShowTargetsOnly: Bool
     let canShowCrown: Bool
+    var encounterAreas: [EncounterArea] = []
+    var includesTour = true
 }
 
 final class PlaybackSettingsVC: UIViewController {
@@ -81,9 +85,12 @@ final class PlaybackSettingsVC: UIViewController {
 
     fileprivate func rebuildSections() {
         stack.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        let sceneries = OverworldSprites.findSceneries(for: settings.game)
+        let sceneries = findSceneries(for: settings.game)
         if let style = settings.style {
             addSection("Style", content: makeStyleControl(selecting: style))
+        }
+        if settings.style != nil, let area = findChosenArea() {
+            addSection("Encounters", content: makeEncountersCard(for: area))
         }
         if options.canChoosePhases {
             addSection("Shinies", content: makePhasesControl())
@@ -138,7 +145,7 @@ final class PlaybackSettingsVC: UIViewController {
     fileprivate func makeTile(title: String, sceneries: [OverworldSprites.SceneryArt]? = nil, weather: OverworldSprites.Weather?? = nil, isPlayerFemale: Bool? = nil,
                               game: Games? = nil, pixelScale: CGFloat? = nil, isSelected: Bool, change: @escaping (inout PlaybackSettings) -> Void) -> UIView {
         let previewGame = game ?? settings.game
-        let previewScenery = OverworldSprites.findSceneries(for: previewGame).contains(settings.scenery) ? settings.scenery : OverworldSprites.findSceneries(for: previewGame).first ?? .none
+        let previewScenery = findSceneries(for: previewGame).contains(settings.scenery) ? settings.scenery : findSceneries(for: previewGame).first ?? .none
         let previewSceneries = sceneries ?? Array(OverworldSprites.makeSceneryArts(game: previewGame, scenery: previewScenery).prefix(1))
         let previewWeather = (weather ?? settings.weather) ?? previewSceneries.first?.weather ?? .clear
         let player = OverworldSprites.makePlayerSheet(game: previewGame, isFemale: isPlayerFemale ?? settings.isPlayerFemale)
@@ -176,6 +183,37 @@ final class PlaybackSettingsVC: UIViewController {
             self?.update { $0.includesPhases = control.selectedSegmentIndex == 0 }
         }, for: .valueChanged)
         return control
+    }
+
+    fileprivate func findSceneries(for game: Games) -> [OverworldSprites.Scenery] {
+        let sceneries = options.includesTour ? OverworldSprites.findSceneries(for: game) : OverworldSprites.findCatchSceneries(for: game)
+        return settings.style == .fishing ? sceneries.filter { OverworldSprites.fishingSceneries.contains($0) } : sceneries
+    }
+
+    fileprivate func findChosenArea() -> EncounterArea? {
+        return options.encounterAreas.first { $0.id == settings.encounterArea } ?? options.encounterAreas.first
+    }
+
+    fileprivate func makeEncountersCard(for chosen: EncounterArea) -> UIView {
+        let areaActions = options.encounterAreas.map { area in
+            MenuCard.makeAction(title: area.title, subtitle: "\(area.method) · \(area.ratePercent)%", isSelected: area.id == chosen.id) { [weak self] in
+                self?.update { $0.encounterArea = area.id }
+            }
+        }
+        var rows = [MenuCard.Row(title: "Area", value: chosen.title, menu: UIMenu(children: areaActions))]
+        if !chosen.techniques.isEmpty {
+            let chosenTechnique = chosen.techniques.first { $0.technique == settings.technique }
+            let noneAction = MenuCard.makeAction(title: "No Technique", subtitle: "\(chosen.ratePercent)%", isSelected: chosenTechnique == nil) { [weak self] in
+                self?.update { $0.technique = nil }
+            }
+            let techniqueActions = chosen.techniques.map { option in
+                MenuCard.makeAction(title: option.technique.title, subtitle: option.subtitle, isSelected: option.technique == settings.technique) { [weak self] in
+                    self?.update { $0.technique = option.technique }
+                }
+            }
+            rows.append(MenuCard.Row(title: "Technique", value: chosenTechnique?.technique.title ?? "None", menu: UIMenu(children: [noneAction] + techniqueActions)))
+        }
+        return MenuCard.make(rows: rows)
     }
 
     fileprivate func makeCrownRow() -> UIView {
@@ -216,9 +254,13 @@ final class PlaybackSettingsVC: UIViewController {
     fileprivate func update(_ change: (inout PlaybackSettings) -> Void) {
         var updated = settings
         change(&updated)
-        let sceneries = OverworldSprites.findSceneries(for: updated.game)
+        let sceneries = findSceneries(for: updated.game)
         if !sceneries.contains(updated.scenery) {
             updated.scenery = sceneries.first ?? .none
+        }
+        let area = options.encounterAreas.first { $0.id == updated.encounterArea } ?? options.encounterAreas.first
+        if !(area?.techniques.contains { $0.technique == updated.technique } ?? false) {
+            updated.technique = nil
         }
         guard updated != settings else { return }
         settings = updated

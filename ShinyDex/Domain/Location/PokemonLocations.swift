@@ -35,6 +35,16 @@ struct EncounterLocation: Equatable {
     var keenEyeBoost: KeenEyeBoost? = nil
     var isShinyLocked = false
     var isSpedUpByAbilities = false
+
+    fileprivate static let nonWildMethods: Set<String> = ["Gift", "Gift egg", "In-game trade", "Static encounter", "Horde encounter", "Max Raid Battle", "Dynamax Adventure"]
+
+    var isWild: Bool {
+        return !EncounterLocation.nonWildMethods.contains(method) && !method.hasPrefix("Roaming")
+    }
+
+    var placeIdentifier: String {
+        return [area, method, condition ?? ""].joined(separator: "|")
+    }
 }
 
 struct PokemonLocations {
