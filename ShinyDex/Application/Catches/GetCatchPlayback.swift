@@ -33,6 +33,7 @@ struct CatchPlayback: Equatable {
     let settings: CatchPlaybackSettings
     var routeEncounters: [Int] = []
     var fishingEncounters: [Int] = []
+    var fishingPhaseBursts: [[Int]] = []
     var isCaughtByFishing = false
     var encounterAreas: [EncounterArea] = []
     var giftArea: String? = nil
@@ -129,11 +130,13 @@ final class GetCatchPlaybackHandler {
         let routeMix = chosenArea.map { WildEncounterMix.make(for: caughtAs, at: $0, using: technique, in: caught.game, locations: locations) }
         let isChosenAreaFishing = chosenArea.map(WildEncounterMix.isFishing) ?? false
         let fishingMix = isChosenAreaFishing ? routeMix : WildEncounterMix.find(for: caughtAs, in: caught.game, habitat: .water, locations: locations)
+        let routeEncounters = routeMix?.makeSequence(length: GetCatchPlaybackHandler.encounterSequenceLength) ?? []
+        let fishingEncounters = fishingMix?.makeSequence(length: GetCatchPlaybackHandler.encounterSequenceLength) ?? []
+        let phaseBursts = PhaseBurst.makeBursts(forFindsAt: phases.map { $0.foundAt ?? 0 }, from: fishingEncounters.isEmpty ? routeEncounters : fishingEncounters)
         let stageEvolutions = stages.dropFirst().map { stage in evolutionMethods.findMethod(evolvingInto: stage.number).map(GetCatchPlaybackHandler.makeEvolution) }
         return CatchPlayback(caught: summary, totalEncounters: timeline.totalEncounters,
                              chanceOfFindingSooner: CatchOdds.calculateChanceOfFindingSooner(caught), stages: stages, evolutions: stageEvolutions, phases: phases, isPlayerFemale: keyValueStore.getBool(forKey: JourneyPlaybackKeys.isPlayerFemale), settings: settings,
-                             routeEncounters: routeMix?.makeSequence(length: GetCatchPlaybackHandler.encounterSequenceLength) ?? [],
-                             fishingEncounters: fishingMix?.makeSequence(length: GetCatchPlaybackHandler.encounterSequenceLength) ?? [],
+                             routeEncounters: routeEncounters, fishingEncounters: fishingEncounters, fishingPhaseBursts: phaseBursts,
                              isCaughtByFishing: caught.huntMethod == .ChainFishing || isChosenAreaFishing,
                              encounterAreas: areas.map(EncounterArea.init(row:)),
                              giftArea: locations.findLocations(of: caughtAs, in: caught.game).first { $0.method.hasPrefix("Gift") }?.area)
