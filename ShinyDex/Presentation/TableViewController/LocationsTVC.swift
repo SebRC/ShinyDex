@@ -5,7 +5,7 @@ class LocationsTVC: UITableViewController {
         case game
         case hunt
         case relatedPokemon(NamedPokemon)
-        case encounter(PokemonLocationsResult.Encounter, area: String)
+        case place(PokemonLocationsResult.Place)
         case serebii
     }
 
@@ -67,8 +67,14 @@ class LocationsTVC: UITableViewController {
             break
         }
         var sections = [Section(title: nil, footer: LocationsTVC.makeSummary(for: result), rows: gameRows)]
-        sections += result.places.map { place in
-            Section(title: place.area, footer: nil, rows: place.encounters.map { .encounter($0, area: place.area) })
+        let isHuntable = { (place: PokemonLocationsResult.Place) in place.encounters.contains { !$0.isShinyLocked } }
+        let huntable = result.places.filter(isHuntable)
+        let shinyLocked = result.places.filter { !isHuntable($0) }
+        if !huntable.isEmpty {
+            sections.append(Section(title: "Areas", footer: "Tap an area to pick the method, time of day and lead technique, and see what else lives there.", rows: huntable.map { .place($0) }))
+        }
+        if !shinyLocked.isEmpty {
+            sections.append(Section(title: "Shiny Locked", footer: nil, rows: shinyLocked.map { .place($0) }))
         }
         sections.append(Section(title: nil, footer: nil, rows: [.serebii]))
         return sections
@@ -223,11 +229,12 @@ class LocationsTVC: UITableViewController {
             cell.textLabel?.textColor = Color.accent
             cell.imageView?.image = PokemonSprites.makeImage(pokemonName: pokemon.name)?.padded(to: CGSize(width: 52, height: 52)).withRenderingMode(.alwaysOriginal)
             return cell
-        case .encounter(let encounter, _):
-            let cell = makeCell(style: .subtitle, isTappable: true)
-            cell.textLabel?.text = encounter.method
-            cell.textLabel?.textColor = encounter.isShinyLocked ? Color.textTertiary : Color.textPrimary
-            cell.detailTextLabel?.attributedText = LocationsTVC.makeDetails(for: encounter)
+        case .place(let place):
+            let best = place.encounters.first { !$0.isShinyLocked }
+            let cell = makeCell(style: .subtitle, isTappable: best != nil)
+            cell.textLabel?.text = place.area
+            cell.textLabel?.textColor = best == nil ? Color.textTertiary : Color.textPrimary
+            cell.detailTextLabel?.attributedText = LocationsTVC.makeSummary(of: place)
             cell.detailTextLabel?.numberOfLines = 0
             return cell
         case .serebii:
@@ -254,47 +261,31 @@ class LocationsTVC: UITableViewController {
         return cell
     }
 
-    fileprivate static func makeDetails(for encounter: PokemonLocationsResult.Encounter) -> NSAttributedString {
-        let levels: String?
-        if encounter.maximumLevel == 0 {
-            levels = nil
-        }
-        else {
-            levels = encounter.minimumLevel == encounter.maximumLevel ? "Lv. \(encounter.minimumLevel)" : "Lv. \(encounter.minimumLevel)–\(encounter.maximumLevel)"
-        }
-        let rate = encounter.isOneTime ? nil : "\(encounter.ratePercent)%"
-        let details = NSMutableAttributedString(string: [levels, rate, encounter.condition].compactMap { $0 }.joined(separator: " · "),
-                                                attributes: [.font: UIFont.make(.subheadline), .foregroundColor: Color.textTertiary])
-        if encounter.isShinyLocked {
+    fileprivate static func makeSummary(of place: PokemonLocationsResult.Place) -> NSAttributedString {
+        let font = UIFont.make(.subheadline)
+        guard let best = place.encounters.first(where: { !$0.isShinyLocked }) else {
             let lock = NSTextAttachment(image: UIImage.makeSymbol("lock.fill", pointSize: 12, weight: .semibold)!.withTintColor(Color.danger, renderingMode: .alwaysOriginal))
-            let lockLine = NSMutableAttributedString(string: "\n")
-            lockLine.append(NSAttributedString(attachment: lock))
-            lockLine.append(NSAttributedString(string: " Shiny locked", attributes: [.font: UIFont.make(.subheadline, weight: .semibold), .foregroundColor: Color.danger]))
-            details.append(lockLine)
-            return details
+            let summary = NSMutableAttributedString(attachment: lock)
+            summary.append(NSAttributedString(string: " Shiny locked", attributes: [.font: UIFont.make(.subheadline, weight: .semibold), .foregroundColor: Color.danger]))
+            return summary
         }
-        var boosts = [String]()
-        if let repel = encounter.repelTrick {
-            boosts.append("Repel trick with a Lv. \(repel.leadLevel) lead: \(repel.ratePercent)%" + describeEncounterSpeed(repel.encounterPercent))
-            if let withPressure = repel.withPressureRatePercent {
-                boosts.append("Repel with a Lv. \(repel.leadLevel) Pressure lead: \(withPressure)%" + describeEncounterSpeed(repel.withPressureEncounterPercent))
-            }
+        let rate = best.isOneTime ? "One-time" : "\(best.ratePercent)%"
+        let summary = NSMutableAttributedString(string: "\(best.method) · \(rate)", attributes: [.font: font, .foregroundColor: Color.textTertiary])
+        if let technique = best.findBestTechnique() {
+            summary.append(NSAttributedString(string: "\n\(describe(technique)) · \(technique.ratePercent)%",
+                                              attributes: [.font: UIFont.make(.subheadline, weight: .semibold), .foregroundColor: Color.accent]))
         }
-        if let keenEye = encounter.keenEyeBoost {
-            boosts.append("Keen Eye or Intimidate Lv. \(keenEye.leadLevel) lead: \(keenEye.ratePercent)%")
-        }
-        for boost in encounter.abilityBoosts {
-            boosts.append("\(boost.ability == .staticAbility ? "Static" : "Magnet Pull") lead: \(boost.ratePercent)%")
-        }
-        for boost in boosts {
-            details.append(NSAttributedString(string: "\n" + boost, attributes: [.font: UIFont.make(.subheadline, weight: .semibold), .foregroundColor: Color.accent]))
-        }
-        return details
+        return summary
     }
 
-    fileprivate static func describeEncounterSpeed(_ encounterPercent: Int?) -> String {
-        guard let encounterPercent = encounterPercent, encounterPercent < 100 else { return "" }
-        return ", encounters \(encounterPercent)% as often"
+    fileprivate static func describe(_ technique: LocationsOverview.Technique) -> String {
+        switch technique.kind {
+        case .repel: return "Repel Trick"
+        case .repelWithPressure: return "Repel Trick with Pressure"
+        case .keenEye: return "Keen Eye"
+        case .staticAbility: return "Static"
+        case .magnetPull: return "Magnet Pull"
+        }
     }
 
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
@@ -307,10 +298,10 @@ class LocationsTVC: UITableViewController {
         case .serebii:
             guard let url = container.getLocationLink.handle(GetLocationLinkQuery(number: number)) else { return }
             navigationController?.pushViewController(LocationVC(url: url), animated: true)
-        case .encounter(let encounter, let area):
-            let query = GetLocationNeighboursQuery(number: number, game: game, area: area, method: encounter.method, condition: encounter.condition)
-            guard let neighbours = container.getLocationNeighbours.handle(query) else { return }
-            navigationController?.pushViewController(LocationNeighboursTVC(container: container, neighbours: neighbours, game: game), animated: true)
+        case .place(let place):
+            guard let best = place.encounters.first(where: { !$0.isShinyLocked }),
+                  let areaVC = LocationNeighboursTVC(container: container, number: number, game: game, area: place.area, method: best.method, condition: best.condition) else { return }
+            navigationController?.pushViewController(areaVC, animated: true)
         case .game:
             break
         }

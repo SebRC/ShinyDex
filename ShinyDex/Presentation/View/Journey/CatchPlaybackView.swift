@@ -3,11 +3,13 @@ import UIKit
 enum CatchPlaybackStyle: String, CaseIterable {
     case run
     case rain
+    case fishing
 
     var title: String {
         switch self {
         case .run: return "Route Run"
         case .rain: return "Pokémon Rain"
+        case .fishing: return "Fishing"
         }
     }
 }
@@ -92,6 +94,19 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         static let evolutionMoment: CFTimeInterval = 2
         static let slowestFlicker: Double = 2
         static let fastestFlicker: Double = 14
+        static let fishingInterval: CFTimeInterval = 1.3
+        static let castLead: CFTimeInterval = 0.7
+        static let castWindUp: CFTimeInterval = 0.1
+        static let castSwing: CFTimeInterval = 0.2
+        static let castFlight: CFTimeInterval = 0.25
+        static let bite: CFTimeInterval = 0.2
+        static let floatBobsPerSecond: Double = 3
+        static let leap: CFTimeInterval = 0.45
+        static let lineSnap: CFTimeInterval = 0.12
+        static let reel: CFTimeInterval = 0.5
+        static let splash: CFTimeInterval = 0.4
+        static let phaseLanding: CFTimeInterval = reel + phaseThrowDelay + ballFlight + absorb + phaseShakeDelay * 2 + phaseShake
+        static let phaseCatchSpacing: CFTimeInterval = castLead + phaseLanding
     }
 
     fileprivate enum Metrics {
@@ -129,6 +144,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         static let joinArc: CGFloat = 10
         static let fleeDistance: CGFloat = 220
         static let maximumEncounters = 12
+        static let latestPhaseShare = 0.92
         static let maximumRain = 30
         static let encountersPerDoubling: Double = 1.2
         static let rainPerDoubling: Double = 2.5
@@ -142,6 +158,26 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         static let counterPopScale: CGFloat = 0.3
         static let poppedStartScale: CGFloat = 0.2
         static let sceneryTileWidth: CGFloat = 32
+        static let maximumCasts = 8
+        static let castsPerDoubling: Double = 0.9
+        static let floatPosition: CGFloat = 0.72
+        static let floatDepth: CGFloat = 26
+        static let rodHand = CGPoint(x: 21, y: 21)
+        static let rodReach = CGPoint(x: 8, y: -11)
+        static let castArc: CGFloat = 16
+        static let floatBob: CGFloat = 1
+        static let leapHeight: CGFloat = 14
+        static let leapDrift: CGFloat = 6
+        static let windUpFrame = 0
+        static let swingFrame = 1
+        static let rodRaisedFrame = 2
+        static let lineOutFrame = 3
+    }
+
+    fileprivate struct FishingCast {
+        let hook: CFTimeInterval
+        let isReeledIn: Bool
+        let target: OverworldSpriteView
     }
 
     fileprivate struct Layout {
@@ -162,6 +198,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
     fileprivate let style: CatchPlaybackStyle
     fileprivate let stage = UIView()
     fileprivate let player: OverworldSpriteView
+    fileprivate let fishingPlayer: OverworldSpriteView?
     fileprivate let shiny: OverworldSpriteView
     fileprivate let shinyBall = UIImageView()
     fileprivate let shinySparkle = PlaybackSparkleView()
@@ -185,6 +222,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
     fileprivate let gotAway: Bool
     fileprivate let shinyName: String
     fileprivate let ground = PlaybackGroundView()
+    fileprivate let tackle = PlaybackFishingTackleView()
     fileprivate let weatherView = PlaybackWeatherView()
     fileprivate let weatherOverride: OverworldSprites.Weather?
     fileprivate let titleLabel = UILabel(style: .title2, weight: .bold, color: Color.textPrimary)
@@ -201,6 +239,8 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
     fileprivate var elapsed: CFTimeInterval = 0
     fileprivate var hasFinished = false
     fileprivate var isRecording = false
+    fileprivate lazy var regularsCrowdedByPhases = findRegularsCrowdedByPhases()
+    fileprivate lazy var phaseTimes = findPhaseTimes()
 
     var recordingDuration: CFTimeInterval {
         return duration + Timing.recordedEndHold
@@ -215,6 +255,8 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         case .rain:
             let lastDrop = (regularTimes.last ?? Timing.intro) - Timing.intro
             return max(lastDrop + Timing.fall, Timing.shortestRun)
+        case .fishing:
+            return max(Double(regularViews.count) * Timing.fishingInterval, Double(phases.count) * Timing.phaseCatchSpacing, Timing.shortestRun)
         }
     }
 
@@ -230,6 +272,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         switch style {
         case .run: return Timing.intro + encounterSpan + Timing.revealDelay
         case .rain: return shinyHitTime + Timing.shinyBounce
+        case .fishing: return Timing.intro + encounterSpan + Timing.castLead + Timing.revealDelay
         }
     }
 
@@ -300,9 +343,10 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
     }
 
     init(style: CatchPlaybackStyle, title: String, subtitle: String, recap: String?, badge: Badge?, player: OverworldSheet, stages: [Stage], shinyBall ball: UIImage?, heldBallName: String?,
-         regular: OverworldSheet?, encounters: Int, gotAway: Bool, phases: [Find], sceneries: [OverworldSprites.SceneryArt], weather: OverworldSprites.Weather?,
-         opponent: OverworldSheet? = nil) {
+         regulars: [OverworldSheet], encounters: Int, gotAway: Bool, phases: [Find], sceneries: [OverworldSprites.SceneryArt], weather: OverworldSprites.Weather?,
+         opponent: OverworldSheet? = nil, fishingPlayer: OverworldSheet? = nil) {
         self.opponent = opponent.map { OverworldSpriteView(sheet: $0) }
+        self.fishingPlayer = fishingPlayer.map { OverworldSpriteView(sheet: $0) }
         self.style = style
         self.player = OverworldSpriteView(sheet: player)
         self.stages = stages
@@ -314,8 +358,8 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         self.phases = phases
         shinyName = stages[0].name
         let times = CatchPlaybackView.makeEncounterTimes(style: style, encounters: encounters)
-        regularTimes = regular == nil ? [] : times
-        regularViews = regular.map { sheet in times.map { _ in OverworldSpriteView(sheet: sheet) } } ?? []
+        regularTimes = regulars.isEmpty ? [] : times
+        regularViews = regulars.isEmpty ? [] : times.indices.map { OverworldSpriteView(sheet: regulars[$0 % regulars.count]) }
         phaseViews = phases.map { OverworldSpriteView(sheet: $0.sheet) }
         phaseBalls = phases.map { find in
             let view = UIImageView(image: find.ball)
@@ -353,9 +397,11 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         footerLabel.text = "ShinyDex"
         addSubview(stage)
         stage.addSubview(ground)
+        tackle.isHidden = style != .fishing
+        stage.addSubview(tackle)
         regularViews.forEach(stage.addSubview)
         phaseViews.forEach(stage.addSubview)
-        [self.player, shiny, shinyBall, heldBall].forEach(stage.addSubview)
+        ([self.player, shiny, shinyBall, heldBall] + [self.fishingPlayer].compactMap { $0 }).forEach(stage.addSubview)
         (stageViews + silhouetteViews).forEach(stage.addSubview)
         stage.addSubview(shinySparkle)
         stage.addSubview(shinyBurst)
@@ -404,6 +450,9 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
                 defer { time += max(Timing.firstRainInterval * pow(Timing.rainSpeedUp, Double(index)), Timing.shortestRainInterval) }
                 return time
             }
+        case .fishing:
+            let count = min(Metrics.maximumCasts, max(1, Int(doublings * Metrics.castsPerDoubling)))
+            return (0..<count).map { Timing.intro + Timing.castLead + Double($0) * Timing.fishingInterval }
         }
     }
 
@@ -416,6 +465,8 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         stage.transform = .identity
         stage.frame = bounds
         ground.frame = bounds
+        tackle.frame = bounds
+        tackle.pixelScale = scale
         weatherView.frame = bounds
         weatherView.pixelScale = scale
         ground.pixelScale = scale
@@ -518,8 +569,58 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
     }
 
     fileprivate func findPhaseTime(_ index: Int) -> CFTimeInterval {
+        return phaseTimes[index]
+    }
+
+    fileprivate func findPhaseTimes() -> [CFTimeInterval] {
+        let proportionalTimes = phases.indices.map(findProportionalPhaseTime)
+        guard style == .fishing else { return proportionalTimes }
+        return spaceOut(proportionalTimes, by: Timing.phaseCatchSpacing, before: revealTime - Timing.phaseCatchSpacing)
+    }
+
+    fileprivate func spaceOut(_ times: [CFTimeInterval], by spacing: CFTimeInterval, before latest: CFTimeInterval) -> [CFTimeInterval] {
+        var spaced = times
+        for index in spaced.indices.dropFirst() {
+            spaced[index] = max(spaced[index], spaced[index - 1] + spacing)
+        }
+        for index in spaced.indices.reversed() {
+            let bound = index == spaced.indices.last ? latest : spaced[index + 1] - spacing
+            spaced[index] = min(spaced[index], bound)
+        }
+        return spaced
+    }
+
+    fileprivate func findProportionalPhaseTime(_ index: Int) -> CFTimeInterval {
         let share = encounters > 0 ? Double(phases[index].foundAt) / Double(encounters) : Double(index + 1) / Double(phases.count + 1)
-        return Timing.intro + min(max(share, 0), 0.92) * encounterSpan
+        let countingSpan = style == .rain ? encounterSpan : revealTime - Timing.intro
+        let time = Timing.intro + min(max(share, 0), Metrics.latestPhaseShare) * countingSpan
+        return style == .fishing ? max(time, Timing.intro + Timing.castLead) : time
+    }
+
+    fileprivate func findRegularsCrowdedByPhases() -> Set<Int> {
+        guard style == .fishing else { return [] }
+        let phaseHooks = phases.indices.map { findPhaseTime($0) }
+        return Set(regularTimes.indices.filter { index in
+            phaseHooks.contains { regularTimes[index] > $0 - Timing.fishingInterval && regularTimes[index] < $0 + Timing.phaseLanding }
+        })
+    }
+
+    fileprivate func findFishingCasts() -> [FishingCast] {
+        let regularCasts = regularTimes.indices.filter { !regularsCrowdedByPhases.contains($0) }.map {
+            FishingCast(hook: regularTimes[$0], isReeledIn: false, target: regularViews[$0])
+        }
+        let phaseCasts = phases.indices.map { FishingCast(hook: findPhaseTime($0), isReeledIn: true, target: phaseViews[$0]) }
+        return regularCasts + phaseCasts + [FishingCast(hook: revealTime, isReeledIn: true, target: shiny)]
+    }
+
+    fileprivate var floatPoint: CGPoint {
+        return CGPoint(x: (bounds.width * Metrics.floatPosition).rounded(), y: ground.pathTop - Metrics.floatDepth * layout.pixelScale)
+    }
+
+    fileprivate func findReeledFeet(from start: CGPoint, to end: CGPoint, progress: CFTimeInterval) -> (feet: CGPoint, hop: CGFloat) {
+        let reel = CGFloat(min(max(progress, 0), 1))
+        let feet = CGPoint(x: start.x + (end.x - start.x) * reel, y: start.y + (end.y - start.y) * reel)
+        return (feet, -sin(.pi * reel) * Metrics.leapHeight * layout.pixelScale)
     }
 
     fileprivate func findShakeStart(_ index: Int) -> CFTimeInterval {
@@ -556,12 +657,14 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
             switch style {
             case .run: updateRunningRegular(index, at: time, scroll: scroll)
             case .rain: updateFallingRegular(index, at: time)
+            case .fishing: updateFishedRegular(index, at: time)
             }
         }
         for index in phases.indices {
             updatePhase(index, at: time, scroll: scroll)
         }
         updateShiny(at: time, scroll: scroll)
+        updateTackle(at: time)
         updateMoment(at: time)
         updateZoom(at: time)
         updateCounter(at: time)
@@ -597,6 +700,16 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         player.transform = .identity
         place(player, feet: layout.playerFeet, hop: findHop(at: time, after: turnTime))
         placeHeldBall(onFrame: frame)
+        let isHoldingRod = style == .fishing && isHoldingRod(at: time)
+        player.isHidden = isHoldingRod && fishingPlayer != nil
+        if let fishingPlayer = fishingPlayer {
+            fishingPlayer.isHidden = !isHoldingRod
+            fishingPlayer.showFrame(findFishingFrame(at: time))
+            place(fishingPlayer, feet: layout.playerFeet, hop: 0)
+            if isHoldingRod {
+                heldBall.isHidden = true
+            }
+        }
         if findActiveMoment(at: time) != nil {
             heldBall.isHidden = true
         }
@@ -649,6 +762,82 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         let reach = 0.7 + CGFloat((index * 29) % 7) / 10
         place(view, feet: findFallingFeet(fall: fallProgress, bounce: bounceProgress, jitter: jitter, direction: direction, reach: reach), hop: 0)
         view.layer.zPosition = layout.playerFeet.y + 5 + CGFloat(index)
+    }
+
+    fileprivate func updateFishedRegular(_ index: Int, at time: CFTimeInterval) {
+        let view = regularViews[index]
+        let leap = (time - regularTimes[index]) / Timing.leap
+        view.isHidden = regularsCrowdedByPhases.contains(index) || leap < 0 || leap >= 1
+        guard !view.isHidden else { return }
+        showIdle(view, at: time, stagger: Double(index) * 0.3)
+        view.transform = .identity
+        let scale = layout.pixelScale
+        let float = floatPoint
+        place(view, feet: CGPoint(x: float.x + CGFloat(leap) * Metrics.leapDrift * scale, y: float.y), hop: -CGFloat(sin(.pi * leap)) * Metrics.leapHeight * scale)
+    }
+
+    fileprivate func isHoldingRod(at time: CFTimeInterval) -> Bool {
+        return time < throwTime - Timing.throwGesture / 2
+    }
+
+    fileprivate func findActiveCast(at time: CFTimeInterval) -> FishingCast? {
+        return findFishingCasts().first { time >= $0.hook - Timing.castLead && time < $0.hook + ($0.isReeledIn ? Timing.reel : Timing.lineSnap) }
+    }
+
+    fileprivate func findFishingFrame(at time: CFTimeInterval) -> Int {
+        guard let cast = findActiveCast(at: time), time < cast.hook else { return Metrics.rodRaisedFrame }
+        let sinceCast = time - (cast.hook - Timing.castLead)
+        if sinceCast < Timing.castWindUp { return Metrics.windUpFrame }
+        if sinceCast < Timing.castSwing { return Metrics.swingFrame }
+        return sinceCast < Timing.castSwing + Timing.castFlight ? Metrics.rodRaisedFrame : Metrics.lineOutFrame
+    }
+
+    fileprivate func findRodTip(at time: CFTimeInterval) -> CGPoint? {
+        let scale = layout.pixelScale
+        if let fishingPlayer = fishingPlayer {
+            return fishingPlayer.sheet.rodTips[findFishingFrame(at: time)].map {
+                CGPoint(x: fishingPlayer.frame.minX + ($0.x + 0.5) * scale, y: fishingPlayer.frame.minY + ($0.y + 0.5) * scale)
+            }
+        }
+        let hand = CGPoint(x: player.frame.minX + Metrics.rodHand.x * scale, y: player.frame.minY + Metrics.rodHand.y * scale)
+        return CGPoint(x: hand.x + Metrics.rodReach.x * scale, y: hand.y + Metrics.rodReach.y * scale)
+    }
+
+    fileprivate func updateTackle(at time: CFTimeInterval) {
+        guard style == .fishing else { return }
+        let scale = layout.pixelScale
+        let holdsRod = isHoldingRod(at: time)
+        let hand = CGPoint(x: player.frame.minX + Metrics.rodHand.x * scale, y: player.frame.minY + Metrics.rodHand.y * scale)
+        let float = floatPoint
+        let casts = findFishingCasts()
+        let rodTip = holdsRod ? findRodTip(at: time) : nil
+        tackle.rod = holdsRod && fishingPlayer == nil ? rodTip.map { (hand, $0) } : nil
+        tackle.lineStart = rodTip
+        tackle.lineEnd = nil
+        tackle.showsFloat = false
+        if let rodTip = rodTip, let cast = findActiveCast(at: time) {
+            if time < cast.hook {
+                let sinceCast = time - (cast.hook - Timing.castLead)
+                let flight = CGFloat(min(max((sinceCast - Timing.castSwing) / Timing.castFlight, 0), 1))
+                let isBiting = time >= cast.hook - Timing.bite
+                let isBobbing = flight >= 1 && sin(sinceCast * 2 * .pi * Timing.floatBobsPerSecond) > 0
+                let sink = (isBiting ? Metrics.floatBob * 2 : (isBobbing ? Metrics.floatBob : 0)) * scale
+                tackle.lineEnd = CGPoint(x: rodTip.x + (float.x - rodTip.x) * flight,
+                                         y: rodTip.y + (float.y - rodTip.y) * flight - sin(.pi * flight) * Metrics.castArc * scale + sink)
+                tackle.showsFloat = true
+            } else {
+                tackle.lineEnd = cast.target.center
+            }
+        }
+        tackle.splashes = casts.flatMap { cast -> [PlaybackFishingTackleView.Splash] in
+            let surfacing = PlaybackFishingTackleView.Splash(center: float, progress: CGFloat((time - cast.hook) / Timing.splash))
+            guard !cast.isReeledIn else { return [surfacing] }
+            let diving = PlaybackFishingTackleView.Splash(center: CGPoint(x: float.x + Metrics.leapDrift * scale, y: float.y),
+                                                          progress: CGFloat((time - cast.hook - Timing.leap) / Timing.splash))
+            return [surfacing, diving]
+        }
+        tackle.layer.zPosition = layout.playerFeet.y + 0.25
+        tackle.setNeedsDisplay()
     }
 
     fileprivate func findFallingFeet(fall: CFTimeInterval, bounce: CFTimeInterval, jitter: CGFloat, direction: CGFloat, reach: CGFloat) -> CGPoint {
@@ -744,18 +933,21 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
             placeSparkle(phaseSparkles[index], over: view, progress: findSparkleProgress(at: time, triggers: [appear, settled]))
             return
         }
-        let thrown = appear + Timing.phaseThrowDelay
+        let reeledIn = style == .fishing ? appear + Timing.reel : appear
+        let thrown = reeledIn + Timing.phaseThrowDelay
         let landed = thrown + Timing.ballFlight
         let joined = landed + Timing.absorb
         let shakeStart = joined + Timing.phaseShakeDelay
         let breakFree = shakeStart + Timing.phaseShake + Timing.phaseShakeDelay
         let worldX = bounds.width * Metrics.encounterPosition + findScrollDistance(at: appear)
-        let wildFeet = CGPoint(x: worldX - scroll, y: layout.playerFeet.y - Metrics.grassRise * scale)
+        let shoreFeet = CGPoint(x: worldX, y: layout.playerFeet.y)
+        let reeled = findReeledFeet(from: floatPoint, to: shoreFeet, progress: (time - appear) / Timing.reel)
+        let wildFeet = style == .fishing ? reeled.feet : CGPoint(x: worldX - scroll, y: layout.playerFeet.y - Metrics.grassRise * scale)
         let ballSize = Metrics.ballSize * scale
         if time < joined {
             view.isHidden = time < appear
             showIdle(view, at: time, stagger: 0)
-            place(view, feet: wildFeet, hop: 0)
+            place(view, feet: wildFeet, hop: style == .fishing ? reeled.hop : 0)
             popOut(view, progress: (time - appear) / Timing.pop)
             absorb(view, progress: (time - landed) / Timing.absorb)
         } else if fled {
@@ -772,7 +964,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
             place(view, feet: slot, hop: followerHop)
             popOut(view, progress: (time - joined) / Timing.pop)
         }
-        let landingFeet = CGPoint(x: worldX - findScrollDistance(at: landed), y: wildFeet.y)
+        let landingFeet = style == .fishing ? shoreFeet : CGPoint(x: worldX - findScrollDistance(at: landed), y: wildFeet.y)
         if time < landed || !fled {
             placeThrownBall(ball, target: landingFeet, progress: (time - thrown) / Timing.ballFlight)
         } else {
@@ -808,10 +1000,11 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
                 place(shiny, feet: feet, hop: -sin(.pi * q) * Metrics.shinyBounceArc * scale)
             }
         } else if time < releaseTime {
-            shiny.isHidden = time < revealTime && style == .run
+            shiny.isHidden = time < revealTime && style != .rain
             showIdle(shiny, at: time, stagger: 0)
-            place(shiny, feet: wildFeet, hop: 0)
-            if style == .run {
+            let reeled = findReeledFeet(from: floatPoint, to: wildFeet, progress: (time - revealTime) / Timing.reel)
+            place(shiny, feet: style == .fishing ? reeled.feet : wildFeet, hop: style == .fishing ? reeled.hop : 0)
+            if style != .rain {
                 popOut(shiny, progress: (time - revealTime) / Timing.pop)
             }
             absorb(shiny, progress: (time - landTime) / Timing.absorb)
@@ -947,9 +1140,10 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         let share: Double
         let pops: [CFTimeInterval]
         switch style {
-        case .run:
+        case .run, .fishing:
             share = min(max((time - Timing.intro) / (revealTime - Timing.intro), 0), 1)
-            pops = regularTimes + [revealTime]
+            let shownRegularTimes = regularTimes.indices.filter { !regularsCrowdedByPhases.contains($0) }.map { regularTimes[$0] }
+            pops = (shownRegularTimes + phases.indices.map { findPhaseTime($0) } + [revealTime]).sorted()
         case .rain:
             let hits = regularTimes.map { $0 + Timing.fall }
             let landed = hits.filter { $0 <= time }.count
@@ -997,7 +1191,9 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         }
         if time < turnTime {
             let isThrowing = time >= throwTime - Timing.throwGesture / 2 && time < throwTime + Timing.throwGesture / 2
-            return isThrowing ? raising.first ?? player.sheet.forwardFrame : player.sheet.forwardFrame
+            let isFishing = style == .fishing && time < throwTime
+            let waitingFrame = isFishing ? player.sheet.stepFrames.first ?? player.sheet.forwardFrame : player.sheet.forwardFrame
+            return isThrowing ? raising.first ?? player.sheet.forwardFrame : waitingFrame
         }
         let raisingSteps = Int(((time - turnTime) / Timing.ballRaiseStep).rounded(.down))
         guard !gotAway, raisingSteps > 0, !raising.isEmpty else { return player.sheet.forwardFrame }

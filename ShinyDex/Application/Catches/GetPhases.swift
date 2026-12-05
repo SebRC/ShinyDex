@@ -54,8 +54,9 @@ final class GetPhasesHandler {
                 guard let summary = mapper.makeSummary(of: caught) else { return nil }
                 return PhaseList.Phase(caught: summary, foundAt: target.findPhase(caught.id)?.foundAt, encounters: caught.encounters)
             }
-            let separateEncounters = phaseCatches.filter { target.findPhase($0.id)?.isCountedInTarget == false }.reduce(0) { $0 + $1.encounters }
-            return PhaseList(targetName: targetName, phases: phases, tallyEncounters: target.encounters + separateEncounters, isHunt: false)
+            let timeline = PhaseTimeline(targetEncounters: target.encounters, phases: target.phases,
+                                         encountersByPhase: Dictionary(phaseCatches.map { ($0.id, $0.encounters) }, uniquingKeysWith: { first, _ in first }))
+            return PhaseList(targetName: targetName, phases: phases, tallyEncounters: timeline.totalEncounters, isHunt: false)
         }
     }
 }
