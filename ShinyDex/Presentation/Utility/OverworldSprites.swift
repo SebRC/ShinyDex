@@ -151,6 +151,10 @@ enum OverworldSprites {
         case beach
         case cave
         case town
+        case city
+        case lab
+        case gameCorner = "gamecorner"
+        case briefcase
         case tour
         case none
 
@@ -166,6 +170,10 @@ enum OverworldSprites {
             case .beach: return "Beach"
             case .cave: return "Cave"
             case .town: return "Town"
+            case .city: return "City"
+            case .lab: return "Elm's Lab"
+            case .gameCorner: return "Game Corner"
+            case .briefcase: return "Rowan's Briefcase"
             case .tour: return "Tour"
             case .none: return "None"
             }
@@ -228,6 +236,38 @@ enum OverworldSprites {
                 art.pathBottomEdge = image("scenery-edge-dirt-bottom")
                 art.belowPath = grass
                 art.belowPathRows = 1
+            case .city:
+                art.trees = images(["scenery-city-goldenrod-department-store", "scenery-city-saffron-house-orange", "scenery-city-flower-shop",
+                                    "scenery-city-goldenrod-game-corner", "scenery-city-saffron-flat-yellow", "scenery-city-celadon-department-store", "scenery-town-center",
+                                    "scenery-city-magnet-train-station", "scenery-city-saffron-house-green", "scenery-city-celadon-mansion", "scenery-city-bike-shop",
+                                    "scenery-city-saffron-house-pink", "scenery-city-celadon-game-corner", "scenery-town-mart",
+                                    "scenery-city-dojo", "scenery-city-saffron-flat-green"])
+                art.treesAreBuildings = true
+                art.treeSpacing = 10
+                art.treeDepthSteps = [0, 4, 2]
+                art.treeWobble = 0
+                art.farTrees = images(["tree-heartgoldsoulsilver"])
+                art.backdrop = image("scenery-city-paving")
+                art.backdropRows = 1
+                art.path = image("scenery-city-road")
+                art.pathTopEdge = image("scenery-edge-city-top")
+                art.pathBottomEdge = image("scenery-edge-city-bottom")
+                art.belowPath = image("scenery-city-paving")
+                art.belowPathRows = 1
+            case .lab:
+                art.room = image("scenery-room-lab")
+                art.roomPlayerFeet = CGPoint(x: 64, y: 174)
+                art.giftSpot = CGPoint(x: 56, y: -109)
+            case .gameCorner:
+                art.room = image("scenery-room-gamecorner")
+                art.roomPlayerFeet = CGPoint(x: 100, y: 74)
+                art.giftSpot = CGPoint(x: -8, y: -34)
+                art.giftVerb = "bought"
+            case .briefcase:
+                art = Scenery.route.makeArt()
+                art.giftProp = image("scenery-briefcase")
+                art.giftPropFeet = CGPoint(x: 16, y: 28)
+                art.giftSpot = CGPoint(x: 28, y: -14)
             case .snow:
                 art.trees = images(["tree-platinum-snowy", "tree-platinum-snowcovered"])
                 art.backdrop = image("scenery-snow-ground")
@@ -350,6 +390,12 @@ enum OverworldSprites {
         var belowPathFlows = false
         var weather = Weather.clear
         var entrance = SceneryEntranceArt()
+        var room: UIImage? = nil
+        var roomPlayerFeet = CGPoint.zero
+        var giftProp: UIImage? = nil
+        var giftPropFeet = CGPoint.zero
+        var giftSpot: CGPoint? = nil
+        var giftVerb = "received"
     }
 
     struct SceneryEntranceArt {
@@ -371,21 +417,30 @@ enum OverworldSprites {
 
     static func findSceneries(for game: Games) -> [Scenery] {
         switch findPlayerStyle(of: game) {
-        case "heartgoldsoulsilver": return [.forest, .town, .fall, .snow, .route, .meadow, .lakeside, .bridge, .beach, .cave, .tour, .none]
-        case "diamondpearl", "platinum": return [.snow, .town, .fall, .route, .meadow, .lakeside, .bridge, .beach, .cave, .tour, .none]
-        case "rubysapphire", "emerald", "fireredleafgreen": return [.forest, .town, .route, .meadow, .lakeside, .bridge, .beach, .cave, .fall, .snow, .tour, .none]
+        case "heartgoldsoulsilver": return [.forest, .town, .city, .fall, .snow, .route, .meadow, .lakeside, .bridge, .beach, .cave, .tour, .none]
+        case "diamondpearl", "platinum": return [.snow, .town, .city, .fall, .route, .meadow, .forest, .lakeside, .bridge, .beach, .cave, .tour, .none]
+        case "rubysapphire", "emerald", "fireredleafgreen": return [.forest, .town, .city, .route, .meadow, .lakeside, .bridge, .beach, .cave, .fall, .snow, .tour, .none]
         default: return []
         }
     }
 
     static let fishingSceneries: [Scenery] = [.lakeside, .bridge, .beach]
 
+    static let giftSceneries: [Scenery] = [.lab, .gameCorner, .briefcase]
+
+    static func findDefaultGiftScenery(for game: Games, giftArea: String?) -> Scenery {
+        if let giftArea = giftArea, giftArea.contains("Game Corner") || giftArea.contains("Prize Corner") {
+            return .gameCorner
+        }
+        return findPlayerStyle(of: game).map { ["diamondpearl", "platinum"].contains($0) } == true ? .briefcase : .lab
+    }
+
     static func findCatchSceneries(for game: Games) -> [Scenery] {
         return findSceneries(for: game).filter { $0 != .tour }
     }
 
     static func makeSceneryArt(game: Games, scenery: Scenery) -> SceneryArt {
-        guard findSceneries(for: game).contains(scenery) else { return SceneryArt() }
+        guard findSceneries(for: game).contains(scenery) || giftSceneries.contains(scenery) else { return SceneryArt() }
         return scenery.makeArt()
     }
 

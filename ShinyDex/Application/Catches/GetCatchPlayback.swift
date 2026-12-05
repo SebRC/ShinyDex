@@ -35,6 +35,7 @@ struct CatchPlayback: Equatable {
     var fishingEncounters: [Int] = []
     var isCaughtByFishing = false
     var encounterAreas: [EncounterArea] = []
+    var giftArea: String? = nil
 }
 
 struct CatchPlaybackSettings: Equatable {
@@ -54,6 +55,10 @@ enum CatchPlaybackKeys {
 
     static let encounterArea = "catchPlaybackEncounterArea"
     static let technique = "catchPlaybackTechnique"
+
+    static func makeSceneryKey(for number: Int) -> String {
+        return "\(scenery).\(number)"
+    }
 
     static func makeStyleKey(for number: Int) -> String {
         return "\(style).\(number)"
@@ -115,7 +120,8 @@ final class GetCatchPlaybackHandler {
         let chosenArea = areas.first { $0.placeIdentifier == savedArea } ?? bestLandArea ?? bestFishingArea ?? findBest(areas)
         let technique = keyValueStore.getString(forKey: CatchPlaybackKeys.makeTechniqueKey(for: query.catchId)).flatMap(WildEncounterMix.Technique.init(rawValue:))
             .flatMap { technique in chosenArea.flatMap { WildEncounterMix.findTechniques(at: $0).contains(technique) ? technique : nil } }
-        let settings = CatchPlaybackSettings(scenery: keyValueStore.getString(forKey: CatchPlaybackKeys.scenery),
+        let scenery = keyValueStore.getString(forKey: CatchPlaybackKeys.makeSceneryKey(for: caught.number)) ?? keyValueStore.getString(forKey: CatchPlaybackKeys.scenery)
+        let settings = CatchPlaybackSettings(scenery: scenery,
                                              weather: keyValueStore.getString(forKey: CatchPlaybackKeys.weather),
                                              includesPhases: !keyValueStore.getBool(forKey: CatchPlaybackKeys.excludesPhases),
                                              style: keyValueStore.getString(forKey: CatchPlaybackKeys.makeStyleKey(for: caught.number)),
@@ -129,7 +135,8 @@ final class GetCatchPlaybackHandler {
                              routeEncounters: routeMix?.makeSequence(length: GetCatchPlaybackHandler.encounterSequenceLength) ?? [],
                              fishingEncounters: fishingMix?.makeSequence(length: GetCatchPlaybackHandler.encounterSequenceLength) ?? [],
                              isCaughtByFishing: caught.huntMethod == .ChainFishing || isChosenAreaFishing,
-                             encounterAreas: areas.map(EncounterArea.init(row:)))
+                             encounterAreas: areas.map(EncounterArea.init(row:)),
+                             giftArea: locations.findLocations(of: caughtAs, in: caught.game).first { $0.method.hasPrefix("Gift") }?.area)
     }
 
     private static func makeEvolution(_ method: EvolutionMethod) -> CatchPlayback.Evolution {

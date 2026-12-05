@@ -89,10 +89,10 @@ final class PlaybackSettingsVC: UIViewController {
         if let style = settings.style {
             addSection("Style", content: makeStyleControl(selecting: style))
         }
-        if settings.style != nil, let area = findChosenArea() {
+        if settings.style != nil, settings.style != .gift, let area = findChosenArea() {
             addSection("Encounters", content: makeEncountersCard(for: area))
         }
-        if options.canChoosePhases {
+        if options.canChoosePhases && settings.style != .gift {
             addSection("Shinies", content: makePhasesControl())
         }
         if !sceneries.isEmpty {
@@ -186,6 +186,7 @@ final class PlaybackSettingsVC: UIViewController {
     }
 
     fileprivate func findSceneries(for game: Games) -> [OverworldSprites.Scenery] {
+        guard settings.style != .gift else { return OverworldSprites.giftSceneries }
         let sceneries = options.includesTour ? OverworldSprites.findSceneries(for: game) : OverworldSprites.findCatchSceneries(for: game)
         return settings.style == .fishing ? sceneries.filter { OverworldSprites.fishingSceneries.contains($0) } : sceneries
     }

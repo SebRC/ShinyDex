@@ -27,13 +27,28 @@ enum PlaybackPreview {
             Color.background.setFill()
             context.fill(bounds)
             ground.draw(bounds)
+            context.cgContext.interpolationQuality = .none
+            let playerFeet = CGPoint(x: (size.width / 2).rounded(), y: (ground.pathBottom - playerFeetInsetInPixels * pixelScale).rounded())
+            if let art = sceneries.first {
+                drawGiftScenery(art, playerFeet: playerFeet, pixelScale: pixelScale)
+            }
             if let player = player, let frame = player.makeFrameImage(ofFrame: player.stepFrames.first ?? player.forwardFrame) {
                 let side = player.frameSizeInPixels.height * pixelScale
-                context.cgContext.interpolationQuality = .none
-                frame.draw(in: CGRect(x: ((size.width - side) / 2).rounded(), y: (ground.pathBottom - playerFeetInsetInPixels * pixelScale - side).rounded(),
-                                      width: side, height: side))
+                frame.draw(in: CGRect(x: playerFeet.x - (side / 2).rounded(), y: playerFeet.y - side, width: side, height: side))
             }
             weatherView.draw(bounds)
+        }
+    }
+
+    fileprivate static func drawGiftScenery(_ art: OverworldSprites.SceneryArt, playerFeet: CGPoint, pixelScale: CGFloat) {
+        if let room = art.room {
+            room.draw(in: CGRect(x: playerFeet.x - art.roomPlayerFeet.x * pixelScale, y: playerFeet.y - art.roomPlayerFeet.y * pixelScale,
+                                 width: room.size.width * pixelScale, height: room.size.height * pixelScale))
+        }
+        if let prop = art.giftProp {
+            let propFeet = CGPoint(x: playerFeet.x + (art.giftSpot?.x ?? 0) * pixelScale, y: playerFeet.y)
+            prop.draw(in: CGRect(x: propFeet.x - art.giftPropFeet.x * pixelScale, y: propFeet.y - art.giftPropFeet.y * pixelScale,
+                                 width: prop.size.width * pixelScale, height: prop.size.height * pixelScale))
         }
     }
 }
