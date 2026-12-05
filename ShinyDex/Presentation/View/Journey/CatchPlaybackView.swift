@@ -4,12 +4,14 @@ enum CatchPlaybackStyle: String, CaseIterable {
     case run
     case rain
     case fishing
+    case gift
 
     var title: String {
         switch self {
         case .run: return "Route Run"
         case .rain: return "Pokémon Rain"
         case .fishing: return "Fishing"
+        case .gift: return "Gift"
         }
     }
 }
@@ -55,6 +57,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         static let bonk: CFTimeInterval = 0.14
         static let shortestRun: CFTimeInterval = 1.2
         static let revealDelay: CFTimeInterval = 0.25
+        static let giftHold: CFTimeInterval = 1
         static let pop: CFTimeInterval = 0.3
         static let stopping: CFTimeInterval = 0.5
         static let windUp: CFTimeInterval = 0.45
@@ -95,6 +98,10 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         static let slowestFlicker: Double = 2
         static let fastestFlicker: Double = 14
         static let fishingInterval: CFTimeInterval = 1.3
+        static let giftInterval: CFTimeInterval = 1
+        static let giftToss: CFTimeInterval = 0.35
+        static let giftedStand: CFTimeInterval = 0.25
+        static let giftedWalkOff: CFTimeInterval = 0.7
         static let castLead: CFTimeInterval = 0.7
         static let castWindUp: CFTimeInterval = 0.1
         static let castSwing: CFTimeInterval = 0.2
@@ -113,6 +120,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         static let pixelScales: [CGFloat] = [3, 2.5, 2, 1.5]
         static let visibleWorldWidth: CGFloat = 150
         static let playerPosition: CGFloat = 0.28
+        static let giftPlayerPosition: CGFloat = 0.4
         static let rainPlayerPosition: CGFloat = 0.4
         static let encounterPosition: CGFloat = 0.7
         static let runSpeed: CGFloat = 64
@@ -159,6 +167,8 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         static let poppedStartScale: CGFloat = 0.2
         static let sceneryTileWidth: CGFloat = 32
         static let maximumCasts = 8
+        static let maximumGifts = 8
+        static let giftsPerDoubling: Double = 0.9
         static let castsPerDoubling: Double = 0.9
         static let floatPosition: CGFloat = 0.72
         static let floatDepth: CGFloat = 26
@@ -225,6 +235,10 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
     fileprivate let tackle = PlaybackFishingTackleView()
     fileprivate let weatherView = PlaybackWeatherView()
     fileprivate let weatherOverride: OverworldSprites.Weather?
+    fileprivate let giftArt: OverworldSprites.SceneryArt?
+    fileprivate let roomClip = UIView()
+    fileprivate let roomView = UIImageView()
+    fileprivate let giftPropView = UIImageView()
     fileprivate let titleLabel = UILabel(style: .title2, weight: .bold, color: Color.textPrimary)
     fileprivate let subtitleLabel = UILabel(style: .subheadline, weight: .semibold, color: Color.accent)
     fileprivate let captionLabel = UILabel(style: .footnote, weight: .semibold, color: Color.textSecondary)
@@ -257,6 +271,8 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
             return max(lastDrop + Timing.fall, Timing.shortestRun)
         case .fishing:
             return max(Double(regularViews.count) * Timing.fishingInterval, Double(phases.count) * Timing.phaseCatchSpacing, Timing.shortestRun)
+        case .gift:
+            return Double(regularViews.count) * Timing.giftInterval
         }
     }
 
@@ -273,6 +289,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         case .run: return Timing.intro + encounterSpan + Timing.revealDelay
         case .rain: return shinyHitTime + Timing.shinyBounce
         case .fishing: return Timing.intro + encounterSpan + Timing.castLead + Timing.revealDelay
+        case .gift: return Timing.intro + encounterSpan + Timing.giftHold
         }
     }
 
@@ -281,10 +298,15 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
     }
 
     fileprivate var burstTime: CFTimeInterval {
-        return style == .run ? revealTime + Timing.pop : revealTime
+        switch style {
+        case .run: return revealTime + Timing.pop
+        case .rain, .fishing: return revealTime
+        case .gift: return releaseTime
+        }
     }
 
     fileprivate var throwTime: CFTimeInterval {
+        guard style != .gift else { return stopEnd + Timing.windUp }
         return max(stopEnd + Timing.windUp, burstTime + Timing.shinyBurst)
     }
 
@@ -297,6 +319,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
     }
 
     fileprivate var shakeCount: Int {
+        guard style != .gift else { return 0 }
         return gotAway ? 2 : 3
     }
 
@@ -354,7 +377,8 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         stageViews = stages.map { OverworldSpriteView(sheet: $0.sheet) }
         silhouetteViews = stages.map { OverworldSpriteView(sheet: $0.sheet.makeSilhouette()) }
         self.encounters = encounters
-        self.gotAway = gotAway
+        self.gotAway = gotAway && style != .gift
+        let phases = style == .gift ? [] : phases
         self.phases = phases
         shinyName = stages[0].name
         let times = CatchPlaybackView.makeEncounterTimes(style: style, encounters: encounters)
@@ -372,6 +396,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         weatherOverride = weather
         badgeLabel = badge.map { PlaybackBadgeLabel(text: $0.text, isHighlighted: $0.isHighlighted) }
         ground.sceneries = sceneries
+        giftArt = style == .gift ? sceneries.first : nil
         super.init(frame: .zero)
         backgroundColor = Color.background
         clipsToBounds = true
@@ -397,6 +422,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         footerLabel.text = "ShinyDex"
         addSubview(stage)
         stage.addSubview(ground)
+        setUpGiftScenery()
         tackle.isHidden = style != .fishing
         stage.addSubview(tackle)
         regularViews.forEach(stage.addSubview)
@@ -453,7 +479,64 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         case .fishing:
             let count = min(Metrics.maximumCasts, max(1, Int(doublings * Metrics.castsPerDoubling)))
             return (0..<count).map { Timing.intro + Timing.castLead + Double($0) * Timing.fishingInterval }
+        case .gift:
+            let count = min(Metrics.maximumGifts, max(1, Int(doublings * Metrics.giftsPerDoubling)))
+            return (0..<count).map { Timing.intro + Double($0) * Timing.giftInterval }
         }
+    }
+
+    fileprivate func setUpGiftScenery() {
+        guard let giftArt = giftArt else { return }
+        ground.isHidden = giftArt.room != nil
+        weatherView.isHidden = giftArt.room != nil
+        roomClip.clipsToBounds = true
+        roomClip.layer.zPosition = -1
+        roomView.image = giftArt.room
+        roomView.layer.magnificationFilter = .nearest
+        roomClip.addSubview(roomView)
+        stage.addSubview(roomClip)
+        giftPropView.image = giftArt.giftProp
+        giftPropView.layer.magnificationFilter = .nearest
+        stage.addSubview(giftPropView)
+    }
+
+    fileprivate func layoutGiftScenery() {
+        guard let giftArt = giftArt else { return }
+        let scale = layout.pixelScale
+        roomClip.frame = CGRect(x: 0, y: ground.artTop, width: bounds.width, height: max(ground.artBottom - ground.artTop, 0))
+        if let room = giftArt.room {
+            roomView.frame = CGRect(x: layout.playerFeet.x - giftArt.roomPlayerFeet.x * scale, y: layout.playerFeet.y - giftArt.roomPlayerFeet.y * scale - ground.artTop,
+                                    width: room.size.width * scale, height: room.size.height * scale)
+        }
+        if let prop = giftArt.giftProp {
+            let feet = CGPoint(x: layout.playerFeet.x + (giftArt.giftSpot?.x ?? 0) * scale, y: layout.playerFeet.y)
+            giftPropView.frame = CGRect(x: feet.x - giftArt.giftPropFeet.x * scale, y: feet.y - giftArt.giftPropFeet.y * scale,
+                                        width: prop.size.width * scale, height: prop.size.height * scale)
+            giftPropView.layer.zPosition = feet.y
+        }
+    }
+
+    fileprivate func findPlayerX(at position: CGFloat, scale: CGFloat) -> CGFloat {
+        guard let giftArt = giftArt, let room = giftArt.room else { return (bounds.width * position).rounded() }
+        return ((bounds.width - room.size.width * scale) / 2 + giftArt.roomPlayerFeet.x * scale).rounded()
+    }
+
+    fileprivate func findArtHeightAbovePath() -> CGFloat {
+        guard let giftArt = giftArt, giftArt.room != nil else { return ground.findArtHeightAbovePath() }
+        return (giftArt.roomPlayerFeet.y - Metrics.pathAbovePlayer) * layout.pixelScale
+    }
+
+    fileprivate var giftedFeet: CGPoint {
+        return CGPoint(x: layout.playerFeet.x + Metrics.shinyGap * layout.pixelScale, y: layout.playerFeet.y)
+    }
+
+    fileprivate func findTossedGift(at time: CFTimeInterval) -> Int? {
+        return regularTimes.indices.last { regularTimes[$0] <= time && time < regularTimes[$0] + Timing.giftToss }
+    }
+
+    fileprivate var giftBallFeet: CGPoint? {
+        guard let spot = giftArt?.giftSpot else { return nil }
+        return CGPoint(x: layout.playerFeet.x + spot.x * layout.pixelScale, y: layout.playerFeet.y + spot.y * layout.pixelScale)
     }
 
     override func layoutSubviews() {
@@ -461,7 +544,12 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         let screenScale = UIScreen.main.scale
         let fitting = Metrics.pixelScales.first { bounds.width / $0 >= Metrics.visibleWorldWidth } ?? Metrics.pixelScales.last ?? 1
         let scale = (fitting * screenScale).rounded() / screenScale
-        let position = style == .rain ? Metrics.rainPlayerPosition : Metrics.playerPosition
+        let position: CGFloat
+        switch style {
+        case .rain: position = Metrics.rainPlayerPosition
+        case .gift: position = Metrics.giftPlayerPosition
+        case .run, .fishing: position = Metrics.playerPosition
+        }
         stage.transform = .identity
         stage.frame = bounds
         ground.frame = bounds
@@ -470,10 +558,10 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         weatherView.frame = bounds
         weatherView.pixelScale = scale
         ground.pixelScale = scale
-        layout = Layout(pixelScale: scale, playerFeet: CGPoint(x: (bounds.width * position).rounded(), y: bounds.midY.rounded()))
+        layout = Layout(pixelScale: scale, playerFeet: CGPoint(x: findPlayerX(at: position, scale: scale), y: bounds.midY.rounded()))
         arrangeFollowers()
         layoutPathAndText()
-        let missingArtRoom = subtitleLabel.frame.maxY + Spacing.extraSmall + ground.findArtHeightAbovePath() - ground.pathTop
+        let missingArtRoom = subtitleLabel.frame.maxY + Spacing.extraSmall + findArtHeightAbovePath() - ground.pathTop
         let spareTextRoom = footerLabel.frame.minY - Spacing.large - counterLabel.frame.maxY
         let drop = min(missingArtRoom, spareTextRoom).rounded()
         if drop > 0 {
@@ -481,6 +569,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
             arrangeFollowers()
             layoutPathAndText()
         }
+        layoutGiftScenery()
         update()
     }
 
@@ -658,6 +747,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
             case .run: updateRunningRegular(index, at: time, scroll: scroll)
             case .rain: updateFallingRegular(index, at: time)
             case .fishing: updateFishedRegular(index, at: time)
+            case .gift: updateGiftedRegular(index, at: time)
             }
         }
         for index in phases.indices {
@@ -762,6 +852,22 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         let reach = 0.7 + CGFloat((index * 29) % 7) / 10
         place(view, feet: findFallingFeet(fall: fallProgress, bounce: bounceProgress, jitter: jitter, direction: direction, reach: reach), hop: 0)
         view.layer.zPosition = layout.playerFeet.y + 5 + CGFloat(index)
+    }
+
+    fileprivate func updateGiftedRegular(_ index: Int, at time: CFTimeInterval) {
+        let view = regularViews[index]
+        let landed = regularTimes[index] + Timing.giftToss
+        let walk = (time - landed - Timing.giftedStand) / Timing.giftedWalkOff
+        view.transform = .identity
+        view.isHidden = time < landed || walk >= 1
+        guard !view.isHidden else { return }
+        if walk > 0 {
+            view.showFrame(view.sheet.stepFrames[Int(time * Timing.companionStepsPerSecond * 1.5) % view.sheet.stepFrames.count])
+        } else {
+            showIdle(view, at: time, stagger: 0)
+        }
+        place(view, feet: CGPoint(x: giftedFeet.x + CGFloat(max(walk, 0)) * Metrics.fleeDistance * layout.pixelScale, y: giftedFeet.y), hop: 0)
+        popOut(view, progress: (time - landed) / Timing.pop)
     }
 
     fileprivate func updateFishedRegular(_ index: Int, at time: CFTimeInterval) {
@@ -1000,7 +1106,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
                 place(shiny, feet: feet, hop: -sin(.pi * q) * Metrics.shinyBounceArc * scale)
             }
         } else if time < releaseTime {
-            shiny.isHidden = time < revealTime && style != .rain
+            shiny.isHidden = style == .gift || (time < revealTime && style != .rain)
             showIdle(shiny, at: time, stagger: 0)
             let reeled = findReeledFeet(from: floatPoint, to: wildFeet, progress: (time - revealTime) / Timing.reel)
             place(shiny, feet: style == .fishing ? reeled.feet : wildFeet, hop: style == .fishing ? reeled.hop : 0)
@@ -1030,7 +1136,13 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         if gotAway || time < releaseTime {
             (stageViews + silhouetteViews).forEach { $0.isHidden = true }
         }
-        if time < landTime {
+        if time < throwTime, let restingFeet = giftBallFeet {
+            if let gift = findTossedGift(at: time) {
+                placeThrownBall(shinyBall, target: giftedFeet, progress: (time - regularTimes[gift]) / Timing.giftToss)
+            } else {
+                placeGiftBall(on: restingFeet)
+            }
+        } else if time < landTime {
             placeThrownBall(shinyBall, target: wildFeet, progress: (time - throwTime) / Timing.ballFlight)
         } else {
             shinyBall.isHidden = time >= releaseTime || shinyBall.image == nil
@@ -1140,7 +1252,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         let share: Double
         let pops: [CFTimeInterval]
         switch style {
-        case .run, .fishing:
+        case .run, .fishing, .gift:
             share = min(max((time - Timing.intro) / (revealTime - Timing.intro), 0), 1)
             let shownRegularTimes = regularTimes.indices.filter { !regularsCrowdedByPhases.contains($0) }.map { regularTimes[$0] }
             pops = (shownRegularTimes + phases.indices.map { findPhaseTime($0) } + [revealTime]).sorted()
@@ -1168,6 +1280,8 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
             } else {
                 captionLabel.text = evolved ? "Congratulations! Your \(stages[step].name) evolved into \(stages[step + 1].name)!" : "What? \(stages[step].name) is evolving!"
             }
+        } else if let giftArt = giftArt, time >= revealTime {
+            captionLabel.text = "You \(giftArt.giftVerb) a shiny \(shinyName)!"
         } else if time >= releaseTime {
             captionLabel.text = gotAway ? "Oh no! \(shinyName) broke free!" : "Gotcha! \(shinyName) was caught!"
         } else if time >= appearance {
@@ -1190,7 +1304,8 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
             return raised
         }
         if time < turnTime {
-            let isThrowing = time >= throwTime - Timing.throwGesture / 2 && time < throwTime + Timing.throwGesture / 2
+            let throwTimes = style == .gift ? regularTimes + [throwTime] : [throwTime]
+            let isThrowing = throwTimes.contains { time >= $0 - Timing.throwGesture / 2 && time < $0 + Timing.throwGesture / 2 }
             let isFishing = style == .fishing && time < throwTime
             let waitingFrame = isFishing ? player.sheet.stepFrames.first ?? player.sheet.forwardFrame : player.sheet.forwardFrame
             return isThrowing ? raising.first ?? player.sheet.forwardFrame : waitingFrame
@@ -1250,7 +1365,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         let scale = layout.pixelScale
         let size = Metrics.ballSize * scale
         let t = CGFloat(progress)
-        let start = CGPoint(x: layout.playerFeet.x, y: layout.playerFeet.y - player.bounds.height * 0.6)
+        let start = giftBallFeet.map { CGPoint(x: $0.x, y: $0.y - size / 2) } ?? CGPoint(x: layout.playerFeet.x, y: layout.playerFeet.y - player.bounds.height * 0.6)
         let end = CGPoint(x: feet.x, y: feet.y - shiny.bounds.height * 0.4)
         let center = CGPoint(x: start.x + (end.x - start.x) * t, y: start.y + (end.y - start.y) * t - Metrics.ballArc * scale * 4 * t * (1 - t))
         ball.transform = .identity
@@ -1258,6 +1373,15 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         ball.center = CGPoint(x: center.x, y: center.y + (ball.layer.anchorPoint.y - 0.5) * size)
         ball.transform = CGAffineTransform(rotationAngle: t * .pi * 2 * Metrics.ballSpins)
         ball.layer.zPosition = max(layout.playerFeet.y, feet.y) + 1
+    }
+
+    fileprivate func placeGiftBall(on feet: CGPoint) {
+        let size = Metrics.ballSize * layout.pixelScale
+        shinyBall.isHidden = shinyBall.image == nil
+        shinyBall.transform = .identity
+        shinyBall.bounds = CGRect(x: 0, y: 0, width: size, height: size)
+        shinyBall.center = CGPoint(x: feet.x, y: feet.y + (shinyBall.layer.anchorPoint.y - 0.5) * size)
+        shinyBall.layer.zPosition = giftArt?.giftProp != nil ? giftPropView.layer.zPosition + 1 : feet.y
     }
 
     fileprivate func findSparkleProgress(at time: CFTimeInterval, triggers: [CFTimeInterval]) -> CGFloat? {
