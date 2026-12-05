@@ -125,3 +125,54 @@ struct HuntSuggester {
         return rows.max { ($0.ratePercent == 0 ? 100 : $0.ratePercent) < ($1.ratePercent == 0 ? 100 : $1.ratePercent) }?.area
     }
 }
+
+struct HuntPlace: Equatable {
+    let game: Games
+    let location: EncounterLocation
+    let technique: WildEncounterMix.Technique?
+    let configuration: HuntConfiguration
+    let expectation: ShinyExpectation
+}
+
+extension HuntSuggestionMode {
+    func limited(to scope: ActiveHuntingScope) -> HuntSuggestionMode {
+        return scope.isFullOddsOnly ? .fullOdds : self
+    }
+}
+
+extension HuntSuggester {
+    static let rankedPlaceCount = 5
+
+    func rankPlaces(for number: Int, in games: Set<Games>, mode: HuntSuggestionMode, limit: Int = HuntSuggester.rankedPlaceCount) -> [HuntPlace] {
+        let places = Games.allCases.filter(games.contains).flatMap { game in
+            WildEncounterMix.findAreas(for: number, in: game, locations: locations).flatMap { row in
+                ([nil] + WildEncounterMix.findTechniques(at: row)).compactMap { findPlace(for: number, at: row, using: $0, in: game, mode: mode) }
+            }
+        }
+        let bestPerArea = Dictionary(grouping: places) { [$0.game.rawValue, $0.location.area] }.compactMap { $0.value.min(by: HuntSuggester.isEasier) }
+        return Array(bestPerArea.sorted(by: HuntSuggester.isEasier).prefix(limit))
+    }
+
+    func findPlace(for number: Int, at row: EncounterLocation, using technique: WildEncounterMix.Technique?, in game: Games, mode: HuntSuggestionMode) -> HuntPlace? {
+        let mix = WildEncounterMix.make(for: number, at: row, using: technique, in: game, locations: locations)
+        let configuration = HuntSuggester.makeConfiguration(for: row, in: game, mode: mode)
+        let shinyOdds = odds.getShinyOdds(configuration: configuration, chain: configuration.chainForBestOdds)
+        guard let expectation = ShinyExpectation(mix: mix, target: number, shinyOdds: shinyOdds) else { return nil }
+        return HuntPlace(game: game, location: row, technique: technique, configuration: configuration, expectation: expectation)
+    }
+
+    static func makeConfiguration(for row: EncounterLocation, in game: Games, mode: HuntSuggestionMode) -> HuntConfiguration {
+        let details = GamesList.games[game]
+        let canChainFish = mode == .bestOdds && WildEncounterMix.isFishing(row) && details?.availableMethods.contains(.ChainFishing) == true
+        return HuntConfiguration(game: game, generation: details?.generation ?? 0, huntMethod: canChainFish ? .ChainFishing : .Encounters,
+                                 isShinyCharmActive: mode == .bestOdds).normalized()
+    }
+
+    fileprivate static func isEasier(_ lhs: HuntPlace, than rhs: HuntPlace) -> Bool {
+        let generationOf = { (place: HuntPlace) in GamesList.games[place.game]?.generation ?? 0 }
+        let releaseOrderOf = { (place: HuntPlace) in Games.allCases.firstIndex(of: place.game) ?? 0 }
+        let lhsKey = (lhs.expectation.expectedEncounters, lhs.technique == nil ? 0 : 1, -generationOf(lhs), releaseOrderOf(lhs), lhs.location.area)
+        let rhsKey = (rhs.expectation.expectedEncounters, rhs.technique == nil ? 0 : 1, -generationOf(rhs), releaseOrderOf(rhs), rhs.location.area)
+        return lhsKey < rhsKey
+    }
+}

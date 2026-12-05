@@ -77,7 +77,9 @@ final class AppContainer {
     var getPokemonDetails: GetPokemonDetailsHandler { GetPokemonDetailsHandler(pokemonRepository: pokemonRepository, catchRepository: catchRepository, odds: odds, probability: probability) }
     var getAllPokemon: GetAllPokemonHandler { GetAllPokemonHandler(pokemonRepository: pokemonRepository) }
     var getPokedex: GetPokedexHandler { GetPokedexHandler(pokemonRepository: pokemonRepository, catchRepository: scopedCatchRepository, availability: gameAvailability, journeyRepository: journeyRepository) }
-    var getLocationNeighbours: GetLocationNeighboursHandler { GetLocationNeighboursHandler(pokemonRepository: pokemonRepository, locations: pokemonLocations) }
+    var getLocationNeighbours: GetLocationNeighboursHandler { GetLocationNeighboursHandler(pokemonRepository: pokemonRepository, locations: pokemonLocations, expectationFinder: shinyExpectationFinder) }
+    var getHuntPlaces: GetHuntPlacesHandler { GetHuntPlacesHandler(suggester: huntSuggester, scopeReader: huntingScopeReader, expectationFinder: shinyExpectationFinder) }
+    var shinyExpectationFinder: ShinyExpectationFinder { ShinyExpectationFinder(suggester: huntSuggester, scopeReader: huntingScopeReader, getMode: getHuntSuggestionMode) }
     var getPreferredCatchBall: GetPreferredCatchBallHandler { GetPreferredCatchBallHandler(keyValueStore: keyValueStore) }
     var savePreferredCatchBall: SavePreferredCatchBallHandler { SavePreferredCatchBallHandler(keyValueStore: keyValueStore) }
     var getSafariZone: GetSafariZoneHandler { GetSafariZoneHandler(keyValueStore: keyValueStore, pokemonRepository: pokemonRepository, encounters: safariZoneEncounters) }
@@ -200,9 +202,9 @@ final class AppContainer {
     var getJourneyDetails: GetJourneyDetailsHandler { GetJourneyDetailsHandler(journeyRepository: journeyRepository, catchRepository: catchRepository, pokemonRepository: pokemonRepository, evolutions: evolutions, forms: forms, suggestionFinder: huntSuggestionFinder) }
     var getNextHunt: GetNextHuntHandler { GetNextHuntHandler(journeyRepository: journeyRepository, catchRepository: catchRepository, pokemonRepository: pokemonRepository, finder: huntSuggestionFinder) }
     var huntSuggestionFinder: HuntSuggestionFinder {
-        HuntSuggestionFinder(suggester: HuntSuggester(locations: pokemonLocations, availability: gameAvailability, evolutions: evolutions, catchData: catchData, odds: odds),
-                             catchRepository: catchRepository, pokemonRepository: pokemonRepository, getMode: getHuntSuggestionMode)
+        HuntSuggestionFinder(suggester: huntSuggester, catchRepository: catchRepository, pokemonRepository: pokemonRepository, getMode: getHuntSuggestionMode)
     }
+    var huntSuggester: HuntSuggester { HuntSuggester(locations: pokemonLocations, availability: gameAvailability, evolutions: evolutions, catchData: catchData, odds: odds) }
     var getHuntSuggestionMode: GetHuntSuggestionModeHandler { GetHuntSuggestionModeHandler(keyValueStore: keyValueStore) }
     var chooseHuntSuggestionMode: ChooseHuntSuggestionModeHandler { ChooseHuntSuggestionModeHandler(keyValueStore: keyValueStore) }
     var getJourneyPlayback: GetJourneyPlaybackHandler { GetJourneyPlaybackHandler(journeyRepository: journeyRepository, catchRepository: catchRepository, pokemonRepository: pokemonRepository, keyValueStore: keyValueStore, forms: forms) }

@@ -3,6 +3,7 @@ import UIKit
 final class LocationNeighboursTVC: UITableViewController {
     fileprivate enum Section {
         case setup
+        case expectation
         case target
         case neighbours
     }
@@ -19,13 +20,14 @@ final class LocationNeighboursTVC: UITableViewController {
     fileprivate var neighbours: LocationNeighbours?
     fileprivate var sections = [Section]()
 
-    init?(container: AppContainer, number: Int, game: Games, area: String, method: String, condition: String?) {
+    init?(container: AppContainer, number: Int, game: Games, area: String, method: String, condition: String?, technique: EncounterArea.Technique? = nil) {
         self.container = container
         self.number = number
         self.game = game
         self.area = area
         self.method = method
         self.condition = condition
+        self.technique = technique
         super.init(style: .insetGrouped)
         reload()
         guard neighbours != nil else { return nil }
@@ -51,7 +53,7 @@ final class LocationNeighboursTVC: UITableViewController {
         let query = GetLocationNeighboursQuery(number: number, game: game, area: area, method: method, condition: condition, technique: technique)
         neighbours = container.getLocationNeighbours.handle(query)
         technique = neighbours?.technique
-        sections = (makeSetupRows().isEmpty ? [] : [.setup]) + [.target, .neighbours]
+        sections = (makeSetupRows().isEmpty ? [] : [.setup]) + (neighbours?.expectation == nil ? [] : [.expectation]) + [.target, .neighbours]
         if isViewLoaded {
             tableView.reloadData()
         }
@@ -117,7 +119,7 @@ final class LocationNeighboursTVC: UITableViewController {
 
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         switch sections[section] {
-        case .setup, .target: return 1
+        case .setup, .expectation, .target: return 1
         case .neighbours: return max(neighbours?.neighbours.count ?? 0, 1)
         }
     }
@@ -125,6 +127,7 @@ final class LocationNeighboursTVC: UITableViewController {
     override func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
         switch sections[section] {
         case .setup: return SectionHeaderView.make(for: tableView, title: "Encounters")
+        case .expectation: return SectionHeaderView.make(for: tableView, title: "Finding the shiny")
         case .target: return SectionHeaderView.make(for: tableView, title: neighbours?.method)
         case .neighbours: return SectionHeaderView.make(for: tableView, title: "Also found here")
         }
@@ -134,6 +137,10 @@ final class LocationNeighboursTVC: UITableViewController {
         switch sections[section] {
         case .setup:
             return technique?.explanation
+        case .expectation:
+            guard let expectation = neighbours?.expectation, let name = neighbours?.target.name else { return nil }
+            let text = ShinyExpectationText(expectation: expectation)
+            return "\(name) is \(text.share) of encounters here at \(text.odds) (\(text.settings)). Phases are shinies of the other Pokémon here, met before \(name)."
         case .target:
             return nil
         case .neighbours:
@@ -154,6 +161,8 @@ final class LocationNeighboursTVC: UITableViewController {
             cell.contentView.addAutoLayoutSubviews(stack)
             stack.pinEdges(to: cell.contentView, insets: UIEdgeInsets(top: Spacing.small, left: Spacing.large, bottom: Spacing.small, right: Spacing.small))
             return cell
+        case .expectation:
+            return makeExpectationCell()
         case .target:
             let cell = tableView.dequeueReusableCell(withIdentifier: LocationSpeciesCell.reuseIdentifier, for: indexPath) as! LocationSpeciesCell
             cell.configure(species: neighbours.target, isTarget: true)
@@ -166,6 +175,22 @@ final class LocationNeighboursTVC: UITableViewController {
             cell.configure(species: neighbours.neighbours[indexPath.row], isTarget: false)
             return cell
         }
+    }
+
+    fileprivate func makeExpectationCell() -> UITableViewCell {
+        let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
+        cell.backgroundColor = .clear
+        cell.selectionStyle = .none
+        guard let expectation = neighbours?.expectation else { return cell }
+        let text = ShinyExpectationText(expectation: expectation)
+        let encounters = StatTile(caption: "Encounters", value: text.encounters, detail: "On average", isValueEmphasized: true)
+        let phases = StatTile(caption: "Shiny phases", value: text.phases, detail: "Before the target")
+        let tiles = UIStackView(arrangedSubviews: [encounters, phases])
+        tiles.spacing = Spacing.small
+        tiles.distribution = .fillEqually
+        cell.contentView.addAutoLayoutSubviews(tiles)
+        tiles.pinEdges(to: cell.contentView)
+        return cell
     }
 
     fileprivate func makeNoteCell(at indexPath: IndexPath, text: String) -> UITableViewCell {

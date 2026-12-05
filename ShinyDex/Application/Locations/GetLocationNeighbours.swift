@@ -32,15 +32,18 @@ struct LocationNeighbours: Equatable {
     var setups: [EncounterArea] = []
     var setupId = ""
     var technique: EncounterArea.Technique? = nil
+    var expectation: ShinyExpectationSummary? = nil
 }
 
 final class GetLocationNeighboursHandler {
     private let pokemonRepository: PokemonRepository
     private let locations: PokemonLocations
+    private let expectationFinder: ShinyExpectationFinder?
 
-    init(pokemonRepository: PokemonRepository, locations: PokemonLocations) {
+    init(pokemonRepository: PokemonRepository, locations: PokemonLocations, expectationFinder: ShinyExpectationFinder? = nil) {
         self.pokemonRepository = pokemonRepository
         self.locations = locations
+        self.expectationFinder = expectationFinder
     }
 
     func handle(_ query: GetLocationNeighboursQuery) -> LocationNeighbours? {
@@ -67,6 +70,7 @@ final class GetLocationNeighboursHandler {
         let setups = locations.findLocations(of: query.number, in: query.game).filter { $0.area == query.area && !$0.isShinyLocked }.map(EncounterArea.init(row:))
         return LocationNeighbours(area: location.area, method: location.method, target: makeSpecies(query.number, location), repelLeadLevel: repelLeadLevel,
                                   neighbours: neighbours, setups: setups, setupId: location.placeIdentifier,
-                                  technique: technique.flatMap { EncounterArea.Technique(rawValue: $0.rawValue) })
+                                  technique: technique.flatMap { EncounterArea.Technique(rawValue: $0.rawValue) },
+                                  expectation: expectationFinder?.findExpectation(for: query.number, at: location, using: technique, in: query.game))
     }
 }
