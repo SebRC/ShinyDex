@@ -22,6 +22,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         let ball: UIImage?
         let foundAt: Int
         var gotAway = false
+        var burst: [OverworldSheet] = []
     }
 
     enum EvolutionMoment {
@@ -182,6 +183,32 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         static let swingFrame = 1
         static let rodRaisedFrame = 2
         static let lineOutFrame = 3
+        static let burstGravity: CGFloat = 900
+        static let burstLowestApex: CGFloat = 16
+        static let burstApexStep: CGFloat = 7
+        static let burstSlowestDrift: CGFloat = -150
+        static let burstDriftRange: CGFloat = 330
+        static let burstDriftJitter: CGFloat = 10
+        static let burstLandingDepths: [CGFloat] = [-30, 6, -14, -4, -24, 2]
+    }
+
+    fileprivate struct BurstLeap {
+        let driftPerSecond: CGFloat
+        let apex: CGFloat
+        let landingDepth: CGFloat
+
+        var launchSpeed: CGFloat {
+            return sqrt(2 * Metrics.burstGravity * apex)
+        }
+
+        var airtime: CFTimeInterval {
+            return CFTimeInterval(2 * launchSpeed / Metrics.burstGravity)
+        }
+
+        func findHeight(after seconds: CFTimeInterval) -> CGFloat {
+            let t = CGFloat(seconds)
+            return launchSpeed * t - Metrics.burstGravity * t * t / 2
+        }
     }
 
     fileprivate struct FishingCast {
@@ -228,6 +255,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
     fileprivate let phaseViews: [OverworldSpriteView]
     fileprivate let phaseBalls: [UIImageView]
     fileprivate let phaseSparkles: [PlaybackSparkleView]
+    fileprivate let phaseBurstViews: [[OverworldSpriteView]]
     fileprivate let encounters: Int
     fileprivate let gotAway: Bool
     fileprivate let shinyName: String
@@ -393,6 +421,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
             return view
         }
         phaseSparkles = phases.map { _ in PlaybackSparkleView() }
+        phaseBurstViews = phases.map { style == .fishing ? $0.burst.map { OverworldSpriteView(sheet: $0) } : [] }
         weatherOverride = weather
         badgeLabel = badge.map { PlaybackBadgeLabel(text: $0.text, isHighlighted: $0.isHighlighted) }
         ground.sceneries = sceneries
@@ -427,6 +456,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         stage.addSubview(tackle)
         regularViews.forEach(stage.addSubview)
         phaseViews.forEach(stage.addSubview)
+        phaseBurstViews.joined().forEach(stage.addSubview)
         ([self.player, shiny, shinyBall, heldBall] + [self.fishingPlayer].compactMap { $0 }).forEach(stage.addSubview)
         (stageViews + silhouetteViews).forEach(stage.addSubview)
         stage.addSubview(shinySparkle)
@@ -752,6 +782,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         }
         for index in phases.indices {
             updatePhase(index, at: time, scroll: scroll)
+            updatePhaseBurst(index, at: time)
         }
         updateShiny(at: time, scroll: scroll)
         updateTackle(at: time)
@@ -882,6 +913,47 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
         place(view, feet: CGPoint(x: float.x + CGFloat(leap) * Metrics.leapDrift * scale, y: float.y), hop: -CGFloat(sin(.pi * leap)) * Metrics.leapHeight * scale)
     }
 
+    fileprivate func findBurstLeap(phase: Int, member: Int) -> BurstLeap {
+        let count = phaseBurstViews[phase].count
+        let spread = count > 1 ? CGFloat(member) / CGFloat(count - 1) : 0.5
+        let jitter = CGFloat((phase * 37 + member * 11) % 5 - 2) * Metrics.burstDriftJitter
+        let apex = Metrics.burstLowestApex + CGFloat((member * 29 + phase * 13) % 4) * Metrics.burstApexStep
+        let depth = Metrics.burstLandingDepths[(member + phase) % Metrics.burstLandingDepths.count]
+        return BurstLeap(driftPerSecond: Metrics.burstSlowestDrift + spread * Metrics.burstDriftRange + jitter, apex: apex, landingDepth: depth)
+    }
+
+    fileprivate func findBurstFeet(of leap: BurstLeap, after seconds: CFTimeInterval) -> CGPoint {
+        let float = floatPoint
+        let flight = CGFloat(min(max(seconds / leap.airtime, 0), 1))
+        return CGPoint(x: float.x + leap.driftPerSecond * CGFloat(max(seconds, 0)) * layout.pixelScale, y: float.y + leap.landingDepth * flight * layout.pixelScale)
+    }
+
+    fileprivate func updatePhaseBurst(_ index: Int, at time: CFTimeInterval) {
+        let sinceHook = time - findPhaseTime(index)
+        let scale = layout.pixelScale
+        for (member, view) in phaseBurstViews[index].enumerated() {
+            let leap = findBurstLeap(phase: index, member: member)
+            view.transform = .identity
+            let feet = findBurstFeet(of: leap, after: sinceHook)
+            view.isHidden = sinceHook < 0 || sinceHook >= leap.airtime || feet.x - view.bounds.width / 2 > bounds.width
+            guard !view.isHidden else { continue }
+            view.showFrame(view.sheet.stepFrames[Int((time + Double(member) * 0.07) * Timing.companionStepsPerSecond * 2) % view.sheet.stepFrames.count])
+            place(view, feet: feet, hop: -leap.findHeight(after: sinceHook) * scale)
+            popOut(view, progress: sinceHook / Timing.pop)
+        }
+    }
+
+    fileprivate func findBurstSplashes(at time: CFTimeInterval) -> [PlaybackFishingTackleView.Splash] {
+        return phaseBurstViews.indices.flatMap { index in
+            phaseBurstViews[index].indices.compactMap { member -> PlaybackFishingTackleView.Splash? in
+                let leap = findBurstLeap(phase: index, member: member)
+                let landing = findBurstFeet(of: leap, after: leap.airtime)
+                guard landing.x < bounds.width else { return nil }
+                return PlaybackFishingTackleView.Splash(center: landing, progress: CGFloat((time - findPhaseTime(index) - leap.airtime) / Timing.splash))
+            }
+        }
+    }
+
     fileprivate func isHoldingRod(at time: CFTimeInterval) -> Bool {
         return time < throwTime - Timing.throwGesture / 2
     }
@@ -941,7 +1013,7 @@ final class CatchPlaybackView: UIView, RecordablePlayback {
             let diving = PlaybackFishingTackleView.Splash(center: CGPoint(x: float.x + Metrics.leapDrift * scale, y: float.y),
                                                           progress: CGFloat((time - cast.hook - Timing.leap) / Timing.splash))
             return [surfacing, diving]
-        }
+        } + findBurstSplashes(at: time)
         tackle.layer.zPosition = layout.playerFeet.y + 0.25
         tackle.setNeedsDisplay()
     }
