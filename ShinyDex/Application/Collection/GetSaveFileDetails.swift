@@ -34,9 +34,12 @@ final class GetSaveFileDetailsHandler {
         let journeyIds = Set(saveFile.journeyIds)
         let journeys = journeyRepository.getAll().filter { journeyIds.contains($0.id) }
             .map { SaveFileDetails.LinkedJourney(id: JourneyID(rawValue: $0.id), name: $0.name) }
+        let livingIds = summaries.log.findCatchIds(livingIn: saveFile.id)
+        let moveChoices = catches.filter { livingIds.contains($0.id) }.map { (CatchID(rawValue: $0.id), summaries.makeMoveChoices(for: $0)) }
         return SaveFileDetails(summary: summaries.makeSummary(of: saveFile),
-                               living: makeCatchSummaries(summaries.log.findCatchIds(livingIn: saveFile.id)),
+                               living: makeCatchSummaries(livingIds),
                                caughtHere: makeCatchSummaries(summaries.log.findCatchIds(caughtOn: saveFile.id)),
-                               journeys: journeys)
+                               journeys: journeys,
+                               moveChoices: Dictionary(uniqueKeysWithValues: moveChoices))
     }
 }

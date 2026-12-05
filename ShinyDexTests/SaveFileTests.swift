@@ -275,4 +275,27 @@ final class SaveFileTests: XCTestCase {
         XCTAssertNil(whereabouts.origin)
         XCTAssertEqual(whereabouts.home?.id, platinum)
     }
+
+    func test_movesOnlyGoToGamesTheCatchCanReach() throws {
+        let platinum = createSaveFile(.Platinum)
+        let emerald = createSaveFile(.Emerald)
+        let black = createSaveFile(.Black)
+        let charmander = logCatch(3)
+        setOrigin(charmander, platinum)
+
+        XCTAssertEqual(getWhereabouts(charmander)?.moveChoices.map { $0.id }, [black])
+        XCTAssertEqual(getDetails(platinum)?.moveChoices[charmander]?.map { $0.id }, [black])
+
+        mover.handle(MoveCatchCommand(catchId: charmander, saveFileId: emerald))
+        XCTAssertEqual(getWhereabouts(charmander)?.home?.id, platinum, "A Platinum catch can't go back to Emerald")
+
+        mover.handle(MoveCatchCommand(catchId: charmander, saveFileId: black))
+        let whereabouts = try XCTUnwrap(getWhereabouts(charmander))
+        XCTAssertEqual(whereabouts.home?.id, black)
+        XCTAssertTrue(whereabouts.moveChoices.isEmpty, "Once in Black it can't return to Platinum")
+        XCTAssertEqual(whereabouts.origin?.id, platinum, "It keeps where it was caught")
+        XCTAssertEqual(catches.get(id: charmander.rawValue)?.game, .Platinum)
+        XCTAssertEqual(getDetails(black)?.summary.livingCount, 1)
+        XCTAssertEqual(getDetails(platinum)?.summary.livingCount, 0)
+    }
 }

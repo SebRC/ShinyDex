@@ -569,7 +569,8 @@ class CatchDetailTVC: UITableViewController {
 
     fileprivate func showMovePicker() {
         guard let whereabouts = whereabouts else { return }
-        let saveFiles = whereabouts.saveFiles
+        let reachableIds = Set(whereabouts.moveChoices.map { $0.id } + [whereabouts.home?.id].compactMap { $0 })
+        let saveFiles = whereabouts.saveFiles.filter { reachableIds.contains($0.id) }
         let homeIndex = whereabouts.home.flatMap { home in saveFiles.firstIndex { $0.id == home.id } }
         let picker = GridPickerVC(title: "Lives In", caption: "Move to", items: saveFiles.map { GameSelector.makeItem(for: $0) }, columns: 3,
                                   currentIndex: homeIndex, legend: makeHistoryLegend(for: whereabouts)) { [weak self] index in
