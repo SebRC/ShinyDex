@@ -229,6 +229,7 @@ enum OverworldSprites {
                 art.treeDepthSteps = [0, 8, 15]
                 art.treeWobble = 0
                 art.farTrees = images(["tree-heartgoldsoulsilver"])
+                art.treeRowsBehindBuildings = 3
                 art.backdrop = grass
                 art.backdropRows = 2
                 art.path = image("scenery-road-dirt")
@@ -365,6 +366,7 @@ enum OverworldSprites {
         var farTreeDepthSteps: [CGFloat] = [0, -5, -10, -3, -8]
         var treeWobble = 4
         var farTrees = [UIImage]()
+        var treeRowsBehindBuildings = 1
         var backdrop: UIImage? = nil
         var backdropRows = 0
         var backdropTop: UIImage? = nil

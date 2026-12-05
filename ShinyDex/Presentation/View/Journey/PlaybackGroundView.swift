@@ -14,7 +14,11 @@ final class PlaybackGroundView: UIView {
     fileprivate static let spriteTreeRootDepth: CGFloat = 2
     fileprivate static let treeRootsInBackdrop: CGFloat = 26
     fileprivate static let buildingFootingInBackdrop: CGFloat = 11
-    fileprivate static let treesBehindBuildingsRootsInBackdrop: CGFloat = 17
+    fileprivate static let treesBehindBuildingsRootsInBackdrop: CGFloat = 10
+    fileprivate static let treesBehindBuildingsDepthSteps: [CGFloat] = [0, -2, -3, -1]
+    fileprivate static let groundUnderTreesBehindBuildings: CGFloat = 12
+    fileprivate static let backTreeRowRise: CGFloat = 14
+    fileprivate static let backTreeRowStagger: CGFloat = 9
     fileprivate static let artEdgeFade = Spacing.large
     fileprivate static let edgeFrameDuration: CFTimeInterval = 0.35
 
@@ -247,10 +251,19 @@ final class PlaybackGroundView: UIView {
 
     fileprivate func drawTreesBehindBuildings(in context: CGContext, span: Range<CGFloat>) {
         guard !art.farTrees.isEmpty else { return }
-        drawSpriteTreeRow(art.farTrees, in: context, scroll: scrollDistance,
-                          bottom: findGroundLine(rootsInBackdrop: PlaybackGroundView.treesBehindBuildingsRootsInBackdrop), alpha: 1,
-                          seed: 7, spacing: -PlaybackGroundView.spriteTreeOverlap, staysInSpan: true, span: span,
-                          depthSteps: art.farTreeDepthSteps, wobble: art.treeWobble)
+        if let backdrop = art.backdrop {
+            let height = PlaybackGroundView.groundUnderTreesBehindBuildings * pixelScale
+            let groundUnderTrees = CGRect(x: 0, y: pathTop - findBackdropHeight() - height, width: bounds.width, height: height)
+            clip(context, to: span) { drawTiles(backdrop, in: groundUnderTrees, offset: scrollDistance * art.backdropParallax, alignsToBottom: true) }
+        }
+        let frontRowBottom = findGroundLine(rootsInBackdrop: PlaybackGroundView.treesBehindBuildingsRootsInBackdrop)
+        for row in (0..<art.treeRowsBehindBuildings).reversed() {
+            let rowOffset = CGFloat(row)
+            drawSpriteTreeRow(art.farTrees, in: context, scroll: scrollDistance + rowOffset * PlaybackGroundView.backTreeRowStagger * pixelScale,
+                              bottom: frontRowBottom - rowOffset * PlaybackGroundView.backTreeRowRise * pixelScale, alpha: 1,
+                              seed: 7 + row * 5, spacing: -PlaybackGroundView.spriteTreeOverlap, staysInSpan: true, span: span,
+                              depthSteps: PlaybackGroundView.treesBehindBuildingsDepthSteps, wobble: art.treeWobble)
+        }
     }
 
     fileprivate func drawNearTreeRow(in context: CGContext, groundLine: CGFloat, span: Range<CGFloat>) {
