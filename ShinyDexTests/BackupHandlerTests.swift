@@ -95,7 +95,9 @@ final class BackupHandlerTests: XCTestCase {
         goals.save(YearlyGoal(year: 2026, target: 30))
         teams.save(Team(name: "Doubles", memberIds: [caught.id], createdDate: exportDate))
         let platinum = SaveFile(game: .Platinum, label: "Main file", trainerName: "Dawn", trainerId: 12345, language: .english, isFavourite: true,
-                                completedMilestones: ["coal-badge": exportDate, "champion": exportDate.addingTimeInterval(86_400)], createdDate: exportDate)
+                                completedMilestones: ["coal-badge": exportDate, "champion": exportDate.addingTimeInterval(86_400)], ground: .caveFloor, weather: .fireflies,
+                                timeOfDay: .dusk,
+                                createdDate: exportDate)
         let pearl = SaveFile(game: .Pearl, createdDate: exportDate)
         saveFiles.save(platinum)
         saveFiles.save(pearl)
@@ -236,6 +238,35 @@ final class BackupHandlerTests: XCTestCase {
         let restored = try XCTUnwrap(backups.restored?.saveFiles)
         XCTAssertEqual(restored.count, 2)
         XCTAssertTrue(restored.allSatisfy { $0.completedMilestones.isEmpty })
+    }
+
+    func test_restore_ofSaveFilesFromBeforeLivesHereSettings_startsThemOnPlainsWithAutoTimeAndWeather() throws {
+        _ = seedEverything()
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: try export().data) as? [String: Any])
+        json["saveFiles"] = (json["saveFiles"] as? [[String: Any]])?.map { record in
+            var record = record
+            record["ground"] = nil
+            record["weather"] = nil
+            record["timeOfDay"] = nil
+            return record
+        }
+
+        try restore(try JSONSerialization.data(withJSONObject: json))
+
+        let restored = try XCTUnwrap(backups.restored?.saveFiles)
+        XCTAssertEqual(restored.map { $0.ground }, [.plains, .plains])
+        XCTAssertEqual(restored.map { $0.weather }, [.auto, .auto])
+        XCTAssertEqual(restored.map { $0.timeOfDay }, [.auto, .auto])
+    }
+
+    func test_export_writesEachSaveFilesGroundAndWeather() throws {
+        _ = seedEverything()
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: try export().data) as? [String: Any])
+
+        let grounds = (json["saveFiles"] as? [[String: Any]])?.compactMap { $0["ground"] as? String }
+        XCTAssertEqual(grounds.map(Set.init), ["caveFloor", "plains"])
+        let weathers = (json["saveFiles"] as? [[String: Any]])?.compactMap { $0["weather"] as? String }
+        XCTAssertEqual(weathers.map(Set.init), ["fireflies", "auto"])
     }
 
     // MARK: Pokémon hunt state

@@ -106,8 +106,12 @@ final class StoreMigrationTests: XCTestCase {
         try assertUpgradeKeepsData(fromVersion: "ShinyDex 23")
     }
 
-    func test_reopeningVersion24_keepsAllData() throws {
+    func test_upgradeFromVersion24_keepsAllData() throws {
         try assertUpgradeKeepsData(fromVersion: "ShinyDex 24")
+    }
+
+    func test_reopeningVersion25_keepsAllData() throws {
+        try assertUpgradeKeepsData(fromVersion: "ShinyDex 25")
     }
 
     private func assertUpgradeKeepsData(fromVersion version: String, file: StaticString = #filePath, line: UInt = #line) throws {
@@ -191,7 +195,8 @@ final class StoreMigrationTests: XCTestCase {
         ])
         insert("SaveFileEntity", into: context, values: [
             "id": saveFileId, "game": Games.Heartgold.rawValue, "label": "Main", "trainerName": "Lyra", "trainerId": 4321,
-            "createdDate": journeyCreatedDate, "isFavourite": true,
+            "createdDate": journeyCreatedDate, "isFavourite": true, "ground": LivesHereGround.snow.rawValue,
+            "weather": LivesHereWeather.rain.rawValue, "timeOfDay": LivesHereTimeOfDay.dawn.rawValue,
             "completedMilestones": #"{"zephyr-badge":\#(badgeDate.timeIntervalSince1970)}"#,
         ])
 
@@ -329,6 +334,9 @@ final class StoreMigrationTests: XCTestCase {
         XCTAssertEqual(saveFile.isFavourite, oldEntity.attributesByName["isFavourite"] != nil, file: file, line: line)
         let expectedMilestones = oldEntity.attributesByName["completedMilestones"] != nil ? ["zephyr-badge": badgeDate] : [:]
         XCTAssertEqual(saveFile.completedMilestones, expectedMilestones, file: file, line: line)
+        XCTAssertEqual(saveFile.ground, oldEntity.attributesByName["ground"] != nil ? .snow : .plains, file: file, line: line)
+        XCTAssertEqual(saveFile.weather, oldEntity.attributesByName["weather"] != nil ? .rain : .auto, file: file, line: line)
+        XCTAssertEqual(saveFile.timeOfDay, oldEntity.attributesByName["timeOfDay"] != nil ? .dawn : .auto, file: file, line: line)
     }
 
     private func assertJourney(in context: NSManagedObjectContext, file: StaticString, line: UInt) {

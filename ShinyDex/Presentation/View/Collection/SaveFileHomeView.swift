@@ -20,12 +20,26 @@ final class SaveFileHomeView: UIView {
         static let liftHeight: CGFloat = 6
         static let cameraEase: CGFloat = 0.12
         static let cameraPanDuration: CFTimeInterval = 0.5
+        static let weatherSlowdown: CGFloat = 0.7
+        static let rainyWaterTypeSpeedup: CGFloat = 1.3
+        static let rainyWaterTypeReach: CGFloat = 1.5
+        static let nightPauseFactor: Double = 1.6
+        static let nightHuddlePull: CGFloat = 0.55
+        static let shortestRainSplashGap: CFTimeInterval = 0.05
+        static let longestRainSplashGap: CFTimeInterval = 0.16
+        static let greetingDuration: CFTimeInterval = 2
+        static let greetingReachInPixels: CGFloat = 30
+        static let greetingRowSlackInPixels: CGFloat = 14
+        static let shortestGreetingGap: CFTimeInterval = 12
+        static let longestGreetingGap: CFTimeInterval = 25
+        static let emoteGapInPixels: CGFloat = 6
     }
 
     struct Resident {
         let id: CatchID
         let sheet: OverworldSheet
         let ball: UIImage?
+        var traits: LivesHereResidentTraits?
     }
 
     fileprivate enum Presence: Equatable {
@@ -56,10 +70,15 @@ final class SaveFileHomeView: UIView {
         var sparkle: PlaybackSparkleView?
         var sparkleStartedAt: CFTimeInterval = 0
         var nextWobbleAt: CFTimeInterval = 0
+        let traits: LivesHereResidentTraits?
+        var greetingUntil: CFTimeInterval = 0
+        var nextGreetingAt: CFTimeInterval
 
         init(resident: Resident, position: CGPoint, pauseUntil: CFTimeInterval) {
             id = resident.id
             sheet = resident.sheet
+            traits = resident.traits
+            nextGreetingAt = pauseUntil + Motion.shortestGreetingGap / 3
             self.position = position
             target = position
             self.pauseUntil = pauseUntil
@@ -72,6 +91,10 @@ final class SaveFileHomeView: UIView {
             ballLayer.contentsGravity = .resize
             ballLayer.anchorPoint = CGPoint(x: 0.5, y: 1)
             ballLayer.isHidden = true
+        }
+
+        func isGreeting(at clock: CFTimeInterval) -> Bool {
+            return clock < greetingUntil
         }
 
         var isTravelling: Bool {
@@ -88,6 +111,9 @@ final class SaveFileHomeView: UIView {
     fileprivate static let zoomDuration: TimeInterval = 0.35
     fileprivate static let ballTouchSlop: CGFloat = Spacing.medium
     fileprivate static let dragThreshold: CGFloat = Spacing.small
+    fileprivate static let edgeClearanceInPixels: CGFloat = 2
+    fileprivate static let fireflyBandTop: CGFloat = 0.35
+    fileprivate static let fireflyBandBottom: CGFloat = 0.75
 
     var onMove: ((CatchID) -> Void)?
 
@@ -95,6 +121,15 @@ final class SaveFileHomeView: UIView {
     fileprivate let scrollView = UIScrollView()
     fileprivate let world = UIView()
     fileprivate let groundLayer = CALayer()
+    fileprivate let groundArt: LivesHereGroundArt
+    fileprivate var edgeLayers = [CALayer]()
+    fileprivate var edgesLaidOutFor = CGSize.zero
+    fileprivate let weatherView = PlaybackWeatherView()
+    fileprivate let timeTint = CALayer()
+    fileprivate let weather: LivesHereWeather
+    fileprivate let timeOfDay: LivesHereTimeOfDay
+    fileprivate lazy var effects = LivesHereEffects(world: world.layer, pixelScale: pixelScale)
+    fileprivate var nextRainSplashAt: CFTimeInterval = 0
     fileprivate let zoomButton = UIButton.makeRoundButton(.secondary, symbolName: "minus.magnifyingglass", diameter: SaveFileHomeView.zoomButtonDiameter)
     fileprivate let moveTarget = UIButton.make(.pill, title: "Move to Another Save File", symbolName: "arrow.left.arrow.right", typeStyle: .footnote, symbolSize: 13)
     fileprivate var isZoomedOut = false
@@ -110,17 +145,18 @@ final class SaveFileHomeView: UIView {
     fileprivate var clock: CFTimeInterval = 0
     fileprivate var generator = SystemRandomNumberGenerator()
 
-    init(residents: [Resident], arrivingId: CatchID? = nil, pixelScale: CGFloat = 2) {
+    init(residents: [Resident], scene: LivesHereScene, arrivingId: CatchID? = nil, pixelScale: CGFloat = 2) {
         self.residents = residents
+        groundArt = LivesHereGroundArt.make(for: scene.ground)
+        timeOfDay = scene.timeOfDay.resolveNow()
+        weather = scene.weather.resolve(on: scene.ground, at: timeOfDay)
         self.arrivingId = arrivingId
         self.pixelScale = pixelScale
         super.init(frame: .zero)
         clipsToBounds = true
         layer.cornerRadius = CornerRadius.standard
         backgroundColor = Color.surface
-        if let grass = UIImage(named: "scenery-route-ground") {
-            groundLayer.backgroundColor = UIColor(patternImage: grass.scaled(by: pixelScale)).cgColor
-        }
+        groundLayer.backgroundColor = groundArt.makeGroundColor(pixelScale: pixelScale)
         world.layer.addSublayer(groundLayer)
         scrollView.showsVerticalScrollIndicator = false
         scrollView.alwaysBounceVertical = false
@@ -130,6 +166,13 @@ final class SaveFileHomeView: UIView {
         scrollView.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(worldTapped)))
         scrollView.addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(residentHeld)))
         addSubview(scrollView)
+        timeTint.backgroundColor = timeOfDay.tint?.cgColor
+        timeTint.isHidden = timeOfDay.tint == nil
+        layer.addSublayer(timeTint)
+        weatherView.weather = OverworldSprites.Weather(livesHereWeather: weather)
+        weatherView.pixelScale = pixelScale
+        weatherView.isHidden = weather == .clear
+        addSubview(weatherView)
         zoomButton.accessibilityLabel = "Zoom out"
         zoomButton.addTarget(self, action: #selector(zoomPressed), for: .touchUpInside)
         moveTarget.isUserInteractionEnabled = false
@@ -155,10 +198,18 @@ final class SaveFileHomeView: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         scrollView.frame = bounds
+        weatherView.frame = bounds
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        timeTint.frame = bounds
+        CATransaction.commit()
+        weatherView.groundTop = bounds.height * Self.fireflyBandTop
+        weatherView.groundBottom = bounds.height * Self.fireflyBandBottom
         guard bounds.width > 0 else { return }
         let worldWidth = calculateWorldWidth()
         world.bounds = CGRect(x: 0, y: 0, width: worldWidth, height: bounds.height)
         groundLayer.frame = world.bounds.insetBy(dx: 0, dy: -bounds.height * worldWidth / bounds.width)
+        layOutEdges()
         zoomButton.isHidden = worldWidth <= bounds.width
         applyZoom()
         guard wanderers.isEmpty else { return }
@@ -288,6 +339,7 @@ final class SaveFileHomeView: UIView {
         case .began:
             guard let wanderer = findWanderer(at: point), !wanderer.isTravelling else { return }
             wanderer.isLifted = true
+            wanderer.greetingUntil = 0
             wanderer.facesLeft = false
             liftOffset = CGPoint(x: wanderer.position.x - point.x, y: wanderer.position.y - point.y)
             liftStart = point
@@ -408,8 +460,18 @@ final class SaveFileHomeView: UIView {
             advancePresence(of: wanderer)
             step(wanderer, by: delta)
         }
+        startGreetings()
+        splashRain()
+        effects.advance(to: clock)
         followTravellers()
         render()
+        animateWeather()
+    }
+
+    fileprivate func animateWeather() {
+        guard !weatherView.isHidden else { return }
+        weatherView.elapsed = clock
+        weatherView.setNeedsDisplay()
     }
 
     fileprivate func advancePresence(of wanderer: Wanderer) {
@@ -456,16 +518,24 @@ final class SaveFileHomeView: UIView {
                 finishTravel(of: wanderer)
                 return
             }
-            wanderer.pauseUntil = clock + Double.random(in: Motion.shortestPause...Motion.longestPause, using: &generator)
-            wanderer.target = makeNextSpot(from: wanderer.position, for: wanderer.sheet)
+            let pauseFactor = timeOfDay == .night ? Motion.nightPauseFactor : 1
+            wanderer.pauseUntil = clock + Double.random(in: Motion.shortestPause...Motion.longestPause, using: &generator) * pauseFactor
+            chooseNextSpot(for: wanderer)
             return
         }
-        let speed = wanderer.isTravelling ? Motion.travelSpeed : Motion.walkSpeed
+        let speed = wanderer.isTravelling ? Motion.travelSpeed : Motion.walkSpeed * calculateWeatherPace(of: wanderer)
         let travel = min(speed * pixelScale * CGFloat(delta), distance)
         wanderer.position = CGPoint(x: wanderer.position.x + offset.x / distance * travel, y: wanderer.position.y + offset.y / distance * travel)
         if abs(offset.x) > 0.5 {
             wanderer.facesLeft = offset.x < 0
         }
+    }
+
+    fileprivate func calculateWeatherPace(of wanderer: Wanderer) -> CGFloat {
+        if weather == .rain && wanderer.traits?.isWaterType == true {
+            return Motion.rainyWaterTypeSpeedup
+        }
+        return weather.slowsWalking ? Motion.weatherSlowdown : 1
     }
 
     fileprivate func render() {
@@ -482,16 +552,20 @@ final class SaveFileHomeView: UIView {
             renderBall(of: wanderer)
             renderSparkle(of: wanderer, spriteSize: size)
             let isWalking = wanderer.presence == .out && !wanderer.isLifted && clock >= wanderer.pauseUntil && wanderer.position != wanderer.target
+            let isGreeting = wanderer.presence == .out && wanderer.isGreeting(at: clock)
             let frame: Int
             if isWalking {
                 frame = wanderer.sheet.stepFrames[Int(clock / Motion.stepDuration) % wanderer.sheet.stepFrames.count]
+            }
+            else if isGreeting, let sideFrame = wanderer.sheet.stepFrames.first {
+                frame = sideFrame
             }
             else {
                 let idle = wanderer.sheet.idleFrames.isEmpty ? [wanderer.sheet.forwardFrame] : wanderer.sheet.idleFrames
                 frame = idle[Int(clock / Motion.idleDuration) % idle.count]
             }
             wanderer.layer.contentsRect = wanderer.sheet.makeContentsRect(ofFrame: frame)
-            wanderer.layer.transform = CATransform3DMakeScale(isWalking && wanderer.facesLeft ? -growth : growth, growth, 1)
+            wanderer.layer.transform = CATransform3DMakeScale((isWalking || isGreeting) && wanderer.facesLeft ? -growth : growth, growth, 1)
         }
         CATransaction.commit()
     }
@@ -539,9 +613,19 @@ final class SaveFileHomeView: UIView {
 
     // MARK: Ground
 
+    fileprivate func layOutEdges() {
+        guard world.bounds.size != edgesLaidOutFor else { return }
+        edgesLaidOutFor = world.bounds.size
+        edgeLayers.forEach { $0.removeFromSuperlayer() }
+        edgeLayers = groundArt.makeEdgeLayers(width: world.bounds.width, height: world.bounds.height, pixelScale: pixelScale)
+        edgeLayers.forEach(world.layer.addSublayer)
+    }
+
     fileprivate func findWalkableArea(for sheet: OverworldSheet) -> CGRect {
         let size = calculateSpriteSize(of: sheet)
-        return CGRect(x: size.width / 2, y: size.height, width: max(world.bounds.width - size.width, 1), height: max(world.bounds.height - size.height, 1))
+        let top = max(size.height, (groundArt.topBandInPixels + Self.edgeClearanceInPixels) * pixelScale)
+        let bottom = world.bounds.height - (groundArt.bottomBandInPixels + Self.edgeClearanceInPixels) * pixelScale
+        return CGRect(x: size.width / 2, y: top, width: max(world.bounds.width - size.width, 1), height: max(bottom - top, 1))
     }
 
     fileprivate func calculateWorldWidth() -> CGFloat {
@@ -564,22 +648,64 @@ final class SaveFileHomeView: UIView {
         return CGPoint(x: CGFloat.random(in: area.minX...area.maxX, using: &generator), y: CGFloat.random(in: area.minY...area.maxY, using: &generator))
     }
 
-    fileprivate func makeNextSpot(from position: CGPoint, for sheet: OverworldSheet) -> CGPoint {
-        let reach = Motion.longestWalk * pixelScale
+    fileprivate func makeNextSpot(from position: CGPoint, for sheet: OverworldSheet, reachFactor: CGFloat = 1) -> CGPoint {
+        let reach = Motion.longestWalk * pixelScale * reachFactor
         let x = position.x + CGFloat.random(in: -reach...reach, using: &generator)
         let y = position.y + CGFloat.random(in: -reach / 2...reach / 2, using: &generator)
         return clampToWalkableArea(CGPoint(x: x, y: y), for: sheet)
     }
-}
 
-fileprivate extension UIImage {
-    func scaled(by factor: CGFloat) -> UIImage {
-        let format = UIGraphicsImageRendererFormat.default()
-        format.scale = scale
-        let target = CGSize(width: size.width * factor, height: size.height * factor)
-        return UIGraphicsImageRenderer(size: target, format: format).image { context in
-            context.cgContext.interpolationQuality = .none
-            draw(in: CGRect(origin: .zero, size: target))
+    // MARK: Life
+
+    fileprivate func chooseNextSpot(for wanderer: Wanderer) {
+        let reachFactor = weather == .rain && wanderer.traits?.isWaterType == true ? Motion.rainyWaterTypeReach : 1
+        var spot = makeNextSpot(from: wanderer.position, for: wanderer.sheet, reachFactor: reachFactor)
+        if timeOfDay == .night {
+            let huddle = CGPoint(x: scrollView.contentOffset.x + bounds.width / 2, y: findWalkableArea(for: wanderer.sheet).midY)
+            spot = CGPoint(x: spot.x + (huddle.x - spot.x) * Motion.nightHuddlePull, y: spot.y + (huddle.y - spot.y) * Motion.nightHuddlePull)
+        }
+        wanderer.target = clampToWalkableArea(spot, for: wanderer.sheet)
+    }
+
+    fileprivate func splashRain() {
+        guard weather == .rain, clock >= nextRainSplashAt, let sheet = residents.first?.sheet else { return }
+        nextRainSplashAt = clock + Double.random(in: Motion.shortestRainSplashGap...Motion.longestRainSplashGap, using: &generator)
+        let area = findWalkableArea(for: sheet)
+        let left = max(scrollView.contentOffset.x, 0)
+        let x = CGFloat.random(in: left...max(left + bounds.width, left + 1), using: &generator)
+        effects.addSplash(at: CGPoint(x: x, y: CGFloat.random(in: area.minY...area.maxY, using: &generator)), now: clock)
+    }
+
+    fileprivate func startGreetings() {
+        let ready = wanderers.filter { $0.presence == .out && !$0.isLifted && !$0.isTravelling && !$0.isGreeting(at: clock) && clock >= $0.nextGreetingAt }
+        guard ready.count >= 2 else { return }
+        let reach = Motion.greetingReachInPixels * pixelScale
+        let rowSlack = Motion.greetingRowSlackInPixels * pixelScale
+        for (index, first) in ready.enumerated() {
+            for second in ready[(index + 1)...] where abs(first.position.x - second.position.x) < reach && abs(first.position.y - second.position.y) < rowSlack {
+                greet(first, second)
+                return
+            }
         }
     }
+
+    fileprivate func greet(_ first: Wanderer, _ second: Wanderer) {
+        let until = clock + Motion.greetingDuration
+        for (wanderer, other) in [(first, second), (second, first)] {
+            wanderer.target = wanderer.position
+            wanderer.pauseUntil = until
+            wanderer.greetingUntil = until
+            wanderer.facesLeft = other.position.x < wanderer.position.x
+            wanderer.nextGreetingAt = until + Double.random(in: Motion.shortestGreetingGap...Motion.longestGreetingGap, using: &generator)
+        }
+        let isFamily = first.traits != nil && first.traits?.evolutionLineRoot == second.traits?.evolutionLineRoot
+        effects.addEmote(isFamily ? .heart : .note, at: findEmoteSpot(above: [first, second]), now: clock)
+    }
+
+    fileprivate func findEmoteSpot(above group: [Wanderer]) -> CGPoint {
+        let x = group.map { $0.position.x }.reduce(0, +) / CGFloat(max(group.count, 1))
+        let top = group.map { $0.position.y - calculateSpriteSize(of: $0.sheet).height }.min() ?? 0
+        return CGPoint(x: x, y: max(top - Motion.emoteGapInPixels * pixelScale, Motion.emoteGapInPixels * pixelScale))
+    }
+
 }

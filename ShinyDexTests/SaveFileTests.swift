@@ -77,6 +77,52 @@ final class SaveFileTests: XCTestCase {
         XCTAssertEqual(collection.saveFileCount, 3)
     }
 
+    func test_livesHereGroundAndWeather_startOnClearPlains_areSavedPerSaveFile_andSurviveEditing() {
+        let platinum = createSaveFile(.Platinum)
+        let emerald = createSaveFile(.Emerald)
+        let setGround = SetLivesHereGroundHandler(saveFileRepository: saveFiles)
+
+        XCTAssertEqual(getDetails(platinum)?.ground, .plains)
+        XCTAssertEqual(getDetails(platinum)?.weather, .auto)
+        XCTAssertEqual(getDetails(platinum)?.timeOfDay, .auto)
+
+        setGround.handle(SetLivesHereGroundCommand(saveFileId: platinum, ground: .snow))
+        setGround.handle(SetLivesHereGroundCommand(saveFileId: emerald, ground: .volcanicAsh))
+        SetLivesHereWeatherHandler(saveFileRepository: saveFiles).handle(SetLivesHereWeatherCommand(saveFileId: platinum, weather: .snow))
+        SetLivesHereTimeOfDayHandler(saveFileRepository: saveFiles).handle(SetLivesHereTimeOfDayCommand(saveFileId: platinum, timeOfDay: .night))
+        var stored = saveFiles.getAll().first { $0.id == platinum.rawValue }!
+        stored.setMilestone("coal-badge", isCompleted: true, on: now)
+        saveFiles.save(stored)
+        UpdateSaveFileHandler(saveFileRepository: saveFiles).handle(UpdateSaveFileCommand(saveFileId: platinum, fields: SaveFileFields(label: "Living dex")))
+
+        XCTAssertEqual(getDetails(platinum)?.ground, .snow)
+        XCTAssertEqual(getDetails(emerald)?.ground, .volcanicAsh)
+        XCTAssertEqual(getDetails(platinum)?.weather, .snow)
+        XCTAssertEqual(getDetails(emerald)?.weather, .auto)
+        XCTAssertEqual(getDetails(platinum)?.timeOfDay, .night)
+        XCTAssertEqual(saveFiles.getAll().first { $0.id == platinum.rawValue }?.completedMilestoneIds, ["coal-badge"])
+    }
+
+    func test_details_describeEachResidentsEvolutionLineAndWaterTyping() {
+        let platinum = createSaveFile(.Platinum)
+        let ivysaur = logCatch(1)
+        let charmander = logCatch(3)
+        setOrigin(ivysaur, platinum)
+        setOrigin(charmander, platinum)
+        let water = CatchProfile(catchRate: 45, types: ["water"], weightInHectograms: 85)
+        let grass = CatchProfile(catchRate: 45, types: ["grass", "poison"], weightInHectograms: 130)
+        let catchData = PokemonCatchData(profilesByNumber: [1: SpeciesCatchProfiles(standard: grass, profilesByFormId: [:]),
+                                                           3: SpeciesCatchProfiles(standard: water, profilesByFormId: [:])])
+
+        let details = GetSaveFileDetailsHandler(saveFileRepository: saveFiles, catchPlacementRepository: placements, catchRepository: catches,
+                                                pokemonRepository: pokemon, journeyRepository: journeys,
+                                                evolutions: Evolutions(evolvesFrom: [-1, 0, 1, -1]), catchData: catchData)
+            .handle(GetSaveFileDetailsQuery(saveFileId: platinum))
+
+        XCTAssertEqual(details?.residentTraits[ivysaur], LivesHereResidentTraits(evolutionLineRoot: 0, isWaterType: false))
+        XCTAssertEqual(details?.residentTraits[charmander], LivesHereResidentTraits(evolutionLineRoot: 3, isWaterType: true))
+    }
+
     func test_favourites_comeFirst_inTheCollectionAndWhenPickingAFile_andSurviveEditing() {
         let emerald = createSaveFile(.Emerald)
         let platinum = createSaveFile(.Platinum, SaveFileFields(label: "Shiny file"))

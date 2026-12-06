@@ -29,6 +29,10 @@
 		36A2DE4E07ED8AB32F8D6BA1 /* HuntingScope.swift in Sources */ = {isa = PBXBuildFile; fileRef = A09C1328883C3F944A253D22 /* HuntingScope.swift */; };
 		BB1BFF89134C44910181451A /* CatchSaveFileRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45F4D58BFF7515C39612DF43 /* CatchSaveFileRules.swift */; };
 		6E0C11D8B18C9E8E340E4CE8 /* SaveFileHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 523C6D17B893B7FED87917AD /* SaveFileHomeView.swift */; };
+		5CC680E2BF894FE745BF0F19 /* LivesHereLifeArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73DA4A70DC2FE811A5A44900 /* LivesHereLifeArt.swift */; };
+		216AA55DC8773CCF433E1140 /* LivesHereEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0B4BDDAE1B53D02B780C97F /* LivesHereEffects.swift */; };
+		9DBEA6B2FD12789C1C86F824 /* PreviewChoicePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = E268D7DD6AA6F61CDBDA99E7 /* PreviewChoicePicker.swift */; };
+		FBCB8E6CB459DA42CF2FA7AB /* LivesHereGroundArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = E50927F92F501428AEBD314E /* LivesHereGroundArt.swift */; };
 		39014600585257B9B4F8883C /* SaveFileFormTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA9DDAE481D5B2E2708CB2E4 /* SaveFileFormTVC.swift */; };
 		BBEB7C8774B8F84F8D2A7ABF /* SaveFileTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E44ECA8AA2B4B1EEFC62F01 /* SaveFileTVC.swift */; };
 		43BDAC8E70ADC68860F6F79A /* SaveFileProgressTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66C7C4E3B6FB945E91FC49F2 /* SaveFileProgressTVC.swift */; };
@@ -36,6 +40,7 @@
 		7071A9C4600D0CA6D04B6956 /* SaveFile+Display.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16ECDE89E3BBB64E304D7711 /* SaveFile+Display.swift */; };
 		84F7CFBB2AC98340B7086FF2 /* SaveFileProgress+Display.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3D107A91E5637527E4A98E3 /* SaveFileProgress+Display.swift */; };
 		E4AB32BE3750365DC61B2548 /* SaveFileTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DA2907F5177EA6B523D248E /* SaveFileTests.swift */; };
+		DC7FFB88EA55820E07F0EA13 /* LivesHereSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52F9F5131BD7EA6B37E26ED0 /* LivesHereSettingsTests.swift */; };
 		49C29F0D22EF46CD8151F9D4 /* TransferRulesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C607262FB8540B09821929B /* TransferRulesTests.swift */; };
 		46BA49F9288CD9C116653A20 /* SaveFileProgressTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D557BA98FFFA51E93826C573 /* SaveFileProgressTests.swift */; };
 		701D4EEB28DCE068C2B3A220 /* CoreDataSaveFileRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63E4CF3F06531A4F2753F2F2 /* CoreDataSaveFileRepository.swift */; };
@@ -46,6 +51,9 @@
 		E430DA93494BB3C2AD610258 /* DeleteSaveFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6AE6CD839EA0E39DCB34285 /* DeleteSaveFile.swift */; };
 		2C97DCBBE481DF87DD1637F9 /* UpdateSaveFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B7FB4396D24DEB1A6EB26CC /* UpdateSaveFile.swift */; };
 		30700000000000000000B001 /* SetSaveFileFavourite.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30700000000000000000F001 /* SetSaveFileFavourite.swift */; };
+		D7F54F62A931AFB54D66F078 /* SetLivesHereGround.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0F8304BE1FDCAE69F10E897 /* SetLivesHereGround.swift */; };
+		C9F3C8AF3C476B1F456F8848 /* SetLivesHereWeather.swift in Sources */ = {isa = PBXBuildFile; fileRef = E373340FAEEE637764343159 /* SetLivesHereWeather.swift */; };
+		5A245D8702F2DE4D160C6CE7 /* SetLivesHereSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09772FFE3883C7BA821B1414 /* SetLivesHereSettings.swift */; };
 		579712C4FCCD1B8F5B451EF3 /* SetSaveFileMilestone.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9655565347917DD1B94392A /* SetSaveFileMilestone.swift */; };
 		7567911987F786DB984BA03F /* CreateSaveFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA2F7D3EBBED458E9931597C /* CreateSaveFile.swift */; };
 		CD11504270757AF3F052CDB2 /* GetSaveFileDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = 349597F167C9F6008C6635BF /* GetSaveFileDetails.swift */; };
@@ -57,6 +65,9 @@
 		6EA4F252A3494F6CBC268288 /* TransferRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 484A3A1349844EA8BEC2E8F4 /* TransferRules.swift */; };
 		CD916AB630CEA6B84726D054 /* Milestones.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81AE222B42459A20C4411CD2 /* Milestones.swift */; };
 		787CA767B9B25E739EDE1CBC /* SaveFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = D26445955F493653BC48EDC8 /* SaveFile.swift */; };
+		0BEC01E3CED815D7A45F20ED /* LivesHereGround.swift in Sources */ = {isa = PBXBuildFile; fileRef = 985032F899DACC06D7FEC99A /* LivesHereGround.swift */; };
+		8560D2C2EB2AA624633A3E76 /* LivesHereWeather.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE58A98C21480BE3F1B235DA /* LivesHereWeather.swift */; };
+		5DA251E3A525161463FEC9EC /* LivesHereTimeOfDay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99532042E0CBEC044E2236B4 /* LivesHereTimeOfDay.swift */; };
 		B29900000000000000A10002 /* PreferredCatchBall.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29900000000000000A10001 /* PreferredCatchBall.swift */; };
 		B29800000000000000B10002 /* PlaybackHeartsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29800000000000000B10001 /* PlaybackHeartsView.swift */; };
 		5EC677CADF8BF984B8C1E702 /* EvolutionSceneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC677CADF8BF984B8C1E701 /* EvolutionSceneView.swift */; };
@@ -614,6 +625,10 @@
 		A09C1328883C3F944A253D22 /* HuntingScope.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HuntingScope.swift; sourceTree = "<group>"; };
 		45F4D58BFF7515C39612DF43 /* CatchSaveFileRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatchSaveFileRules.swift; sourceTree = "<group>"; };
 		523C6D17B893B7FED87917AD /* SaveFileHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveFileHomeView.swift; sourceTree = "<group>"; };
+		73DA4A70DC2FE811A5A44900 /* LivesHereLifeArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LivesHereLifeArt.swift; sourceTree = "<group>"; };
+		B0B4BDDAE1B53D02B780C97F /* LivesHereEffects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LivesHereEffects.swift; sourceTree = "<group>"; };
+		E268D7DD6AA6F61CDBDA99E7 /* PreviewChoicePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewChoicePicker.swift; sourceTree = "<group>"; };
+		E50927F92F501428AEBD314E /* LivesHereGroundArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LivesHereGroundArt.swift; sourceTree = "<group>"; };
 		EA9DDAE481D5B2E2708CB2E4 /* SaveFileFormTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveFileFormTVC.swift; sourceTree = "<group>"; };
 		8E44ECA8AA2B4B1EEFC62F01 /* SaveFileTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveFileTVC.swift; sourceTree = "<group>"; };
 		66C7C4E3B6FB945E91FC49F2 /* SaveFileProgressTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveFileProgressTVC.swift; sourceTree = "<group>"; };
@@ -621,6 +636,7 @@
 		16ECDE89E3BBB64E304D7711 /* SaveFile+Display.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SaveFile+Display.swift"; sourceTree = "<group>"; };
 		D3D107A91E5637527E4A98E3 /* SaveFileProgress+Display.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SaveFileProgress+Display.swift"; sourceTree = "<group>"; };
 		5DA2907F5177EA6B523D248E /* SaveFileTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveFileTests.swift; sourceTree = "<group>"; };
+		52F9F5131BD7EA6B37E26ED0 /* LivesHereSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LivesHereSettingsTests.swift; sourceTree = "<group>"; };
 		2C607262FB8540B09821929B /* TransferRulesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferRulesTests.swift; sourceTree = "<group>"; };
 		D557BA98FFFA51E93826C573 /* SaveFileProgressTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveFileProgressTests.swift; sourceTree = "<group>"; };
 		63E4CF3F06531A4F2753F2F2 /* CoreDataSaveFileRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreDataSaveFileRepository.swift; sourceTree = "<group>"; };
@@ -631,6 +647,9 @@
 		C6AE6CD839EA0E39DCB34285 /* DeleteSaveFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteSaveFile.swift; sourceTree = "<group>"; };
 		2B7FB4396D24DEB1A6EB26CC /* UpdateSaveFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateSaveFile.swift; sourceTree = "<group>"; };
 		30700000000000000000F001 /* SetSaveFileFavourite.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetSaveFileFavourite.swift; sourceTree = "<group>"; };
+		D0F8304BE1FDCAE69F10E897 /* SetLivesHereGround.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetLivesHereGround.swift; sourceTree = "<group>"; };
+		E373340FAEEE637764343159 /* SetLivesHereWeather.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetLivesHereWeather.swift; sourceTree = "<group>"; };
+		09772FFE3883C7BA821B1414 /* SetLivesHereSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetLivesHereSettings.swift; sourceTree = "<group>"; };
 		E9655565347917DD1B94392A /* SetSaveFileMilestone.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetSaveFileMilestone.swift; sourceTree = "<group>"; };
 		EA2F7D3EBBED458E9931597C /* CreateSaveFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateSaveFile.swift; sourceTree = "<group>"; };
 		349597F167C9F6008C6635BF /* GetSaveFileDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetSaveFileDetails.swift; sourceTree = "<group>"; };
@@ -642,6 +661,9 @@
 		484A3A1349844EA8BEC2E8F4 /* TransferRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferRules.swift; sourceTree = "<group>"; };
 		81AE222B42459A20C4411CD2 /* Milestones.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Milestones.swift; sourceTree = "<group>"; };
 		D26445955F493653BC48EDC8 /* SaveFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveFile.swift; sourceTree = "<group>"; };
+		985032F899DACC06D7FEC99A /* LivesHereGround.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LivesHereGround.swift; sourceTree = "<group>"; };
+		CE58A98C21480BE3F1B235DA /* LivesHereWeather.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LivesHereWeather.swift; sourceTree = "<group>"; };
+		99532042E0CBEC044E2236B4 /* LivesHereTimeOfDay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LivesHereTimeOfDay.swift; sourceTree = "<group>"; };
 		B29900000000000000A10001 /* PreferredCatchBall.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferredCatchBall.swift; sourceTree = "<group>"; };
 		B29800000000000000B10001 /* PlaybackHeartsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackHeartsView.swift; sourceTree = "<group>"; };
 		5EC677CADF8BF984B8C1E701 /* EvolutionSceneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EvolutionSceneView.swift; sourceTree = "<group>"; };
@@ -763,6 +785,7 @@
 		B29200000000000000000022 /* ShinyDex 22.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 22.xcdatamodel"; sourceTree = "<group>"; };
 		B29200000000000000000023 /* ShinyDex 23.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 23.xcdatamodel"; sourceTree = "<group>"; };
 		B29200000000000000000024 /* ShinyDex 24.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 24.xcdatamodel"; sourceTree = "<group>"; };
+		B29200000000000000000025 /* ShinyDex 25.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 25.xcdatamodel"; sourceTree = "<group>"; };
 		B20700000000000000000001 /* ShinyDex 15.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 15.xcdatamodel"; sourceTree = "<group>"; };
 		B20600000000000000000008 /* CatchAbilitiesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatchAbilitiesTests.swift; sourceTree = "<group>"; };
 		B20600000000000000000006 /* abilities.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = abilities.json; sourceTree = "<group>"; };
@@ -1237,6 +1260,10 @@
 			isa = PBXGroup;
 			children = (
 				523C6D17B893B7FED87917AD /* SaveFileHomeView.swift */,
+				73DA4A70DC2FE811A5A44900 /* LivesHereLifeArt.swift */,
+				B0B4BDDAE1B53D02B780C97F /* LivesHereEffects.swift */,
+				E268D7DD6AA6F61CDBDA99E7 /* PreviewChoicePicker.swift */,
+				E50927F92F501428AEBD314E /* LivesHereGroundArt.swift */,
 			);
 			name = Collection;
 			path = Collection;
@@ -1253,6 +1280,9 @@
 				C6AE6CD839EA0E39DCB34285 /* DeleteSaveFile.swift */,
 				2B7FB4396D24DEB1A6EB26CC /* UpdateSaveFile.swift */,
 				30700000000000000000F001 /* SetSaveFileFavourite.swift */,
+				D0F8304BE1FDCAE69F10E897 /* SetLivesHereGround.swift */,
+				E373340FAEEE637764343159 /* SetLivesHereWeather.swift */,
+				09772FFE3883C7BA821B1414 /* SetLivesHereSettings.swift */,
 				E9655565347917DD1B94392A /* SetSaveFileMilestone.swift */,
 				EA2F7D3EBBED458E9931597C /* CreateSaveFile.swift */,
 				349597F167C9F6008C6635BF /* GetSaveFileDetails.swift */,
@@ -1272,6 +1302,9 @@
 				484A3A1349844EA8BEC2E8F4 /* TransferRules.swift */,
 				81AE222B42459A20C4411CD2 /* Milestones.swift */,
 				D26445955F493653BC48EDC8 /* SaveFile.swift */,
+				985032F899DACC06D7FEC99A /* LivesHereGround.swift */,
+				CE58A98C21480BE3F1B235DA /* LivesHereWeather.swift */,
+				99532042E0CBEC044E2236B4 /* LivesHereTimeOfDay.swift */,
 			);
 			name = Collection;
 			path = Collection;
@@ -1827,6 +1860,7 @@
 			children = (
 				CFF984E8026AE2B09CB1C40D /* HuntingScopeTests.swift */,
 				5DA2907F5177EA6B523D248E /* SaveFileTests.swift */,
+				52F9F5131BD7EA6B37E26ED0 /* LivesHereSettingsTests.swift */,
 				2C607262FB8540B09821929B /* TransferRulesTests.swift */,
 				D557BA98FFFA51E93826C573 /* SaveFileProgressTests.swift */,
 				B21200000000000000001A00 /* CatchRateTests.swift */,
@@ -2619,6 +2653,7 @@
 				CC77B8FF7BB25D84E0630439 /* InMemoryRepositories.swift in Sources */,
 				B28400000000000000002802 /* TeamTests.swift in Sources */,
 				E4AB32BE3750365DC61B2548 /* SaveFileTests.swift in Sources */,
+				DC7FFB88EA55820E07F0EA13 /* LivesHereSettingsTests.swift in Sources */,
 				49C29F0D22EF46CD8151F9D4 /* TransferRulesTests.swift in Sources */,
 				46BA49F9288CD9C116653A20 /* SaveFileProgressTests.swift in Sources */,
 				B27800000000000000000502 /* OddsCurveTests.swift in Sources */,
@@ -2708,6 +2743,10 @@
 				B28400000000000000000202 /* Team.swift in Sources */,
 				BB1BFF89134C44910181451A /* CatchSaveFileRules.swift in Sources */,
 				6E0C11D8B18C9E8E340E4CE8 /* SaveFileHomeView.swift in Sources */,
+				5CC680E2BF894FE745BF0F19 /* LivesHereLifeArt.swift in Sources */,
+				216AA55DC8773CCF433E1140 /* LivesHereEffects.swift in Sources */,
+				9DBEA6B2FD12789C1C86F824 /* PreviewChoicePicker.swift in Sources */,
+				FBCB8E6CB459DA42CF2FA7AB /* LivesHereGroundArt.swift in Sources */,
 				39014600585257B9B4F8883C /* SaveFileFormTVC.swift in Sources */,
 				BBEB7C8774B8F84F8D2A7ABF /* SaveFileTVC.swift in Sources */,
 				43BDAC8E70ADC68860F6F79A /* SaveFileProgressTVC.swift in Sources */,
@@ -2726,6 +2765,9 @@
 				E430DA93494BB3C2AD610258 /* DeleteSaveFile.swift in Sources */,
 				2C97DCBBE481DF87DD1637F9 /* UpdateSaveFile.swift in Sources */,
 				30700000000000000000B001 /* SetSaveFileFavourite.swift in Sources */,
+				D7F54F62A931AFB54D66F078 /* SetLivesHereGround.swift in Sources */,
+				C9F3C8AF3C476B1F456F8848 /* SetLivesHereWeather.swift in Sources */,
+				5A245D8702F2DE4D160C6CE7 /* SetLivesHereSettings.swift in Sources */,
 				579712C4FCCD1B8F5B451EF3 /* SetSaveFileMilestone.swift in Sources */,
 				7567911987F786DB984BA03F /* CreateSaveFile.swift in Sources */,
 				CD11504270757AF3F052CDB2 /* GetSaveFileDetails.swift in Sources */,
@@ -2737,6 +2779,9 @@
 				6EA4F252A3494F6CBC268288 /* TransferRules.swift in Sources */,
 				CD916AB630CEA6B84726D054 /* Milestones.swift in Sources */,
 				787CA767B9B25E739EDE1CBC /* SaveFile.swift in Sources */,
+				0BEC01E3CED815D7A45F20ED /* LivesHereGround.swift in Sources */,
+				8560D2C2EB2AA624633A3E76 /* LivesHereWeather.swift in Sources */,
+				5DA251E3A525161463FEC9EC /* LivesHereTimeOfDay.swift in Sources */,
 				B21200000000000000000003 /* BaseStats.swift in Sources */,
 				B20200000000000000000008 /* LocationsTVC.swift in Sources */,
 				B20200000000000000000027 /* TechniquesInfoTVC.swift in Sources */,
@@ -3391,8 +3436,9 @@
 				B29200000000000000000022 /* ShinyDex 22.xcdatamodel */,
 				B29200000000000000000023 /* ShinyDex 23.xcdatamodel */,
 				B29200000000000000000024 /* ShinyDex 24.xcdatamodel */,
+				B29200000000000000000025 /* ShinyDex 25.xcdatamodel */,
 			);
-			currentVersion = B29200000000000000000024 /* ShinyDex 24.xcdatamodel */;
+			currentVersion = B29200000000000000000025 /* ShinyDex 25.xcdatamodel */;
 			path = ShinyDex.xcdatamodeld;
 			sourceTree = "<group>";
 			versionGroupType = wrapper.xcdatamodel;
