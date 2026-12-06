@@ -1,6 +1,13 @@
 import UIKit
 
 final class SaveFileFormTVC: UITableViewController, UITextFieldDelegate {
+    fileprivate enum Section {
+        case details
+        case ground
+        case timeOfDay
+        case weather
+    }
+
     fileprivate enum Row {
         case game
         case label
@@ -15,9 +22,19 @@ final class SaveFileFormTVC: UITableViewController, UITextFieldDelegate {
     fileprivate var game: Games?
     fileprivate var fields: SaveFileFields
     fileprivate let rows: [Row]
+    fileprivate let sections: [Section]
+    fileprivate let initialGround: LivesHereGround?
+    fileprivate var ground: LivesHereGround?
+    fileprivate let initialWeather: LivesHereWeather?
+    fileprivate var weather: LivesHereWeather?
+    fileprivate var weatherPicker: PreviewChoicePicker?
+    fileprivate var timePicker: PreviewChoicePicker?
+    fileprivate let initialTimeOfDay: LivesHereTimeOfDay?
+    fileprivate var timeOfDay: LivesHereTimeOfDay?
     fileprivate lazy var saveButton = UIBarButtonItem(title: "Save", style: .done, target: self, action: #selector(savePressed))
 
-    init(container: AppContainer, editing: SaveFileSummary? = nil, onSave: @escaping (SaveFileID) -> Void) {
+    init(container: AppContainer, editing: SaveFileSummary? = nil, livesHereGround: LivesHereGround? = nil, livesHereWeather: LivesHereWeather? = nil,
+         livesHereTimeOfDay: LivesHereTimeOfDay? = nil, onSave: @escaping (SaveFileID) -> Void) {
         self.container = container
         self.editedSaveFile = editing
         self.onSave = onSave
@@ -25,6 +42,13 @@ final class SaveFileFormTVC: UITableViewController, UITextFieldDelegate {
         fields = SaveFileFields(label: editing.map { $0.label == $0.game.rawValue ? nil : $0.label } ?? nil, trainerName: editing?.trainerName,
                                 trainerId: editing?.trainerId, language: editing?.language)
         rows = (editing == nil ? [.game] : []) + [.label, .trainerName, .trainerId, .language]
+        initialGround = livesHereGround
+        ground = livesHereGround
+        initialWeather = livesHereWeather
+        weather = livesHereWeather
+        initialTimeOfDay = livesHereTimeOfDay
+        timeOfDay = livesHereTimeOfDay
+        sections = [.details] + (livesHereGround == nil ? [] : [.ground]) + (livesHereTimeOfDay == nil ? [] : [.timeOfDay]) + (livesHereWeather == nil ? [] : [.weather])
         super.init(style: .insetGrouped)
     }
 
@@ -50,18 +74,41 @@ final class SaveFileFormTVC: UITableViewController, UITextFieldDelegate {
     // MARK: Table view
 
     override func numberOfSections(in tableView: UITableView) -> Int {
-        return 1
+        return sections.count
     }
 
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        return rows.count
+        switch sections[section] {
+        case .details: return rows.count
+        case .ground, .timeOfDay, .weather: return 1
+        }
+    }
+
+    override func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
+        switch sections[section] {
+        case .details: return nil
+        case .ground: return SectionHeaderView.make(for: tableView, title: "Lives here ground")
+        case .timeOfDay: return SectionHeaderView.make(for: tableView, title: "Lives here time of day")
+        case .weather: return SectionHeaderView.make(for: tableView, title: "Lives here weather")
+        }
     }
 
     override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
-        return "Everything but the game is optional. The trainer details match your trainer card, so you can tell copies of the same game apart."
+        switch sections[section] {
+        case .details: return "Everything but the game is optional. The trainer details match your trainer card, so you can tell copies of the same game apart."
+        case .ground: return "What the shinies living in this save file walk around on."
+        case .timeOfDay: return "Auto follows your phone's clock."
+        case .weather: return "Auto picks weather that suits the ground and time of day."
+        }
     }
 
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        switch sections[indexPath.section] {
+        case .ground: return makePickerCell(makeGroundPicker())
+        case .timeOfDay: return makePickerCell(makeTimePicker())
+        case .weather: return makePickerCell(makeWeatherPicker())
+        case .details: break
+        }
         switch rows[indexPath.row] {
         case .game:
             return makeValueCell(title: "Game", value: game?.displayName ?? "Choose", image: game?.icon)
@@ -91,6 +138,68 @@ final class SaveFileFormTVC: UITableViewController, UITextFieldDelegate {
         return cell
     }
 
+    fileprivate func makeGroundPicker() -> PreviewChoicePicker {
+        let grounds = LivesHereGround.allCases
+        let choices = grounds.map { PreviewChoice(title: $0.title, preview: LivesHereGroundArt.make(for: $0).makePreview(side: PreviewChoicePicker.previewSide, pixelScale: 2)) }
+        let picker = PreviewChoicePicker(choices: choices, selectedIndex: grounds.firstIndex(of: ground ?? .plains) ?? 0)
+        picker.onSelect = { [weak self] index in
+            self?.ground = grounds[index]
+            self?.refreshDependentPreviews()
+        }
+        return picker
+    }
+
+    fileprivate func makeWeatherPicker() -> PreviewChoicePicker {
+        let weathers = LivesHereWeather.allCases
+        let choices = zip(weathers, makeWeatherPreviews()).map { PreviewChoice(title: $0.title, preview: $1) }
+        let picker = PreviewChoicePicker(choices: choices, selectedIndex: weathers.firstIndex(of: weather ?? .auto) ?? 0)
+        picker.onSelect = { [weak self] index in
+            self?.weather = weathers[index]
+        }
+        weatherPicker = picker
+        return picker
+    }
+
+    fileprivate func makeWeatherPreviews() -> [UIImage?] {
+        let time = (timeOfDay ?? .auto).resolveNow()
+        return LivesHereWeather.allCases.map { $0.makePreview(over: ground ?? .plains, at: time, side: PreviewChoicePicker.previewSide, pixelScale: 2) }
+    }
+
+    fileprivate func makeTimePicker() -> PreviewChoicePicker {
+        let times = LivesHereTimeOfDay.allCases
+        let choices = zip(times, makeTimePreviews()).map { PreviewChoice(title: $0.title, preview: $1) }
+        let picker = PreviewChoicePicker(choices: choices, selectedIndex: times.firstIndex(of: timeOfDay ?? .auto) ?? 0)
+        picker.onSelect = { [weak self] index in
+            self?.timeOfDay = times[index]
+            self?.weatherPicker?.updatePreviews(self?.makeWeatherPreviews() ?? [])
+        }
+        timePicker = picker
+        return picker
+    }
+
+    fileprivate func makeTimePreviews() -> [UIImage?] {
+        return LivesHereTimeOfDay.allCases.map { $0.makePreview(over: ground ?? .plains, side: PreviewChoicePicker.previewSide, pixelScale: 2) }
+    }
+
+    fileprivate func refreshDependentPreviews() {
+        timePicker?.updatePreviews(makeTimePreviews())
+        weatherPicker?.updatePreviews(makeWeatherPreviews())
+    }
+
+    fileprivate func makePickerCell(_ picker: PreviewChoicePicker) -> UITableViewCell {
+        let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
+        cell.backgroundColor = Color.surface
+        cell.selectionStyle = .none
+        cell.contentView.addAutoLayoutSubviews(picker)
+        NSLayoutConstraint.activate([
+            picker.topAnchor.constraint(equalTo: cell.contentView.topAnchor, constant: Spacing.medium),
+            picker.leadingAnchor.constraint(equalTo: cell.contentView.layoutMarginsGuide.leadingAnchor),
+            picker.trailingAnchor.constraint(equalTo: cell.contentView.layoutMarginsGuide.trailingAnchor),
+            picker.bottomAnchor.constraint(equalTo: cell.contentView.bottomAnchor, constant: -Spacing.medium)
+        ])
+        return cell
+    }
+
     fileprivate func makeFieldCell(title: String, text: String?, placeholder: String, keyboard: UIKeyboardType, tag: Int) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: FormTextFieldCell.reuseIdentifier) as! FormTextFieldCell
         cell.configure(title: title, text: text, placeholder: placeholder, keyboard: keyboard)
@@ -103,6 +212,7 @@ final class SaveFileFormTVC: UITableViewController, UITextFieldDelegate {
 
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
+        guard sections[indexPath.section] == .details else { return }
         switch rows[indexPath.row] {
         case .game:
             view.endEditing(true)
@@ -172,6 +282,15 @@ final class SaveFileFormTVC: UITableViewController, UITextFieldDelegate {
         view.endEditing(true)
         if let editing = editedSaveFile {
             container.updateSaveFile.handle(UpdateSaveFileCommand(saveFileId: editing.id, fields: fields))
+            if let ground = ground, ground != initialGround {
+                container.setLivesHereGround.handle(SetLivesHereGroundCommand(saveFileId: editing.id, ground: ground))
+            }
+            if let timeOfDay = timeOfDay, timeOfDay != initialTimeOfDay {
+                container.setLivesHereTimeOfDay.handle(SetLivesHereTimeOfDayCommand(saveFileId: editing.id, timeOfDay: timeOfDay))
+            }
+            if let weather = weather, weather != initialWeather {
+                container.setLivesHereWeather.handle(SetLivesHereWeatherCommand(saveFileId: editing.id, weather: weather))
+            }
             dismiss(animated: true) { [onSave] in onSave(editing.id) }
             return
         }

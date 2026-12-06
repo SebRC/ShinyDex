@@ -149,6 +149,10 @@ enum OverworldSprites {
         case leaves
         case rain
         case fireflies
+        case ash
+        case sandstorm
+        case fog
+        case sunshine
 
         var title: String {
             switch self {
@@ -157,6 +161,10 @@ enum OverworldSprites {
             case .leaves: return "Falling Leaves"
             case .rain: return "Rain"
             case .fireflies: return "Fireflies"
+            case .ash: return "Ash"
+            case .sandstorm: return "Sandstorm"
+            case .fog: return "Fog"
+            case .sunshine: return "Sunshine"
             }
         }
     }
@@ -170,6 +178,7 @@ enum OverworldSprites {
         case lakeside
         case bridge
         case beach
+        case desert
         case cave
         case town
         case city
@@ -189,6 +198,7 @@ enum OverworldSprites {
             case .lakeside: return "Lakeside"
             case .bridge: return "Bridge"
             case .beach: return "Beach"
+            case .desert: return "Desert"
             case .cave: return "Cave"
             case .town: return "Town"
             case .city: return "City"
@@ -392,6 +402,18 @@ enum OverworldSprites {
                 art.pathEdgeProps = images(["scenery-beach-grass"])
                 art.belowPath = image("scenery-beach-sand")
                 art.belowPathRows = 2
+            case .desert:
+                let sand = image("scenery-road-dirt")
+                art.backdrop = sand
+                art.backdropRows = 3
+                art.backdropProps = [PixelSprites.cactus, PixelSprites.cactus, PixelSprites.desertRock]
+                art.backdropScatter = [PixelSprites.desertPebbles, PixelSprites.dryTuft]
+                art.backdropScatterChance = 3
+                art.path = sand
+                art.pathEdgeProps = [PixelSprites.smallCactus, PixelSprites.dryTuft]
+                art.belowPath = sand
+                art.belowPathRows = 2
+                art.weather = .sandstorm
             case .cave:
                 art.backdrop = image("scenery-cave-wall")
                 art.backdropRows = 6
@@ -470,9 +492,9 @@ enum OverworldSprites {
 
     static func findSceneries(for game: Games) -> [Scenery] {
         switch findPlayerStyle(of: game) {
-        case "heartgoldsoulsilver": return [.forest, .town, .city, .fall, .snow, .route, .meadow, .lakeside, .bridge, .beach, .cave, .tour, .none]
-        case "diamondpearl", "platinum": return [.snow, .town, .city, .fall, .route, .meadow, .forest, .lakeside, .bridge, .beach, .cave, .tour, .none]
-        case "rubysapphire", "emerald", "fireredleafgreen": return [.forest, .town, .city, .route, .meadow, .lakeside, .bridge, .beach, .cave, .fall, .snow, .tour, .none]
+        case "heartgoldsoulsilver": return [.forest, .town, .city, .fall, .snow, .route, .meadow, .lakeside, .bridge, .beach, .desert, .cave, .tour, .none]
+        case "diamondpearl", "platinum": return [.snow, .town, .city, .fall, .route, .meadow, .forest, .lakeside, .bridge, .beach, .desert, .cave, .tour, .none]
+        case "rubysapphire", "emerald", "fireredleafgreen": return [.forest, .town, .city, .route, .meadow, .lakeside, .bridge, .beach, .desert, .cave, .fall, .snow, .tour, .none]
         default: return []
         }
     }

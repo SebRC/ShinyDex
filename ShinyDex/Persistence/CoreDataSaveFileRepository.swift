@@ -20,6 +20,9 @@ final class CoreDataSaveFileRepository: SaveFileRepository {
                             journeyIds: SaveFile.decodeJourneyIds(entity.value(forKey: "journeyIds") as? String),
                             isFavourite: entity.value(forKey: "isFavourite") as? Bool ?? false,
                             completedMilestones: SaveFile.decodeCompletedMilestones(entity.value(forKey: "completedMilestones") as? String),
+                            ground: (entity.value(forKey: "ground") as? String).flatMap(LivesHereGround.init(rawValue:)) ?? .plains,
+                            weather: (entity.value(forKey: "weather") as? String).flatMap(LivesHereWeather.init(rawValue:)) ?? .auto,
+                            timeOfDay: (entity.value(forKey: "timeOfDay") as? String).flatMap(LivesHereTimeOfDay.init(rawValue:)) ?? .auto,
                             createdDate: entity.value(forKey: "createdDate") as? Date ?? Date(timeIntervalSince1970: 0))
         }
         .sorted { $0.createdDate < $1.createdDate }
@@ -36,6 +39,9 @@ final class CoreDataSaveFileRepository: SaveFileRepository {
         entity.setValue(SaveFile.encodeJourneyIds(saveFile.journeyIds), forKey: "journeyIds")
         entity.setValue(saveFile.isFavourite, forKey: "isFavourite")
         entity.setValue(SaveFile.encodeCompletedMilestones(saveFile.completedMilestones), forKey: "completedMilestones")
+        entity.setValue(saveFile.ground.rawValue, forKey: "ground")
+        entity.setValue(saveFile.weather.rawValue, forKey: "weather")
+        entity.setValue(saveFile.timeOfDay.rawValue, forKey: "timeOfDay")
         entity.setValue(saveFile.createdDate, forKey: "createdDate")
         store.saveContext()
     }

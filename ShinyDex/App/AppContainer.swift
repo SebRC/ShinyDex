@@ -149,10 +149,13 @@ final class AppContainer {
 
     var catchSaveFileRules: CatchSaveFileRules { CatchSaveFileRules(saveFileRepository: saveFileRepository, catchPlacementRepository: catchPlacementRepository) }
     var getGameCollection: GetGameCollectionHandler { GetGameCollectionHandler(saveFileRepository: saveFileRepository, catchPlacementRepository: catchPlacementRepository, catchRepository: catchRepository) }
-    var getSaveFileDetails: GetSaveFileDetailsHandler { GetSaveFileDetailsHandler(saveFileRepository: saveFileRepository, catchPlacementRepository: catchPlacementRepository, catchRepository: catchRepository, pokemonRepository: pokemonRepository, journeyRepository: journeyRepository, forms: forms) }
+    var getSaveFileDetails: GetSaveFileDetailsHandler { GetSaveFileDetailsHandler(saveFileRepository: saveFileRepository, catchPlacementRepository: catchPlacementRepository, catchRepository: catchRepository, pokemonRepository: pokemonRepository, journeyRepository: journeyRepository, forms: forms, evolutions: evolutions, catchData: catchData) }
     var createSaveFile: CreateSaveFileHandler { CreateSaveFileHandler(saveFileRepository: saveFileRepository) }
     var updateSaveFile: UpdateSaveFileHandler { UpdateSaveFileHandler(saveFileRepository: saveFileRepository) }
     var setSaveFileFavourite: SetSaveFileFavouriteHandler { SetSaveFileFavouriteHandler(saveFileRepository: saveFileRepository) }
+    var setLivesHereGround: SetLivesHereGroundHandler { SetLivesHereGroundHandler(saveFileRepository: saveFileRepository) }
+    var setLivesHereWeather: SetLivesHereWeatherHandler { SetLivesHereWeatherHandler(saveFileRepository: saveFileRepository) }
+    var setLivesHereTimeOfDay: SetLivesHereTimeOfDayHandler { SetLivesHereTimeOfDayHandler(saveFileRepository: saveFileRepository) }
     var getSaveFileProgress: GetSaveFileProgressHandler { GetSaveFileProgressHandler(saveFileRepository: saveFileRepository, catalog: milestoneCatalog) }
     var setSaveFileMilestone: SetSaveFileMilestoneHandler { SetSaveFileMilestoneHandler(saveFileRepository: saveFileRepository, catalog: milestoneCatalog) }
     var deleteSaveFile: DeleteSaveFileHandler { DeleteSaveFileHandler(saveFileRepository: saveFileRepository, catchPlacementRepository: catchPlacementRepository) }

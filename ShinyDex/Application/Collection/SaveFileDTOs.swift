@@ -37,6 +37,15 @@ struct SaveFileDetails: Equatable {
     let caughtHere: [CatchSummary]
     let journeys: [LinkedJourney]
     var moveChoices: [CatchID: [SaveFileSummary]] = [:]
+    var ground = LivesHereGround.plains
+    var weather = LivesHereWeather.auto
+    var timeOfDay = LivesHereTimeOfDay.auto
+    var residentTraits: [CatchID: LivesHereResidentTraits] = [:]
+}
+
+struct LivesHereResidentTraits: Equatable {
+    let evolutionLineRoot: Int
+    let isWaterType: Bool
 }
 
 struct CatchWhereabouts: Equatable {

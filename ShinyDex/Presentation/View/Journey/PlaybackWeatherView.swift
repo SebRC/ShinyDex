@@ -1,8 +1,13 @@
 import UIKit
 
 final class PlaybackWeatherView: UIView {
-    fileprivate static let particleCounts: [OverworldSprites.Weather: Int] = [.snow: 70, .leaves: 30, .rain: 90, .fireflies: 26]
+    fileprivate static let particleCounts: [OverworldSprites.Weather: Int] = [.snow: 70, .leaves: 30, .rain: 90, .fireflies: 26, .ash: 60, .sandstorm: 120, .fog: 9, .sunshine: 16]
     fileprivate static let rainTint: CGFloat = 0.18
+    fileprivate static let sandstormTint: CGFloat = 0.16
+    fileprivate static let fogTint: CGFloat = 0.1
+    fileprivate static let fogBankAlpha: CGFloat = 0.14
+    fileprivate static let sunRayCount = 4
+    fileprivate static let sunRayAlpha: CGFloat = 0.13
     fileprivate static let leafColors: [UIColor] = [Color.Orange500, Color.Orange200, Color.danger]
 
     var pixelScale: CGFloat = 1
@@ -42,9 +47,20 @@ final class PlaybackWeatherView: UIView {
         let time = CGFloat(elapsed)
         let pixel = max(pixelScale.rounded(), 1)
         let count = PlaybackWeatherView.particleCounts[weather] ?? 0
-        if weather == .rain {
+        switch weather {
+        case .rain:
             Color.background.withAlphaComponent(PlaybackWeatherView.rainTint).setFill()
             context.fill(bounds)
+        case .sandstorm:
+            Color.Orange300.withAlphaComponent(PlaybackWeatherView.sandstormTint).setFill()
+            context.fill(bounds)
+        case .fog:
+            Color.textPrimary.withAlphaComponent(PlaybackWeatherView.fogTint).setFill()
+            context.fill(bounds)
+        case .sunshine:
+            drawSunRays(at: time, pixel: pixel, in: context)
+        default:
+            break
         }
         for index in 0..<count {
             let seedX = CGFloat((index &* 2654435761) & 0xFFFF) / 65535
@@ -80,9 +96,54 @@ final class PlaybackWeatherView: UIView {
                 context.fill(CGRect(x: snap(x, pixel) - pixel, y: snap(y, pixel) - pixel, width: pixel * 4, height: pixel * 4))
                 Color.Orange200.withAlphaComponent(glow).setFill()
                 context.fill(CGRect(x: snap(x, pixel), y: snap(y, pixel), width: pixel * 2, height: pixel * 2))
+            case .ash:
+                let y = wrap(seedY * bounds.height + time * pixel * (7 + 5 * seedSpeed), bounds.height)
+                let x = wrap(seedX * bounds.width + sin(time * 0.9 + seedY * 9) * pixel * 6 - time * pixel * 4, bounds.width)
+                (seedSpeed > 0.5 ? Color.Grey400 : Color.Grey600).withAlphaComponent(0.9).setFill()
+                context.fill(CGRect(x: snap(x, pixel), y: snap(y, pixel), width: pixel * (seedSpeed > 0.8 ? 2 : 1), height: pixel))
+            case .sandstorm:
+                let x = wrap(seedX * bounds.width + time * pixel * (110 + 60 * seedSpeed), bounds.width)
+                let y = wrap(seedY * bounds.height + sin(time * 2 + seedX * 7) * pixel * 3 + time * pixel * 6, bounds.height)
+                let length = pixel * (2 + (seedSpeed * 5).rounded())
+                (index % 3 == 0 ? Color.Orange600.withAlphaComponent(0.5) : Color.Orange300.withAlphaComponent(0.8)).setFill()
+                context.fill(CGRect(x: snap(x, pixel), y: snap(y, pixel), width: length, height: pixel))
+            case .fog:
+                let width = bounds.width * (0.5 + 0.4 * seedSpeed)
+                let height = pixel * (6 + 6 * seedSpeed)
+                let x = wrap(seedX * (bounds.width + width) + time * pixel * (3 + 3 * seedSpeed), bounds.width + width) - width
+                let y = snap(seedY * bounds.height, pixel)
+                Color.textPrimary.withAlphaComponent(PlaybackWeatherView.fogBankAlpha).setFill()
+                context.fill(CGRect(x: snap(x, pixel), y: y, width: snap(width, pixel), height: snap(height, pixel)))
+                context.fill(CGRect(x: snap(x + width * 0.15, pixel), y: y - pixel * 2, width: snap(width * 0.7, pixel), height: pixel * 2))
+            case .sunshine:
+                let twinkle = max(sin(time * (2 + seedSpeed * 2) + seedX * 31), 0)
+                guard twinkle > 0.6 else { continue }
+                let x = seedX * bounds.width
+                let y = seedY * bounds.height
+                Color.Grey100.withAlphaComponent(twinkle).setFill()
+                context.fill(CGRect(x: snap(x, pixel) - pixel, y: snap(y, pixel), width: pixel * 3, height: pixel))
+                context.fill(CGRect(x: snap(x, pixel), y: snap(y, pixel) - pixel, width: pixel, height: pixel * 3))
             case .clear:
                 break
             }
+        }
+    }
+
+    fileprivate func drawSunRays(at time: CGFloat, pixel: CGFloat, in context: CGContext) {
+        let rayWidth = bounds.width / CGFloat(PlaybackWeatherView.sunRayCount * 2)
+        for ray in 0..<PlaybackWeatherView.sunRayCount {
+            let pulse = 0.6 + 0.4 * sin(time * 0.8 + CGFloat(ray) * 1.7)
+            let top = CGFloat(ray) * rayWidth * 2.3 + rayWidth * 0.4
+            let slant = bounds.height * 0.6
+            let path = CGMutablePath()
+            path.move(to: CGPoint(x: top, y: 0))
+            path.addLine(to: CGPoint(x: top + rayWidth, y: 0))
+            path.addLine(to: CGPoint(x: top + rayWidth - slant, y: bounds.height))
+            path.addLine(to: CGPoint(x: top - slant, y: bounds.height))
+            path.closeSubpath()
+            context.addPath(path)
+            Color.Grey100.withAlphaComponent(PlaybackWeatherView.sunRayAlpha * pulse).setFill()
+            context.fillPath()
         }
     }
 

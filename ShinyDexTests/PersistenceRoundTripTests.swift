@@ -503,6 +503,9 @@ final class PersistenceRoundTripTests: XCTestCase {
         CoreDataSaveFileRepository(managedContext: store.context).save(saveFile)
         saveFile.label = "Living dex"
         saveFile.isFavourite = true
+        saveFile.ground = .snow
+        saveFile.weather = .rain
+        saveFile.timeOfDay = .night
         saveFile.setMilestone("zephyr-badge", isCompleted: true, on: created)
         saveFile.setMilestone("champion", isCompleted: true, on: created.addingTimeInterval(3600))
         CoreDataSaveFileRepository(managedContext: store.context).save(saveFile)

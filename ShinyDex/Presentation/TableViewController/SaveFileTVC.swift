@@ -93,7 +93,8 @@ final class SaveFileTVC: UITableViewController {
         let residents = summary.game.hasOverworldSprites ? details.living.compactMap(makeResident) : []
         home = nil
         if !residents.isEmpty {
-            let home = SaveFileHomeView(residents: residents, arrivingId: arrivingCatchId)
+            let scene = LivesHereScene(ground: details.ground, weather: details.weather, timeOfDay: details.timeOfDay)
+            let home = SaveFileHomeView(residents: residents, scene: scene, arrivingId: arrivingCatchId)
             home.heightAnchor.constraint(equalToConstant: SaveFileHomeView.height).isActive = true
             home.onMove = { [weak self] catchId in
                 self?.showMoveChoices(for: catchId)
@@ -120,7 +121,8 @@ final class SaveFileTVC: UITableViewController {
 
     fileprivate func makeResident(from caught: CatchSummary) -> SaveFileHomeView.Resident? {
         guard let sheet = OverworldSprites.makeCompanionSheet(number: caught.number, formId: caught.formId, gender: caught.gender) else { return nil }
-        return SaveFileHomeView.Resident(id: caught.id, sheet: sheet, ball: CatchPlaybackView.makeBallImage(named: caught.caughtBall))
+        return SaveFileHomeView.Resident(id: caught.id, sheet: sheet, ball: CatchPlaybackView.makeBallImage(named: caught.caughtBall),
+                                         traits: details.residentTraits[caught.id])
     }
 
     // MARK: Moving
@@ -307,7 +309,10 @@ final class SaveFileTVC: UITableViewController {
     }
 
     @objc fileprivate func editPressed() {
-        let form = SaveFileFormTVC(container: container, editing: details.summary) { [weak self] _ in
+        let form = SaveFileFormTVC(container: container, editing: details.summary,
+                                   livesHereGround: details.summary.game.hasOverworldSprites ? details.ground : nil,
+                                   livesHereWeather: details.summary.game.hasOverworldSprites ? details.weather : nil,
+                                   livesHereTimeOfDay: details.summary.game.hasOverworldSprites ? details.timeOfDay : nil) { [weak self] _ in
             self?.reload()
         }
         present(form.wrapInSheet(), animated: true)
