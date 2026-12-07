@@ -19,7 +19,8 @@ final class BackupPersistenceTests: XCTestCase {
     }
 
     private func makeContainer() -> AppContainer {
-        return AppContainer(coreDataStack: store.stack, resourceLoader: StubResourceLoader(), keyValueStore: InMemoryKeyValueStore(), locationLinkProvider: SerebiiLocationLinkProvider(), backupFolder: InMemoryBackupFolder())
+        return AppContainer(coreDataStack: store.stack, resourceLoader: StubResourceLoader(), keyValueStore: InMemoryKeyValueStore(), locationLinkProvider: SerebiiLocationLinkProvider(), backupFolder: InMemoryBackupFolder(),
+                            saveSyncLinkFolder: InMemorySaveSyncLinkFolder(), appliedRoundEventsRepository: InMemoryAppliedRoundEventsRepository(), linkConnectionStatus: StubLinkConnectionStatus())
     }
 
     private func logCatch(_ number: Int, ball: String, in container: AppContainer) -> Catch {

@@ -5,6 +5,9 @@ final class AppContainer {
     let resourceLoader: ResourceLoader
     let keyValueStore: KeyValueStore
     let backupFolder: BackupFolder
+    let saveSyncLinkFolder: SaveSyncLinkFolder
+    let linkConnectionStatus: LinkConnectionStatus
+    let storeChangeObserver: StoreChangeObserver
     let gameAvailability: GameAvailability
     lazy var pokemonLocations = PokemonLocationsLoader.load(from: resourceLoader)
     lazy var safariZoneEncounters = SafariZoneEncountersLoader.load(from: resourceLoader)
@@ -36,10 +39,16 @@ final class AppContainer {
     let catchPlacementRepository: CatchPlacementRepository
     let dailyEncountersRepository: DailyEncountersRepository
     let backupRepository: BackupRepository
+    let appliedRoundEventsRepository: AppliedRoundEventsRepository
 
-    init(coreDataStack: CoreDataStack, resourceLoader: ResourceLoader, keyValueStore: KeyValueStore, locationLinkProvider: LocationLinkProvider, backupFolder: BackupFolder) {
+    init(coreDataStack: CoreDataStack, resourceLoader: ResourceLoader, keyValueStore: KeyValueStore, locationLinkProvider: LocationLinkProvider, backupFolder: BackupFolder,
+         saveSyncLinkFolder: SaveSyncLinkFolder, appliedRoundEventsRepository: AppliedRoundEventsRepository, linkConnectionStatus: LinkConnectionStatus) {
         self.coreDataStack = coreDataStack
         self.backupFolder = backupFolder
+        self.saveSyncLinkFolder = saveSyncLinkFolder
+        self.appliedRoundEventsRepository = appliedRoundEventsRepository
+        self.linkConnectionStatus = linkConnectionStatus
+        storeChangeObserver = CoreDataStoreChangeObserver(context: coreDataStack.viewContext)
         self.resourceLoader = resourceLoader
         self.keyValueStore = keyValueStore
         self.locationLinkProvider = locationLinkProvider
@@ -250,13 +259,22 @@ final class AppContainer {
     var turnOffAutomaticBackups: TurnOffAutomaticBackupsHandler { TurnOffAutomaticBackupsHandler(backupFolder: backupFolder, keyValueStore: keyValueStore) }
     var restoreBackup: RestoreBackupHandler { RestoreBackupHandler(backupRepository: backupRepository, pokemonRepository: pokemonRepository) }
 
+    // MARK: SaveSync link
+
+    var applyHuntRounds: ApplyHuntRoundsHandler { ApplyHuntRoundsHandler(huntRepository: huntRepository, appliedRoundEventsRepository: appliedRoundEventsRepository, changeEncounters: changeEncounters, keyValueStore: keyValueStore) }
+    var getLinkHunts: GetLinkHuntsHandler { GetLinkHuntsHandler(huntRepository: huntRepository, pokemonRepository: pokemonRepository, appliedRoundEventsRepository: appliedRoundEventsRepository) }
+    var respondToLinkMessage: RespondToLinkMessageHandler { RespondToLinkMessageHandler(applyHuntRounds: applyHuntRounds, getLinkHunts: getLinkHunts) }
+    var receiveFolderRounds: ReceiveFolderRoundsHandler { ReceiveFolderRoundsHandler(linkFolder: saveSyncLinkFolder, applyHuntRounds: applyHuntRounds) }
+    var publishLinkHunts: PublishLinkHuntsHandler { PublishLinkHuntsHandler(linkFolder: saveSyncLinkFolder) }
+    var getSaveSyncLinkStatus: GetSaveSyncLinkStatusHandler { GetSaveSyncLinkStatusHandler(connectionStatus: linkConnectionStatus, backupFolder: backupFolder, keyValueStore: keyValueStore) }
+
     // MARK: Menu and startup
 
     var getOnThisDay: GetOnThisDayHandler { GetOnThisDayHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, forms: forms) }
     var getMenuSummary: GetMenuSummaryHandler { GetMenuSummaryHandler(getHunts: getHunts, getJourneys: getJourneys, getBingoBoards: getBingoBoards, catchRepository: scopedCatchRepository) }
     var prepareData: PrepareDataHandler { PrepareDataHandler(pokemonRepository: pokemonRepository, catchRepository: catchRepository, moveRepository: moveRepository, resourceLoader: resourceLoader, keyValueStore: keyValueStore, evolutions: evolutions) }
 
-    static func makeLive() -> AppContainer {
+    static func makeLive(linkServer: SaveSyncLinkServer) -> AppContainer {
         let coreDataStack: CoreDataStack
         do {
             coreDataStack = try CoreDataStack()
@@ -265,11 +283,15 @@ final class AppContainer {
             // Failing loudly keeps the user's store untouched; recovering by recreating it would lose their data.
             fatalError("Could not load the persistent store: \(error), \(error.userInfo)")
         }
+        let backupFolder = BookmarkedBackupFolder()
         return AppContainer(
             coreDataStack: coreDataStack,
             resourceLoader: BundleResourceLoader(),
             keyValueStore: UserDefaultsStore(),
             locationLinkProvider: SerebiiLocationLinkProvider(),
-            backupFolder: BookmarkedBackupFolder())
+            backupFolder: backupFolder,
+            saveSyncLinkFolder: BookmarkedSaveSyncLinkFolder(backupFolder: backupFolder),
+            appliedRoundEventsRepository: JSONFileAppliedRoundEventsRepository.makeDefault(),
+            linkConnectionStatus: linkServer)
     }
 }

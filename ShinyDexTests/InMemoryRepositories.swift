@@ -374,3 +374,42 @@ final class InMemoryCatchPlacementRepository: CatchPlacementRepository {
         stored.removeAll { $0.id == id }
     }
 }
+
+final class InMemoryAppliedRoundEventsRepository: AppliedRoundEventsRepository {
+    private(set) var stored = AppliedRoundEvents()
+
+    func get() -> AppliedRoundEvents {
+        return stored
+    }
+
+    func save(_ events: AppliedRoundEvents) {
+        stored = events
+    }
+}
+
+final class InMemorySaveSyncLinkFolder: SaveSyncLinkFolder {
+    private(set) var files = [String: Data]()
+    var isAvailable = true
+
+    func listFileNames() throws -> [String] {
+        return Array(files.keys)
+    }
+
+    func readFile(named fileName: String) throws -> Data {
+        guard let data = files[fileName] else { throw BackupFolderError.unreachable }
+        return data
+    }
+
+    func deleteFile(named fileName: String) throws {
+        files[fileName] = nil
+    }
+
+    func write(_ data: Data, toFileNamed fileName: String) throws {
+        files[fileName] = data
+    }
+}
+
+final class StubLinkConnectionStatus: LinkConnectionStatus {
+    var isListening = false
+    var connectedDeviceCount = 0
+}

@@ -56,7 +56,7 @@ final class BookmarkedBackupFolder: BackupFolder {
         }
     }
 
-    private func accessFolder<Result>(_ body: (URL) throws -> Result) throws -> Result {
+    func accessFolder<Result>(_ body: (URL) throws -> Result) throws -> Result {
         guard let bookmark = userDefaults.data(forKey: BookmarkedBackupFolder.bookmarkKey) else { throw BackupFolderError.notChosen }
         var isStale = false
         let folder = try URL(resolvingBookmarkData: bookmark, options: [], relativeTo: nil, bookmarkDataIsStale: &isStale)
@@ -71,7 +71,7 @@ final class BookmarkedBackupFolder: BackupFolder {
         return try body(folder)
     }
 
-    private func coordinate(_ url: URL, options: NSFileCoordinator.WritingOptions, _ body: (URL) throws -> Void) throws {
+    func coordinate(_ url: URL, options: NSFileCoordinator.WritingOptions, _ body: (URL) throws -> Void) throws {
         var coordinationError: NSError?
         var bodyError: Error?
         NSFileCoordinator().coordinate(writingItemAt: url, options: options, error: &coordinationError) { coordinatedURL in

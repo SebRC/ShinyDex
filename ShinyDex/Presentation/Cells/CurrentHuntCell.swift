@@ -12,6 +12,10 @@ class CurrentHuntCell: UITableViewCell {
     fileprivate let encountersCaption = UILabel(style: .footnote, color: Color.textTertiary)
     let minusButton = UIButton.makeCounterButton(symbolName: "minus.circle.fill", role: .secondary, pointSize: 32)
     let plusButton = UIButton.makeCounterButton(symbolName: "plus.circle.fill", role: .primary, pointSize: 44)
+    fileprivate var shownPokemonNumber: Int?
+    fileprivate lazy var encounterCount = CountingNumber { [weak self] encounters in
+        self?.showEncounters(encounters)
+    }
 
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
@@ -64,17 +68,29 @@ class CurrentHuntCell: UITableViewCell {
         fatalError("init(coder:) has not been implemented")
     }
 
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        shownPokemonNumber = nil
+        encounterCount.reset()
+    }
+
     func configure(pokemon: HuntMember) {
+        let isSamePokemon = shownPokemonNumber == pokemon.number
+        shownPokemonNumber = pokemon.number
         sprite.image = PokemonSprites.makeImage(pokemonName: pokemon.name)
         nameLabel.text = pokemon.name
-        encountersLabel.text = pokemon.encounters.grouped
-        encountersCaption.text = pokemon.encounters == 1 ? "encounter" : "encounters"
+        encounterCount.show(pokemon.encounters, counting: isSamePokemon)
         minusButton.isEnabled = pokemon.encounters > 0
         plusButton.accessibilityLabel = pokemon.increment == 1
             ? "Add an encounter for \(pokemon.name)"
             : "Add \(pokemon.increment) encounters for \(pokemon.name)"
         minusButton.accessibilityLabel = "Remove an encounter for \(pokemon.name)"
         encountersLabel.accessibilityLabel = "\(pokemon.encounters) encounters"
+    }
+
+    fileprivate func showEncounters(_ encounters: Int) {
+        encountersLabel.text = encounters.grouped
+        encountersCaption.text = encounters == 1 ? "encounter" : "encounters"
     }
 
     @objc fileprivate func decrementPressed() {
