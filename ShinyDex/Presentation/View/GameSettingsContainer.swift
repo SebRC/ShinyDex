@@ -259,7 +259,7 @@ class GameSettingsContainer: UIView {
 
     func setExplanationLabelText() {
         explanationLabel.text = pokemonName.map { "Changes here apply to \($0) straight away. Apply to Other Pokémon gives every Pokémon, or every Pokémon from one region, the same game and hunt settings." }
-            ?? "These settings don't change any Pokémon on their own. Apply to Other Pokémon gives every Pokémon, or every Pokémon from one region, this game and these hunt settings."
+            ?? "Use Apply to Other Pokémon to give every Pokémon, or every Pokémon from one region, this game and these hunt settings."
     }
 
     func updateUI(updatedSettings: HuntSettings) {

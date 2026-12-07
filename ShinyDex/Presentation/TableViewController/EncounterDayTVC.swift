@@ -59,13 +59,11 @@ class EncounterDayTVC: UITableViewController {
     }
 
     fileprivate func makeFooter(for breakdown: EncounterDayBreakdown) -> String? {
-        let splitSince = breakdown.splitSince.map { EncounterDayTVC.format($0, template: "d MMMM yyyy") }
         if breakdown.pokemon.isEmpty && breakdown.total > 0 {
-            return splitSince.map { "These encounters aren't split by Pokémon. The split by Pokémon started on \($0)." }
-                ?? "These encounters aren't split by Pokémon. Encounters from now on will be."
+            return "These encounters can't be shown per Pokémon."
         }
         if breakdown.unsplitCount > 0 {
-            return "Some encounters were counted before the split by Pokémon started, so they aren't assigned to one."
+            return "Some of these encounters can't be shown per Pokémon."
         }
         return nil
     }

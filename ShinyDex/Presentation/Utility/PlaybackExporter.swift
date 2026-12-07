@@ -14,6 +14,13 @@ final class PlaybackExporter {
         case video
         case gif
 
+        var title: String {
+            switch self {
+            case .video: return "video"
+            case .gif: return "GIF"
+            }
+        }
+
         fileprivate var framesPerSecond: Int32 {
             switch self {
             case .video: return 30

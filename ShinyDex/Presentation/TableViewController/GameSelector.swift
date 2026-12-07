@@ -77,7 +77,7 @@ final class AvailabilityLegendView: UIView {
 		}
 		if showsApproximation {
 			rows.addArrangedSubview(AvailabilityLegendView.makeRow(symbolName: "questionmark.circle.fill", tint: Color.textQuaternary, title: "≈ Approximate",
-																   detail: "The game data is incomplete, so double-check before hunting"))
+																   detail: "Not every way to find it here is known, so double-check before hunting"))
 		}
 		rows.axis = .vertical
 		rows.spacing = Spacing.small
