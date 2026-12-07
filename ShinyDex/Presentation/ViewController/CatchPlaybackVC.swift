@@ -333,7 +333,7 @@ final class CatchPlaybackVC: UIViewController {
     fileprivate func export(_ format: PlaybackExporter.Format) {
         guard exporter == nil, let visible = scene, let recording = makeSceneView() else { return }
         recording.frame = visible.bounds
-        let progressAlert = UIAlertController(title: format == .video ? "Making video" : "Making GIF", message: "0%", preferredStyle: .alert)
+        let progressAlert = UIAlertController(title: "Making \(format.title)", message: "0%", preferredStyle: .alert)
         present(progressAlert, animated: true)
         let exporter = PlaybackExporter(scene: recording, format: format, fileName: playback.caught.pokemonName, onProgress: { progress in
             progressAlert.message = "\(Int((progress * 100).rounded()))%"
@@ -342,7 +342,7 @@ final class CatchPlaybackVC: UIViewController {
             progressAlert.dismiss(animated: true) {
                 guard let self = self else { return }
                 guard let url = url else {
-                    self.presentExportFailure()
+                    self.presentExportFailure(for: format)
                     return
                 }
                 self.presentShareSheet(with: url)
@@ -360,8 +360,8 @@ final class CatchPlaybackVC: UIViewController {
         present(shareSheet, animated: true)
     }
 
-    fileprivate func presentExportFailure() {
-        let alert = UIAlertController(title: "Couldn't make the file", message: "Try again in a moment.", preferredStyle: .alert)
+    fileprivate func presentExportFailure(for format: PlaybackExporter.Format) {
+        let alert = UIAlertController(title: "Couldn't make the \(format.title)", message: "Try again in a moment.", preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "OK", style: .default))
         present(alert, animated: true)
     }

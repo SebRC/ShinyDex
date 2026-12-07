@@ -203,16 +203,7 @@ class StatsVC: UIViewController {
     fileprivate func addStreaks(_ stats: CatchStatistics) {
         let row = makeRow(StatTile(caption: "Current", value: stats.streaks.map { $0.current.grouped } ?? "–"),
                           StatTile(caption: "Longest", value: stats.streaks.map { $0.longest.grouped } ?? "–"))
-        let footnote = stats.streaks.map { "Encounters across all hunts without a shiny, counted since \(StatsVC.formatDay($0.trackedSince))." }
-            ?? "Encounters across all hunts without a shiny, counted from your next encounter on."
-        addSection("Dry streaks", row, footnote: footnote)
-    }
-
-    fileprivate static func formatDay(_ date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.dateStyle = .medium
-        formatter.timeStyle = .none
-        return formatter.string(from: date)
+        addSection("Dry streaks", row, footnote: "Encounters across all hunts without a shiny in between.")
     }
 
     fileprivate func makeRow(_ views: UIView...) -> UIStackView {
@@ -391,7 +382,7 @@ class StatsVC: UIViewController {
             })
         }
         let footnote = stats.genderUsage.isEmpty ? nil
-            : "Species that are always one gender or genderless count as that, even when older catches didn't store it."
+            : "Species that are always one gender or genderless count as that, even when it wasn't logged."
         addSection("Genders", content, footnote: footnote)
     }
 

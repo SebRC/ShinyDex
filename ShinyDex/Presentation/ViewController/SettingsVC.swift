@@ -189,19 +189,19 @@ class SettingsVC: GameSettingsHostVC {
             connection = "Connected to SaveSync"
         }
         else if status.isListening {
-            connection = "Waiting for SaveSync on this network"
+            connection = "Open SaveSync on a Mac on the same Wi-Fi"
         }
         else {
-            connection = "Not available on the local network"
+            connection = "Can't reach SaveSync. Allow Local Network for ShinyDex in the Settings app"
         }
         let lastRound = status.lastRoundDate.map { "Last round \(RelativeDateTimeFormatter().localizedString(for: $0, relativeTo: Date()))" } ?? "No rounds received yet"
-        let folder = status.sharedFolderName.map { "Also checks \u{201C}\($0)\u{201D}" } ?? "Turn on automatic backups to also receive rounds through the backup folder"
+        let folder = status.sharedFolderName == nil ? "Turn on automatic backups to also get rounds counted while ShinyDex is closed" : "Rounds counted while ShinyDex is closed arrive when you open it"
         return "\(connection) · \(lastRound)\n\(folder)"
     }
 
     @objc fileprivate func saveSyncLinkPressed() {
         let alert = UIAlertController(title: "SaveSync link",
-                                      message: "While ShinyDex is open, SaveSync on your Mac can send hunt rounds over the local network. Each round adds every Pokémon's increment in that hunt. Rounds that couldn't be sent are picked up from the automatic backup folder.",
+                                      message: "SaveSync on your Mac counts a round each time you soft reset. Every round adds each Pokémon's encounters per tap in that hunt. Rounds counted while ShinyDex is closed arrive when you open it, as long as automatic backups are on.",
                                       preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "OK", style: .default))
         alert.view.tintColor = Color.accent

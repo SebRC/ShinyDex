@@ -78,7 +78,7 @@ final class OddsCurveVC: UIViewController {
         paceLabel.text = OddsCurveVC.makePaceText(summary.pace)
         footnoteLabel.text = summary.usesChain
             ? "Assumes your chain keeps going unbroken from here, with the odds improving as it grows."
-            : "Each encounter is an independent roll, so the curve shows the share of hunts that would have found the shiny by then."
+            : "Every encounter has the same chance, so the curve shows the share of hunts that would have found the shiny by then."
     }
 
     fileprivate func makeCard(containing content: UIView, insets: UIEdgeInsets) -> UIView {

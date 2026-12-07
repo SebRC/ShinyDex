@@ -27,7 +27,7 @@
 		<string>_shinydex-link._tcp</string>
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>ShinyDex uses your local network to receive hunt rounds from SaveSync on your Mac and send your hunts back.</string>
+	<string>ShinyDex uses your local network so SaveSync on your Mac can count encounters for your hunts.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>ShinyDex saves images you choose to share, like your journey playback, to your photo library.</string>
 	<key>UIApplicationSceneManifest</key>
