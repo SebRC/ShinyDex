@@ -3,7 +3,9 @@ import UIKit
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate
 {
-    lazy var container = AppContainer.makeLive()
+    let saveSyncLinkServer = SaveSyncLinkServer()
+    lazy var container = AppContainer.makeLive(linkServer: saveSyncLinkServer)
+    lazy var saveSyncLink = SaveSyncLinkCoordinator(container: container, server: saveSyncLinkServer)
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         return true

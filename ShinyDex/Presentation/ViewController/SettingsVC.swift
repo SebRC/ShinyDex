@@ -106,6 +106,7 @@ class GameSettingsHostVC: UIViewController {
 class SettingsVC: GameSettingsHostVC {
     fileprivate let backupSettingsView = BackupSettingsView()
     fileprivate let huntingScopeRow = BackupActionRow(title: "Hunting scope", description: "", symbolName: "scope")
+    fileprivate let saveSyncLinkRow = BackupActionRow(title: "SaveSync link", description: "", symbolName: "dot.radiowaves.left.and.right")
     fileprivate var backupFolderPicker: UIDocumentPickerViewController?
 
     init(container: AppContainer) {
@@ -120,8 +121,13 @@ class SettingsVC: GameSettingsHostVC {
         super.viewDidLoad()
         title = "Settings"
         contentStack.insertArrangedSubview(SettingsVC.makeGroupTitle("Hunting scope"), at: 0)
-        contentStack.insertArrangedSubview(makeHuntingScopeCard(), at: 1)
+        contentStack.insertArrangedSubview(SettingsVC.makeCard(with: huntingScopeRow), at: 1)
         contentStack.insertArrangedSubview(SettingsVC.makeGroupTitle("Hunt defaults"), at: 2)
+        huntingScopeRow.addTarget(self, action: #selector(huntingScopePressed), for: .touchUpInside)
+        contentStack.addArrangedSubview(SettingsVC.makeGroupTitle("SaveSync"))
+        contentStack.addArrangedSubview(SettingsVC.makeCard(with: saveSyncLinkRow))
+        saveSyncLinkRow.addTarget(self, action: #selector(saveSyncLinkPressed), for: .touchUpInside)
+        NotificationCenter.default.addObserver(self, selector: #selector(saveSyncLinkChanged), name: .saveSyncLinkStatusChanged, object: nil)
         contentStack.addArrangedSubview(SettingsVC.makeGroupTitle("Backup & data"))
         contentStack.addArrangedSubview(backupSettingsView)
         backupSettingsView.exportRow.addTarget(self, action: #selector(exportPressed), for: .touchUpInside)
@@ -133,14 +139,14 @@ class SettingsVC: GameSettingsHostVC {
         super.viewWillAppear(animated)
         updateAutomaticBackupStatus()
         updateHuntingScopeRow()
+        updateSaveSyncLinkRow()
     }
 
     // MARK: Hunting scope
 
-    fileprivate func makeHuntingScopeCard() -> UIView {
+    fileprivate static func makeCard(with row: BackupActionRow) -> UIView {
         let card = SettingsCard()
-        card.stack.addArrangedSubview(huntingScopeRow)
-        huntingScopeRow.addTarget(self, action: #selector(huntingScopePressed), for: .touchUpInside)
+        card.stack.addArrangedSubview(row)
         let wrapper = UIView()
         wrapper.addAutoLayoutSubviews(card)
         card.pinEdges(to: wrapper, insets: UIEdgeInsets(top: 0, left: 8, bottom: 0, right: 8))
@@ -164,6 +170,42 @@ class SettingsVC: GameSettingsHostVC {
         wrapper.addAutoLayoutSubviews(label)
         label.pinEdges(to: wrapper, insets: UIEdgeInsets(top: Spacing.small, left: Spacing.small, bottom: 0, right: Spacing.small))
         return wrapper
+    }
+
+    // MARK: SaveSync link
+
+    @objc fileprivate func saveSyncLinkChanged() {
+        updateSaveSyncLinkRow()
+    }
+
+    fileprivate func updateSaveSyncLinkRow() {
+        let status = container.getSaveSyncLinkStatus.handle(GetSaveSyncLinkStatusQuery())
+        saveSyncLinkRow.setDescription(SettingsVC.makeSaveSyncLinkDescription(for: status))
+    }
+
+    fileprivate static func makeSaveSyncLinkDescription(for status: SaveSyncLinkStatus) -> String {
+        let connection: String
+        if status.connectedDeviceCount > 0 {
+            connection = "Connected to SaveSync"
+        }
+        else if status.isListening {
+            connection = "Waiting for SaveSync on this network"
+        }
+        else {
+            connection = "Not available on the local network"
+        }
+        let lastRound = status.lastRoundDate.map { "Last round \(RelativeDateTimeFormatter().localizedString(for: $0, relativeTo: Date()))" } ?? "No rounds received yet"
+        let folder = status.sharedFolderName.map { "Also checks \u{201C}\($0)\u{201D}" } ?? "Turn on automatic backups to also receive rounds through the backup folder"
+        return "\(connection) · \(lastRound)\n\(folder)"
+    }
+
+    @objc fileprivate func saveSyncLinkPressed() {
+        let alert = UIAlertController(title: "SaveSync link",
+                                      message: "While ShinyDex is open, SaveSync on your Mac can send hunt rounds over the local network. Each round adds every Pokémon's increment in that hunt. Rounds that couldn't be sent are picked up from the automatic backup folder.",
+                                      preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        alert.view.tintColor = Color.accent
+        present(alert, animated: true)
     }
 
     // MARK: Automatic backups

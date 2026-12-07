@@ -21,6 +21,9 @@ class ShinyTrackerVC: UIViewController {
     fileprivate let probabilityTile = StatTile(caption: "Chance so far")
     fileprivate var addToHuntButton: UIBarButtonItem!
     fileprivate var hasAppeared = false
+    fileprivate lazy var primaryCount = CountingNumber { [weak self] value in
+        self?.encountersValueLabel.text = value.grouped
+    }
 
     fileprivate let container: AppContainer
     fileprivate var pokemon: PokemonDetails
@@ -50,6 +53,12 @@ class ShinyTrackerVC: UIViewController {
         setButtonActions()
         setOddsLabelText()
         setAccessibilityLabels()
+        NotificationCenter.default.addObserver(self, selector: #selector(saveSyncRoundsApplied), name: .saveSyncRoundsApplied, object: nil)
+    }
+
+    @objc fileprivate func saveSyncRoundsApplied() {
+        reloadPokemon()
+        resolveEncounterDetails()
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -295,8 +304,10 @@ class ShinyTrackerVC: UIViewController {
     }
 
     fileprivate func setCounterText(_ counter: HuntCounterText) {
-        encountersCaptionLabel.text = counter.primary.label.uppercased()
-        encountersValueLabel.text = counter.primary.value.grouped
+        let primaryCaption = counter.primary.label.uppercased()
+        let isSameCounter = encountersCaptionLabel.text == primaryCaption
+        encountersCaptionLabel.text = primaryCaption
+        primaryCount.show(counter.primary.value, counting: isSameCounter)
         let phaseText = pokemon.phaseCount == 0 ? nil : "Phase \(pokemon.phaseCount + 1) · \(pokemon.encountersThisPhase.grouped) this phase"
         let details = [counter.secondary.map { "\($0.label): \($0.value.grouped)" }, phaseText].compactMap { $0 }
         encountersDetailLabel.text = details.joined(separator: " · ")

@@ -44,6 +44,11 @@ class HuntsTVC: UIViewController, UITableViewDataSource, UITableViewDelegate {
         createHuntButton.accessibilityLabel = "Create hunt"
         moreButton.accessibilityLabel = "More"
         updateMoreMenu()
+        NotificationCenter.default.addObserver(self, selector: #selector(saveSyncRoundsApplied), name: .saveSyncRoundsApplied, object: nil)
+    }
+
+    @objc fileprivate func saveSyncRoundsApplied() {
+        reloadHuntsCountingVisibleEncounters()
     }
 
     fileprivate static func makeCreateHuntButton() -> UIButton {
@@ -210,9 +215,7 @@ class HuntsTVC: UIViewController, UITableViewDataSource, UITableViewDelegate {
 
     fileprivate func incrementAllInHunt(_ section: Int) {
         let milestones = container.incrementAllInHunt.handle(IncrementAllInHuntCommand(huntId: hunts[section].id))
-        reloadHunts()
-        updateSummary()
-        reloadData(duration: 0.2)
+        reloadHuntsCountingVisibleEncounters()
         MilestoneCelebration.announce(milestones)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
             for milestone in milestones {
@@ -235,9 +238,7 @@ class HuntsTVC: UIViewController, UITableViewDataSource, UITableViewDelegate {
     fileprivate func changeEncounters(at indexPath: IndexPath, _ change: ChangeEncountersCommand.Change) {
         let number = hunts[indexPath.section].members[indexPath.row].number
         let milestone = container.changeEncounters.handle(ChangeEncountersCommand(number: number, change: change))
-        reloadHunts()
-        updateSummary()
-        reloadSectionKeepingHeader(indexPath)
+        reloadHuntsCountingVisibleEncounters()
         if let milestone = milestone {
             MilestoneCelebration.announce([milestone])
             animate(milestone, inSection: indexPath.section)
@@ -329,18 +330,37 @@ class HuntsTVC: UIViewController, UITableViewDataSource, UITableViewDelegate {
         }, completion: nil)
     }
 
-    fileprivate func reloadSectionKeepingHeader(_ indexPath: IndexPath) {
-        UIView.performWithoutAnimation {
-            tableView.reloadRows(at: [indexPath], with: .none)
+    fileprivate func reloadHuntsCountingVisibleEncounters() {
+        let previousRows = makeRowLayout()
+        reloadHunts()
+        updateSummary()
+        guard makeRowLayout() == previousRows else {
+            reloadData(duration: 0.2)
+            return
         }
-        guard let header = tableView.headerView(forSection: indexPath.section) as? HuntHeaderView else { return }
-        header.configure(hunt: hunts[indexPath.section])
-        let fittingHeight = header.systemLayoutSizeFitting(CGSize(width: header.bounds.width, height: UIView.layoutFittingCompressedSize.height),
-                                                           withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel).height
-        if abs(fittingHeight - header.bounds.height) > 1 {
-            UIView.performWithoutAnimation {
-                tableView.performBatchUpdates(nil)
-            }
+        for case let cell as CurrentHuntCell in tableView.visibleCells {
+            guard let indexPath = tableView.indexPath(for: cell) else { continue }
+            cell.configure(pokemon: hunts[indexPath.section].members[indexPath.row])
+        }
+        updateVisibleHeaders()
+    }
+
+    fileprivate func makeRowLayout() -> [[Int]] {
+        return hunts.map { hunt in hunt.isCollapsed ? [] : hunt.members.map(\.number) }
+    }
+
+    fileprivate func updateVisibleHeaders() {
+        var needsHeightUpdate = false
+        for section in hunts.indices {
+            guard let header = tableView.headerView(forSection: section) as? HuntHeaderView else { continue }
+            header.configure(hunt: hunts[section])
+            let fittingHeight = header.systemLayoutSizeFitting(CGSize(width: header.bounds.width, height: UIView.layoutFittingCompressedSize.height),
+                                                               withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel).height
+            needsHeightUpdate = needsHeightUpdate || abs(fittingHeight - header.bounds.height) > 1
+        }
+        guard needsHeightUpdate else { return }
+        UIView.performWithoutAnimation {
+            tableView.performBatchUpdates(nil)
         }
     }
 }

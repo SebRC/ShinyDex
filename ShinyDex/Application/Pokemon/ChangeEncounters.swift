@@ -4,7 +4,16 @@ struct ChangeEncountersCommand {
     enum Change: Equatable {
         case increment
         case decrement
+        case addIncrements(Int)
         case set(Int)
+
+        var countsTowardsMilestones: Bool {
+            switch self {
+            case .increment: return true
+            case .addIncrements(let times): return times > 0
+            case .decrement, .set: return false
+            }
+        }
     }
 
     let number: Int
@@ -41,6 +50,8 @@ final class ChangeEncountersHandler {
         case .decrement:
             guard pokemon.encounters > 0 else { return nil }
             pokemon.encounters -= 1
+        case .addIncrements(let times):
+            pokemon.encounters = max(pokemon.encounters + times * pokemon.increment, 0)
         case .set(let encounters):
             pokemon.encounters = max(encounters, 0)
             if (pokemon.encounters == 0) {
@@ -50,7 +61,7 @@ final class ChangeEncountersHandler {
         pokemon.shinyOdds = odds.getShinyOdds(pokemon: pokemon)
         pokemonRepository.save(pokemon)
         recordInLedger(command.change, for: pokemon.number, from: previousEncounters, to: pokemon.encounters)
-        guard command.change == .increment else { return nil }
+        guard command.change.countsTowardsMilestones else { return nil }
         let milestone = EncounterMilestone.findCrossed(from: previousEncounters, to: pokemon.encounters, shinyOdds: pokemon.shinyOdds,
                                                        countsTowardsOdds: !pokemon.huntConfiguration.usesChain)
         return milestone.map { ReachedMilestone(number: pokemon.number, pokemonName: pokemon.name, milestone: $0) }
@@ -64,7 +75,9 @@ final class ChangeEncountersHandler {
         switch change {
         case .increment, .set:
             countedChange = ledger.count(encounters - previousEncounters)
-        case .decrement:
+        case .addIncrements where encounters > previousEncounters:
+            countedChange = ledger.count(encounters - previousEncounters)
+        case .decrement, .addIncrements:
             let totalAtLatestFind = DryStreaks.findLatestLedgerTotalAtFind(in: catchRepository.getAll()) ?? 0
             countedChange = ledger.uncount(previousEncounters - encounters, keepingAtLeast: totalAtLatestFind)
         }
