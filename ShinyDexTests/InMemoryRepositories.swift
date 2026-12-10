@@ -312,6 +312,27 @@ final class StubResourceLoader: ResourceLoader {
     }
 }
 
+final class InMemoryPhotoRepository: PhotoRepository {
+    private(set) var stored = [Photo]()
+
+    func getAll() -> [Photo] {
+        return stored
+    }
+
+    func save(_ photo: Photo) {
+        if let index = stored.firstIndex(where: { $0.id == photo.id }) {
+            stored[index] = photo
+        }
+        else {
+            stored.append(photo)
+        }
+    }
+
+    func delete(id: UUID) {
+        stored.removeAll { $0.id == id }
+    }
+}
+
 final class InMemoryTeamRepository: TeamRepository {
     private(set) var stored = [Team]()
 

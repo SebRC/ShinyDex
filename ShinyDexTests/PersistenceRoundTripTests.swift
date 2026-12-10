@@ -548,6 +548,22 @@ final class PersistenceRoundTripTests: XCTestCase {
         XCTAssertEqual(CoreDataTeamRepository(managedContext: store.context).getAll(), [])
     }
 
+    func test_photo_survivesSaveRearrangeAndDelete() throws {
+        let taken = Date(timeIntervalSince1970: 1_700_000_000)
+        let members = [PhotoMember(catchId: UUID(), tile: PhotoTile(column: 2, row: 0)), PhotoMember(catchId: UUID(), tile: PhotoTile(column: -1, row: -2))]
+        var photo = Photo(spotId: 19, takenDate: taken, playerTile: PhotoTile(column: 0, row: 0), members: members)
+        CoreDataPhotoRepository(managedContext: store.context).save(photo)
+        photo.playerTile = nil
+        CoreDataPhotoRepository(managedContext: store.context).save(photo)
+
+        try store.reopen()
+        XCTAssertEqual(CoreDataPhotoRepository(managedContext: store.context).getAll(), [Photo(id: photo.id, spotId: 19, takenDate: taken, playerTile: nil, members: members)])
+
+        CoreDataPhotoRepository(managedContext: store.context).delete(id: photo.id)
+        try store.reopen()
+        XCTAssertEqual(CoreDataPhotoRepository(managedContext: store.context).getAll(), [])
+    }
+
     func test_dailyEncounters_surviveSaveAndReload_withOneRowPerDay() throws {
         let repository = CoreDataDailyEncountersRepository(managedContext: store.context)
         let first = EncounterDay(year: 2026, month: 11, day: 20), second = EncounterDay(year: 2026, month: 11, day: 21)

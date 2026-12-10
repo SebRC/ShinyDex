@@ -7,6 +7,27 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B3220000000000000000002E /* photoSpots.json in Resources */ = {isa = PBXBuildFile; fileRef = B3220000000000000000002D /* photoSpots.json */; };
+		B3220000000000000000002C /* PhotoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3220000000000000000002B /* PhotoTests.swift */; };
+		B3220000000000000000002A /* PhotoDetailVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32200000000000000000029 /* PhotoDetailVC.swift */; };
+		B32200000000000000000028 /* PhotoComposerVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32200000000000000000027 /* PhotoComposerVC.swift */; };
+		B32200000000000000000026 /* PhotoPartyPickerTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32200000000000000000025 /* PhotoPartyPickerTVC.swift */; };
+		B32200000000000000000024 /* PhotoSpotPickerTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32200000000000000000023 /* PhotoSpotPickerTVC.swift */; };
+		B32200000000000000000022 /* PhotoAlbumTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32200000000000000000021 /* PhotoAlbumTVC.swift */; };
+		B32200000000000000000020 /* PhotoArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3220000000000000000001F /* PhotoArt.swift */; };
+		B3220000000000000000001E /* CoreDataPhotoRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3220000000000000000001D /* CoreDataPhotoRepository.swift */; };
+		B3220000000000000000001C /* PhotoSpotsLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3220000000000000000001B /* PhotoSpotsLoader.swift */; };
+		B3220000000000000000001A /* PhotoCanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32200000000000000000019 /* PhotoCanvasView.swift */; };
+		B32200000000000000000017 /* DeletePhoto.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32200000000000000000016 /* DeletePhoto.swift */; };
+		B32200000000000000000015 /* RearrangePhoto.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32200000000000000000014 /* RearrangePhoto.swift */; };
+		B32200000000000000000013 /* TakePhoto.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32200000000000000000012 /* TakePhoto.swift */; };
+		B32200000000000000000011 /* GetPhotoCandidates.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32200000000000000000010 /* GetPhotoCandidates.swift */; };
+		B3220000000000000000000F /* GetPhotos.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3220000000000000000000E /* GetPhotos.swift */; };
+		B3220000000000000000000D /* GetPhotoSpots.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3220000000000000000000C /* GetPhotoSpots.swift */; };
+		B3220000000000000000000B /* PhotoDTOs.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3220000000000000000000A /* PhotoDTOs.swift */; };
+		B32200000000000000000008 /* PhotoRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32200000000000000000007 /* PhotoRepository.swift */; };
+		B32200000000000000000006 /* PhotoSpot.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32200000000000000000005 /* PhotoSpot.swift */; };
+		B32200000000000000000004 /* Photo.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32200000000000000000003 /* Photo.swift */; };
 		B31600000000000000000028 /* SaveSyncLinkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B31600000000000000000027 /* SaveSyncLinkTests.swift */; };
 		B319000000000000000000A1 /* PhaseTrackerStatsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B319000000000000000000A2 /* PhaseTrackerStatsTests.swift */; };
 		B316000000000000000000F3 /* CountingNumberTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B316000000000000000000F4 /* CountingNumberTests.swift */; };
@@ -625,6 +646,27 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		B3220000000000000000002D /* photoSpots.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = photoSpots.json; sourceTree = "<group>"; };
+		B3220000000000000000002B /* PhotoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoTests.swift; sourceTree = "<group>"; };
+		B32200000000000000000029 /* PhotoDetailVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoDetailVC.swift; sourceTree = "<group>"; };
+		B32200000000000000000027 /* PhotoComposerVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoComposerVC.swift; sourceTree = "<group>"; };
+		B32200000000000000000025 /* PhotoPartyPickerTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoPartyPickerTVC.swift; sourceTree = "<group>"; };
+		B32200000000000000000023 /* PhotoSpotPickerTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoSpotPickerTVC.swift; sourceTree = "<group>"; };
+		B32200000000000000000021 /* PhotoAlbumTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoAlbumTVC.swift; sourceTree = "<group>"; };
+		B3220000000000000000001F /* PhotoArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoArt.swift; sourceTree = "<group>"; };
+		B3220000000000000000001D /* CoreDataPhotoRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreDataPhotoRepository.swift; sourceTree = "<group>"; };
+		B3220000000000000000001B /* PhotoSpotsLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoSpotsLoader.swift; sourceTree = "<group>"; };
+		B32200000000000000000019 /* PhotoCanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoCanvasView.swift; sourceTree = "<group>"; };
+		B32200000000000000000016 /* DeletePhoto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeletePhoto.swift; sourceTree = "<group>"; };
+		B32200000000000000000014 /* RearrangePhoto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RearrangePhoto.swift; sourceTree = "<group>"; };
+		B32200000000000000000012 /* TakePhoto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TakePhoto.swift; sourceTree = "<group>"; };
+		B32200000000000000000010 /* GetPhotoCandidates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetPhotoCandidates.swift; sourceTree = "<group>"; };
+		B3220000000000000000000E /* GetPhotos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetPhotos.swift; sourceTree = "<group>"; };
+		B3220000000000000000000C /* GetPhotoSpots.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetPhotoSpots.swift; sourceTree = "<group>"; };
+		B3220000000000000000000A /* PhotoDTOs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoDTOs.swift; sourceTree = "<group>"; };
+		B32200000000000000000007 /* PhotoRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoRepository.swift; sourceTree = "<group>"; };
+		B32200000000000000000005 /* PhotoSpot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoSpot.swift; sourceTree = "<group>"; };
+		B32200000000000000000003 /* Photo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Photo.swift; sourceTree = "<group>"; };
 		B31600000000000000000027 /* SaveSyncLinkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveSyncLinkTests.swift; sourceTree = "<group>"; };
 		B319000000000000000000A2 /* PhaseTrackerStatsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhaseTrackerStatsTests.swift; sourceTree = "<group>"; };
 		B316000000000000000000F4 /* CountingNumberTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountingNumberTests.swift; sourceTree = "<group>"; };
@@ -829,6 +871,7 @@
 		B29200000000000000000023 /* ShinyDex 23.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 23.xcdatamodel"; sourceTree = "<group>"; };
 		B29200000000000000000024 /* ShinyDex 24.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 24.xcdatamodel"; sourceTree = "<group>"; };
 		B29200000000000000000025 /* ShinyDex 25.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 25.xcdatamodel"; sourceTree = "<group>"; };
+		B29200000000000000000026 /* ShinyDex 26.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 26.xcdatamodel"; sourceTree = "<group>"; };
 		B20700000000000000000001 /* ShinyDex 15.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 15.xcdatamodel"; sourceTree = "<group>"; };
 		B20600000000000000000008 /* CatchAbilitiesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatchAbilitiesTests.swift; sourceTree = "<group>"; };
 		B20600000000000000000006 /* abilities.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = abilities.json; sourceTree = "<group>"; };
@@ -1281,6 +1324,38 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		B32200000000000000000018 /* Photos */ = {
+			isa = PBXGroup;
+			children = (
+				B32200000000000000000019 /* PhotoCanvasView.swift */,
+			);
+			path = Photos;
+			sourceTree = "<group>";
+		};
+		B32200000000000000000009 /* Photos */ = {
+			isa = PBXGroup;
+			children = (
+				B32200000000000000000016 /* DeletePhoto.swift */,
+				B32200000000000000000014 /* RearrangePhoto.swift */,
+				B32200000000000000000012 /* TakePhoto.swift */,
+				B32200000000000000000010 /* GetPhotoCandidates.swift */,
+				B3220000000000000000000E /* GetPhotos.swift */,
+				B3220000000000000000000C /* GetPhotoSpots.swift */,
+				B3220000000000000000000A /* PhotoDTOs.swift */,
+			);
+			path = Photos;
+			sourceTree = "<group>";
+		};
+		B32200000000000000000002 /* Photo */ = {
+			isa = PBXGroup;
+			children = (
+				B32200000000000000000007 /* PhotoRepository.swift */,
+				B32200000000000000000005 /* PhotoSpot.swift */,
+				B32200000000000000000003 /* Photo.swift */,
+			);
+			path = Photo;
+			sourceTree = "<group>";
+		};
 		B31600000000000000000006 /* SaveSyncLink */ = {
 			isa = PBXGroup;
 			children = (
@@ -1777,6 +1852,7 @@
 				B21200000000000000001007 /* Achievements */,
 				B21200000000000000000014 /* Battlers */,
 				B28400000000000000000103 /* Teams */,
+				B32200000000000000000009 /* Photos */,
 				B2020000000000000000AAA2 /* Locations */,
 				B17700000000000000000002 /* Progress */,
 				0DD551700000000000000003 /* Odds */,
@@ -1901,6 +1977,7 @@
 				B29800000000000000E10001 /* EvolutionMethodsLoader.swift */,
 				B29500000000000000E10001 /* SafariZoneEncountersLoader.swift */,
 				9398FC3ED209746B704C4F94 /* MilestoneCatalogLoader.swift */,
+				B3220000000000000000001B /* PhotoSpotsLoader.swift */,
 			);
 			name = Infrastructure;
 			path = Infrastructure;
@@ -1998,6 +2075,7 @@
 				43CBE142BBC892A0AFDB3C88 /* PokemonFixture.swift */,
 				DF7F9C9750116E3D791E90FF /* InMemoryRepositories.swift */,
 				B28400000000000000002801 /* TeamTests.swift */,
+				B3220000000000000000002B /* PhotoTests.swift */,
 				B27800000000000000000501 /* OddsCurveTests.swift */,
 				2EE526EB510D8295C3E91B98 /* PokemonHandlerTests.swift */,
 				0C9C370A546E449E3F5222BE /* HuntHandlerTests.swift */,
@@ -2092,6 +2170,7 @@
 				B1B60A000000000000000019 /* Bingo */,
 				CCF9CB8C702F7D88075BC906 /* Stats */,
 				B28400000000000000000104 /* Teams */,
+				B32200000000000000000018 /* Photos */,
 				18261A520B9AF898BB73D38B /* Journey */,
 				5913B7E3D4F0C6B4BEA842CD /* CatchDetail */,
 				96A72990245F12C500AF3F5F /* ButtonStrip.swift */,
@@ -2140,6 +2219,7 @@
 				B18700000000000000000005 /* CoreDataDailyEncountersRepository.swift */,
 				B17700000000000000000013 /* CoreDataYearlyGoalRepository.swift */,
 				B28400000000000000002301 /* CoreDataTeamRepository.swift */,
+				B3220000000000000000001D /* CoreDataPhotoRepository.swift */,
 				B17700000000000000000011 /* CoreDataEncounterLedgerRepository.swift */,
 				BAC0B000000000000000000F /* CoreDataBackupRepository.swift */,
 				B1B60A000000000000000013 /* CoreDataBingoBoardRepository.swift */,
@@ -2202,6 +2282,9 @@
 				B28000000000000000000009 /* PhasesTVC.swift */,
 				B28400000000000000002701 /* TeamMemberPickerTVC.swift */,
 				B28400000000000000002601 /* TeamTVC.swift */,
+				B32200000000000000000025 /* PhotoPartyPickerTVC.swift */,
+				B32200000000000000000023 /* PhotoSpotPickerTVC.swift */,
+				B32200000000000000000021 /* PhotoAlbumTVC.swift */,
 				B28400000000000000002501 /* TeamsTVC.swift */,
 				B27600000000000000000007 /* StatRankingTVC.swift */,
 				B20200000000000000000022 /* LocationsOverviewTVC.swift */,
@@ -2271,6 +2354,7 @@
 				F0A1B2000000000000000101 /* FormPicker.swift */,
 				F0A1B2000000000000000007 /* PokemonSprites.swift */,
 				B26900000000000000000005 /* OverworldSprites.swift */,
+				B3220000000000000000001F /* PhotoArt.swift */,
 				D19809F1653E932226FF52BB /* Alerts.swift */,
 				96FC07E423EF511500459450 /* Extensions.swift */,
 				FE0AFCED1806CF6CC43D659A /* Haptics.swift */,
@@ -2292,6 +2376,7 @@
 				B29500000000000000F10001 /* safariZone.json */,
 				B17600000000000000000007 /* gameAvailability.json */,
 				A1B969C2E6D5362590B76D7C /* milestones.json */,
+				B3220000000000000000002D /* photoSpots.json */,
 				B1860000000000000000000D /* ppPresets.json */,
 				B1260000000000000000000B /* bingoTemplates.json */,
 				F0A1B2000000000000000009 /* forms.json */,
@@ -2317,6 +2402,7 @@
 				B21200000000000000000001 /* Battlers */,
 				B28400000000000000000102 /* Types */,
 				B28400000000000000000101 /* Teams */,
+				B32200000000000000000002 /* Photo */,
 				B2020000000000000000AAA1 /* Location */,
 				B17700000000000000000001 /* Progress */,
 				BAC0B0000000000000000017 /* Backup */,
@@ -2364,6 +2450,8 @@
 				96FC083023EF59AA00459450 /* SettingsVC.swift */,
 				96FC082E23EF59AA00459450 /* ShinyTrackerVC.swift */,
 				B10C0A0000000000000000B2 /* StatsVC.swift */,
+				B32200000000000000000029 /* PhotoDetailVC.swift */,
+				B32200000000000000000027 /* PhotoComposerVC.swift */,
 			);
 			name = ViewController;
 			path = ViewController;
@@ -2606,6 +2694,7 @@
 				B29500000000000000F10002 /* safariZone.json in Resources */,
 				B17600000000000000000008 /* gameAvailability.json in Resources */,
 				2C6C1FDC8E1A87F977FCBC98 /* milestones.json in Resources */,
+				B3220000000000000000002E /* photoSpots.json in Resources */,
 				B1860000000000000000000E /* ppPresets.json in Resources */,
 				B1260000000000000000000C /* bingoTemplates.json in Resources */,
 				F0A1B200000000000000000A /* forms.json in Resources */,
@@ -2734,6 +2823,7 @@
 				78498EAC7E99506E50B6E20F /* PokemonFixture.swift in Sources */,
 				CC77B8FF7BB25D84E0630439 /* InMemoryRepositories.swift in Sources */,
 				B28400000000000000002802 /* TeamTests.swift in Sources */,
+				B3220000000000000000002C /* PhotoTests.swift in Sources */,
 				E4AB32BE3750365DC61B2548 /* SaveFileTests.swift in Sources */,
 				DC7FFB88EA55820E07F0EA13 /* LivesHereSettingsTests.swift in Sources */,
 				49C29F0D22EF46CD8151F9D4 /* TransferRulesTests.swift in Sources */,
@@ -2791,6 +2881,9 @@
 				B2800000000000000000000A /* PhasesTVC.swift in Sources */,
 				B28400000000000000002702 /* TeamMemberPickerTVC.swift in Sources */,
 				B28400000000000000002602 /* TeamTVC.swift in Sources */,
+				B32200000000000000000026 /* PhotoPartyPickerTVC.swift in Sources */,
+				B32200000000000000000024 /* PhotoSpotPickerTVC.swift in Sources */,
+				B32200000000000000000022 /* PhotoAlbumTVC.swift in Sources */,
 				B28400000000000000002502 /* TeamsTVC.swift in Sources */,
 				B27600000000000000000008 /* StatRankingTVC.swift in Sources */,
 				B2120000000000000000001C /* BattlerCell.swift in Sources */,
@@ -2815,6 +2908,7 @@
 				B21200000000000000000007 /* StatCalculator.swift in Sources */,
 				B21200000000000000000005 /* BattleLevel.swift in Sources */,
 				B28400000000000000002002 /* TypeCoverageView.swift in Sources */,
+				B3220000000000000000001A /* PhotoCanvasView.swift in Sources */,
 				B28400000000000000001202 /* GetTeamCandidates.swift in Sources */,
 				B28400000000000000001102 /* GetTeam.swift in Sources */,
 				B28400000000000000001002 /* GetTeams.swift in Sources */,
@@ -2822,10 +2916,20 @@
 				B28400000000000000000802 /* UpdateTeam.swift in Sources */,
 				B28400000000000000000702 /* CreateTeam.swift in Sources */,
 				B28400000000000000000602 /* TeamDTOs.swift in Sources */,
+				B32200000000000000000017 /* DeletePhoto.swift in Sources */,
+				B32200000000000000000015 /* RearrangePhoto.swift in Sources */,
+				B32200000000000000000013 /* TakePhoto.swift in Sources */,
+				B32200000000000000000011 /* GetPhotoCandidates.swift in Sources */,
+				B3220000000000000000000F /* GetPhotos.swift in Sources */,
+				B3220000000000000000000D /* GetPhotoSpots.swift in Sources */,
+				B3220000000000000000000B /* PhotoDTOs.swift in Sources */,
 				B28400000000000000000502 /* PokemonType.swift in Sources */,
 				B28400000000000000000402 /* TeamAnalysis.swift in Sources */,
 				B28400000000000000000302 /* TeamRepository.swift in Sources */,
 				B28400000000000000000202 /* Team.swift in Sources */,
+				B32200000000000000000008 /* PhotoRepository.swift in Sources */,
+				B32200000000000000000006 /* PhotoSpot.swift in Sources */,
+				B32200000000000000000004 /* Photo.swift in Sources */,
 				BB1BFF89134C44910181451A /* CatchSaveFileRules.swift in Sources */,
 				6E0C11D8B18C9E8E340E4CE8 /* SaveFileHomeView.swift in Sources */,
 				5CC680E2BF894FE745BF0F19 /* LivesHereLifeArt.swift in Sources */,
@@ -2937,6 +3041,7 @@
 				B17700000000000000000016 /* GoalProgressCard.swift in Sources */,
 				B17700000000000000000014 /* CoreDataYearlyGoalRepository.swift in Sources */,
 				B28400000000000000002302 /* CoreDataTeamRepository.swift in Sources */,
+				B3220000000000000000001E /* CoreDataPhotoRepository.swift in Sources */,
 				B17700000000000000000012 /* CoreDataEncounterLedgerRepository.swift in Sources */,
 				B17700000000000000000010 /* SetYearlyGoal.swift in Sources */,
 				B1770000000000000000000E /* YearlyGoalProgress.swift in Sources */,
@@ -2960,6 +3065,7 @@
 				F0A1B2000000000000000102 /* FormPicker.swift in Sources */,
 				F0A1B2000000000000000008 /* PokemonSprites.swift in Sources */,
 				B26900000000000000000006 /* OverworldSprites.swift in Sources */,
+				B32200000000000000000020 /* PhotoArt.swift in Sources */,
 				F0A1B2000000000000000006 /* PokemonFormsLoader.swift in Sources */,
 				B20600000000000000000005 /* PokemonAbilitiesLoader.swift in Sources */,
 				B20800000000000000000004 /* PokemonGendersLoader.swift in Sources */,
@@ -3091,6 +3197,8 @@
 				B27800000000000000000402 /* OddsCurveVC.swift in Sources */,
 				B10C0A000000000000005101 /* NaturePickerVC.swift in Sources */,
 				B10C0A0000000000000000B1 /* StatsVC.swift in Sources */,
+				B3220000000000000000002A /* PhotoDetailVC.swift in Sources */,
+				B32200000000000000000028 /* PhotoComposerVC.swift in Sources */,
 				964A0B1023EF5E0400BC87B2 /* PokeballCell.swift in Sources */,
 				624822DF4A039220FAB63383 /* CatchCell.swift in Sources */,
 				9D84AFFFA8C20F5021DD293D /* SaveFileProgressCell.swift in Sources */,
@@ -3248,6 +3356,7 @@
 				B29500000000000000B10002 /* SafariZoneVC.swift in Sources */,
 				B29500000000000000E10002 /* SafariZoneEncountersLoader.swift in Sources */,
 				55F5D47D44ECDEC55ABE4A85 /* MilestoneCatalogLoader.swift in Sources */,
+				B3220000000000000000001C /* PhotoSpotsLoader.swift in Sources */,
 				B29500000000000000A10202 /* UpdateSafariZone.swift in Sources */,
 				B29500000000000000A10102 /* GetSafariZone.swift in Sources */,
 				B29500000000000000A10002 /* SafariZoneDTOs.swift in Sources */,
@@ -3541,8 +3650,9 @@
 				B29200000000000000000023 /* ShinyDex 23.xcdatamodel */,
 				B29200000000000000000024 /* ShinyDex 24.xcdatamodel */,
 				B29200000000000000000025 /* ShinyDex 25.xcdatamodel */,
+				B29200000000000000000026 /* ShinyDex 26.xcdatamodel */,
 			);
-			currentVersion = B29200000000000000000025 /* ShinyDex 25.xcdatamodel */;
+			currentVersion = B29200000000000000000026 /* ShinyDex 26.xcdatamodel */;
 			path = ShinyDex.xcdatamodeld;
 			sourceTree = "<group>";
 			versionGroupType = wrapper.xcdatamodel;

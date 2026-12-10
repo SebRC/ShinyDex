@@ -157,6 +157,24 @@ struct BackupDocument: Codable {
         let createdDate: Date
     }
 
+    struct PhotoTileRecord: Codable {
+        let column: Int
+        let row: Int
+    }
+
+    struct PhotoMemberRecord: Codable {
+        let catchId: UUID
+        let tile: PhotoTileRecord
+    }
+
+    struct PhotoRecord: Codable {
+        let id: UUID
+        let spotId: Int
+        let takenDate: Date
+        let player: PhotoTileRecord?
+        let members: [PhotoMemberRecord]
+    }
+
     private struct FormatHeader: Decodable {
         let formatVersion: Int
     }
@@ -175,6 +193,7 @@ struct BackupDocument: Codable {
     var teams: [TeamRecord]? = nil
     var saveFiles: [SaveFileRecord]? = nil
     var catchPlacements: [CatchPlacementRecord]? = nil
+    var photos: [PhotoRecord]? = nil
 
     func encode() throws -> Data {
         let encoder = JSONEncoder()
@@ -218,7 +237,7 @@ extension BingoBoardSize: Codable {}
 extension BackupDocument {
     init(pokemon: [Pokemon], catches: [Catch], hunts: [Hunt], journeys: [Journey], bingoBoards: [BingoBoard], activeMoves: ActiveMoves?,
          encounterLedger: EncounterLedger?, yearlyGoals: [YearlyGoal], dailyEncounters: [DailyEncounters], teams: [Team] = [], saveFiles: [SaveFile] = [],
-         catchPlacements: [CatchPlacement] = [], createdDate: Date) {
+         catchPlacements: [CatchPlacement] = [], photos: [Photo] = [], createdDate: Date) {
         formatVersion = BackupDocument.currentFormatVersion
         self.createdDate = createdDate
         self.pokemon = pokemon.map {
@@ -253,6 +272,10 @@ extension BackupDocument {
         self.encounterLedger = encounterLedger.map { EncounterLedgerRecord(total: $0.total, trackedSince: $0.trackedSince) }
         self.yearlyGoals = yearlyGoals.map { YearlyGoalRecord(year: $0.year, target: $0.target) }
         self.teams = teams.map { TeamRecord(id: $0.id, name: $0.name, memberIds: $0.memberIds, createdDate: $0.createdDate) }
+        self.photos = photos.map { photo in
+            PhotoRecord(id: photo.id, spotId: photo.spotId, takenDate: photo.takenDate, player: photo.playerTile.map { PhotoTileRecord(column: $0.column, row: $0.row) },
+                        members: photo.members.map { PhotoMemberRecord(catchId: $0.catchId, tile: PhotoTileRecord(column: $0.tile.column, row: $0.tile.row)) })
+        }
         self.saveFiles = saveFiles.map {
             SaveFileRecord(id: $0.id, game: $0.game.rawValue, label: $0.label, trainerName: $0.trainerName, trainerId: $0.trainerId, language: $0.language?.rawValue,
                            journeyIds: $0.journeyIds, createdDate: $0.createdDate, isFavourite: $0.isFavourite,
@@ -344,6 +367,15 @@ extension BackupDocument {
                 CatchPlacement.Kind(rawValue: record.kind).map {
                     CatchPlacement(id: record.id, catchId: record.catchId, saveFileId: record.saveFileId, kind: $0, date: record.date)
                 }
+            }
+        }
+    }
+
+    func makePhotos() -> [Photo]? {
+        return photos.map { records in
+            records.map { record in
+                Photo(id: record.id, spotId: record.spotId, takenDate: record.takenDate, playerTile: record.player.map { PhotoTile(column: $0.column, row: $0.row) },
+                      members: record.members.map { PhotoMember(catchId: $0.catchId, tile: PhotoTile(column: $0.tile.column, row: $0.tile.row)) })
             }
         }
     }

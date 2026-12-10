@@ -18,6 +18,7 @@ final class AppContainer {
     lazy var catchData = PokemonCatchDataLoader.load(from: resourceLoader)
     lazy var moveTyping = MoveTypingLoader.load(from: resourceLoader)
     lazy var milestoneCatalog = MilestoneCatalogLoader.load(from: resourceLoader)
+    lazy var photoSpotCatalog = PhotoSpotsLoader.load(from: resourceLoader)
     let locationLinkProvider: LocationLinkProvider
     let evolutions: Evolutions
     let forms: PokemonForms
@@ -37,6 +38,7 @@ final class AppContainer {
     let teamRepository: TeamRepository
     let saveFileRepository: SaveFileRepository
     let catchPlacementRepository: CatchPlacementRepository
+    let photoRepository: PhotoRepository
     let dailyEncountersRepository: DailyEncountersRepository
     let backupRepository: BackupRepository
     let appliedRoundEventsRepository: AppliedRoundEventsRepository
@@ -72,6 +74,7 @@ final class AppContainer {
         teamRepository = CoreDataTeamRepository(managedContext: context)
         saveFileRepository = CoreDataSaveFileRepository(managedContext: context)
         catchPlacementRepository = CoreDataCatchPlacementRepository(managedContext: context)
+        photoRepository = CoreDataPhotoRepository(managedContext: context)
         dailyEncountersRepository = CoreDataDailyEncountersRepository(managedContext: context)
         backupRepository = CoreDataBackupRepository(managedContext: context)
     }
@@ -180,6 +183,12 @@ final class AppContainer {
     var createTeam: CreateTeamHandler { CreateTeamHandler(teamRepository: teamRepository) }
     var updateTeam: UpdateTeamHandler { UpdateTeamHandler(teamRepository: teamRepository) }
     var deleteTeam: DeleteTeamHandler { DeleteTeamHandler(teamRepository: teamRepository) }
+    var getPhotoSpots: GetPhotoSpotsHandler { GetPhotoSpotsHandler(catalog: photoSpotCatalog) }
+    var getPhotos: GetPhotosHandler { GetPhotosHandler(photoRepository: photoRepository, catchRepository: catchRepository, pokemonRepository: pokemonRepository, catalog: photoSpotCatalog, forms: forms, genders: genders, keyValueStore: keyValueStore) }
+    var getPhotoCandidates: GetPhotoCandidatesHandler { GetPhotoCandidatesHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, forms: forms, genders: genders) }
+    var takePhoto: TakePhotoHandler { TakePhotoHandler(photoRepository: photoRepository, catalog: photoSpotCatalog) }
+    var rearrangePhoto: RearrangePhotoHandler { RearrangePhotoHandler(photoRepository: photoRepository, catalog: photoSpotCatalog) }
+    var deletePhoto: DeletePhotoHandler { DeletePhotoHandler(photoRepository: photoRepository) }
     var rankByStat: RankByStatHandler { RankByStatHandler(catchRepository: scopedCatchRepository, pokemonRepository: pokemonRepository, forms: forms, baseStats: baseStats) }
 
     // MARK: Achievements
@@ -251,7 +260,7 @@ final class AppContainer {
 
     // MARK: Backup
 
-    var exportBackup: ExportBackupHandler { ExportBackupHandler(pokemonRepository: pokemonRepository, catchRepository: catchRepository, huntRepository: huntRepository, journeyRepository: journeyRepository, bingoBoardRepository: bingoBoardRepository, moveRepository: moveRepository, ledgerRepository: encounterLedgerRepository, yearlyGoalRepository: yearlyGoalRepository, dailyEncountersRepository: dailyEncountersRepository, teamRepository: teamRepository, saveFileRepository: saveFileRepository, catchPlacementRepository: catchPlacementRepository) }
+    var exportBackup: ExportBackupHandler { ExportBackupHandler(pokemonRepository: pokemonRepository, catchRepository: catchRepository, huntRepository: huntRepository, journeyRepository: journeyRepository, bingoBoardRepository: bingoBoardRepository, moveRepository: moveRepository, ledgerRepository: encounterLedgerRepository, yearlyGoalRepository: yearlyGoalRepository, dailyEncountersRepository: dailyEncountersRepository, teamRepository: teamRepository, saveFileRepository: saveFileRepository, catchPlacementRepository: catchPlacementRepository, photoRepository: photoRepository) }
     var getBackupSummary: GetBackupSummaryHandler { GetBackupSummaryHandler() }
     var runAutomaticBackup: RunAutomaticBackupHandler { RunAutomaticBackupHandler(exportBackup: exportBackup, backupFolder: backupFolder, keyValueStore: keyValueStore) }
     var getAutomaticBackupStatus: GetAutomaticBackupStatusHandler { GetAutomaticBackupStatusHandler(backupFolder: backupFolder, keyValueStore: keyValueStore) }
