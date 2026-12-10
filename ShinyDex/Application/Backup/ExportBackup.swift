@@ -17,12 +17,13 @@ final class ExportBackupHandler {
     private let teamRepository: TeamRepository
     private let saveFileRepository: SaveFileRepository
     private let catchPlacementRepository: CatchPlacementRepository
+    private let photoRepository: PhotoRepository
     private let makeCurrentDate: () -> Date
 
     init(pokemonRepository: PokemonRepository, catchRepository: CatchRepository, huntRepository: HuntRepository, journeyRepository: JourneyRepository,
          bingoBoardRepository: BingoBoardRepository, moveRepository: MoveRepository, ledgerRepository: EncounterLedgerRepository,
          yearlyGoalRepository: YearlyGoalRepository, dailyEncountersRepository: DailyEncountersRepository, teamRepository: TeamRepository,
-         saveFileRepository: SaveFileRepository, catchPlacementRepository: CatchPlacementRepository, makeCurrentDate: @escaping () -> Date = Date.init) {
+         saveFileRepository: SaveFileRepository, catchPlacementRepository: CatchPlacementRepository, photoRepository: PhotoRepository, makeCurrentDate: @escaping () -> Date = Date.init) {
         self.pokemonRepository = pokemonRepository
         self.catchRepository = catchRepository
         self.huntRepository = huntRepository
@@ -35,6 +36,7 @@ final class ExportBackupHandler {
         self.teamRepository = teamRepository
         self.saveFileRepository = saveFileRepository
         self.catchPlacementRepository = catchPlacementRepository
+        self.photoRepository = photoRepository
         self.makeCurrentDate = makeCurrentDate
     }
 
@@ -53,6 +55,7 @@ final class ExportBackupHandler {
             teams: teamRepository.getAll(),
             saveFiles: saveFileRepository.getAll(),
             catchPlacements: catchPlacementRepository.getAll(),
+            photos: photoRepository.getAll(),
             createdDate: createdDate)
         return BackupFile(fileName: ExportBackupHandler.makeFileName(for: createdDate), data: try document.encode())
     }

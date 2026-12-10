@@ -19,6 +19,7 @@ class MenuTVC: UITableViewController {
         case catchRate
         case safariZone
         case gameCollection
+        case photoAlbum
     }
 
     fileprivate enum MenuSection {
@@ -31,7 +32,7 @@ class MenuTVC: UITableViewController {
 
     fileprivate static let huntsIndex = 10
     fileprivate static let huntSpriteCount = 3
-    fileprivate static let collectionIndices = [11, 13, 18, 14, 15, 21]
+    fileprivate static let collectionIndices = [11, 13, 18, 14, 15, 22, 21]
     fileprivate static let toolIndices = [17, 19, 16, 12, 20]
 
     let textResolver = TextResolver()
@@ -42,6 +43,7 @@ class MenuTVC: UITableViewController {
     fileprivate var onThisDay = [OnThisDayCatch]()
     fileprivate var currentHunt: HuntSummary?
     fileprivate var gameCollection = GameCollection(favourites: [], ownedGames: [])
+    fileprivate var photoCount = 0
     fileprivate var sections = [MenuSection]()
 
     init(container: AppContainer) {
@@ -81,6 +83,7 @@ class MenuTVC: UITableViewController {
         onThisDay = container.getOnThisDay.handle(GetOnThisDayQuery())
         currentHunt = container.getHunts.handle(GetHuntsQuery()).first { !$0.members.isEmpty }
         gameCollection = container.getGameCollection.handle(GetGameCollectionQuery())
+        photoCount = container.getPhotos.handle(GetPhotosQuery()).photos.count
         sections = (onThisDay.isEmpty ? [] : [.onThisDay]) + [.hunting, .pokedex, .collection, .tools]
         tableView.reloadData()
     }
@@ -99,6 +102,7 @@ class MenuTVC: UITableViewController {
         case 19: return .catchRate
         case 20: return .safariZone
         case 21: return .gameCollection
+        case 22: return .photoAlbum
         default: return .pokedex(generation: index)
         }
     }
@@ -253,6 +257,9 @@ class MenuTVC: UITableViewController {
             let games = gameCollection.ownedGames.count == 1 ? "1 game" : "\(gameCollection.ownedGames.count) games"
             let files = gameCollection.saveFileCount == 1 ? "1 save file" : "\(gameCollection.saveFileCount) save files"
             return "\(games) · \(files)"
+        case 22:
+            guard photoCount > 0 else { return "Photos of your party around Johto, Kanto and Sinnoh" }
+            return photoCount == 1 ? "1 photo" : "\(photoCount) photos"
         case 18:
             guard let achievements = achievements else { return "" }
             return "\(achievements.unlockedCount) of \(achievements.achievements.count) unlocked"
@@ -327,6 +334,8 @@ class MenuTVC: UITableViewController {
             viewController = SafariZoneVC(container: container)
         case .gameCollection:
             viewController = GameCollectionTVC(container: container)
+        case .photoAlbum:
+            viewController = PhotoAlbumTVC(container: container)
         }
         navigationController?.pushViewController(viewController, animated: true)
     }
@@ -345,6 +354,7 @@ class MenuTVC: UITableViewController {
         case 19: return "circle.circle.fill"
         case 20: return "binoculars.fill"
         case 21: return "gamecontroller.fill"
+        case 22: return "camera.fill"
         default: return "questionmark"
         }
     }
