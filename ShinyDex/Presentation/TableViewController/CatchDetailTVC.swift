@@ -77,10 +77,13 @@ class CatchDetailTVC: UITableViewController {
         super.viewDidLoad()
         title = caught.isFailed ? "\(caught.pokemonName) (got away)" : caught.pokemonName
         navigationItem.largeTitleDisplayMode = .never
+        let evolutionTreeButton = UIBarButtonItem(image: UIImage(systemName: "point.3.connected.trianglepath.dotted"), style: .plain, target: self, action: #selector(evolutionTreePressed))
+        evolutionTreeButton.accessibilityLabel = "Evolution tree"
+        navigationItem.rightBarButtonItems = [evolutionTreeButton]
         if CatchPlaybackVC.canPlay(caught) {
             let playButton = UIBarButtonItem(image: UIImage(systemName: "play.circle"), style: .plain, target: self, action: #selector(playPressed))
             playButton.accessibilityLabel = "Play catch"
-            navigationItem.rightBarButtonItem = playButton
+            navigationItem.rightBarButtonItems?.insert(playButton, at: 0)
         }
         tableView.backgroundColor = Color.background
         tableView.separatorColor = Color.separator
@@ -105,6 +108,10 @@ class CatchDetailTVC: UITableViewController {
         if (isMovingToParent == false) {
             reloadRows()
         }
+    }
+
+    @objc fileprivate func evolutionTreePressed() {
+        navigationController?.pushViewController(EvolutionTreeVC(container: container, number: caught.number), animated: true)
     }
 
     @objc fileprivate func playPressed() {

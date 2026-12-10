@@ -52,6 +52,10 @@ struct Evolutions {
         return findEarlierStages(of: number).contains(candidate)
     }
 
+    func findDirectEvolutions(of number: Int) -> [Int] {
+        return evolvesFrom.indices.filter { $0 != number && getParent(of: $0) == number }
+    }
+
     func getEvolutionTargets(of number: Int) -> [Int] {
         return getLine(of: number).filter { $0 != number }
     }

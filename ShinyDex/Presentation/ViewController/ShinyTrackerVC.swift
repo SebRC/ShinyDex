@@ -19,7 +19,6 @@ class ShinyTrackerVC: UIViewController {
     fileprivate let caughtRow = UIStackView()
     fileprivate let oddsTile = StatTile(caption: "Shiny odds")
     fileprivate let probabilityTile = StatTile(caption: "Chance so far")
-    fileprivate var addToHuntButton: UIBarButtonItem!
     fileprivate var hasAppeared = false
     fileprivate lazy var primaryCount = CountingNumber { [weak self] value in
         self?.encountersValueLabel.text = value.grouped
@@ -184,15 +183,37 @@ class ShinyTrackerVC: UIViewController {
     }
 
     fileprivate func setUpNavigationItems() {
-        addToHuntButton = UIBarButtonItem(image: UIImage(systemName: "plus.circle"), style: .plain, target: self, action: #selector(addToHuntPressed))
-        addToHuntButton.isEnabled = isAddToHuntButtonEnabled()
-        let catchesButton = UIBarButtonItem(image: UIImage(systemName: "sparkles.rectangle.stack"), style: .plain, target: self, action: #selector(catchesButtonPressed))
-        catchesButton.accessibilityLabel = "Catches"
-        let catchRateButton = UIBarButtonItem(image: UIImage(systemName: "circle.circle"), style: .plain, target: self, action: #selector(catchRatePressed))
-        catchRateButton.accessibilityLabel = "Catch rate"
-        let phasesButton = UIBarButtonItem(image: UIImage(systemName: "arrow.triangle.branch"), style: .plain, target: self, action: #selector(phasesPressed))
-        phasesButton.accessibilityLabel = "Phases"
-        navigationItem.rightBarButtonItems = [addToHuntButton, catchesButton, phasesButton, catchRateButton]
+        let moreMenu = UIMenu(children: [UIDeferredMenuElement.uncached { [weak self] completion in
+            completion(self?.makeMoreActions() ?? [])
+        }])
+        let moreButton = UIBarButtonItem(image: UIImage(systemName: "ellipsis.circle"), menu: moreMenu)
+        moreButton.accessibilityLabel = "More"
+        navigationItem.rightBarButtonItem = moreButton
+    }
+
+    fileprivate func makeMoreActions() -> [UIMenuElement] {
+        let isHunted = !isAddToHuntButtonEnabled()
+        return [
+            UIAction(title: isHunted ? "Already in a hunt" : "Add to hunt", image: UIImage(systemName: "plus.circle"), attributes: isHunted ? .disabled : []) { [weak self] _ in
+                self?.addToHuntPressed()
+            },
+            UIAction(title: "Catches", image: UIImage(systemName: "sparkles.rectangle.stack")) { [weak self] _ in
+                self?.catchesButtonPressed()
+            },
+            UIAction(title: "Phases", image: UIImage(systemName: "arrow.triangle.branch")) { [weak self] _ in
+                self?.phasesPressed()
+            },
+            UIAction(title: "Catch rate", image: UIImage(systemName: "circle.circle")) { [weak self] _ in
+                self?.catchRatePressed()
+            },
+            UIAction(title: "Evolution tree", image: UIImage(systemName: "point.3.connected.trianglepath.dotted")) { [weak self] _ in
+                self?.evolutionTreePressed()
+            }
+        ]
+    }
+
+    fileprivate func evolutionTreePressed() {
+        navigationController?.pushViewController(EvolutionTreeVC(container: container, number: pokemon.number), animated: true)
     }
 
     @objc fileprivate func phasesPressed() {
@@ -218,7 +239,6 @@ class ShinyTrackerVC: UIViewController {
         chainMinusButton.accessibilityLabel = "Shorten the chain by one"
         breakChainButton.accessibilityLabel = "Chain broken"
         breakChainButton.accessibilityHint = "Resets the chain to 0 and keeps your encounters"
-        addToHuntButton.accessibilityLabel = "Add to hunt"
         buttonStrip.updateEncountersButton.accessibilityLabel = "Set encounters"
         buttonStrip.methodButton.accessibilityLabel = "Game and hunt method"
         buttonStrip.pokeballButton.accessibilityLabel = "Log a catch"
@@ -396,7 +416,6 @@ class ShinyTrackerVC: UIViewController {
         let picker = HuntPickerModalVC(container: container, number: pokemon.number, pokemonName: pokemon.name) { [weak self] huntName in
             guard let self = self else { return }
             self.reloadPokemon()
-            self.addToHuntButton.isEnabled = self.isAddToHuntButtonEnabled()
             self.popupHandler.showPopup(text: "\(self.pokemon.name) was added to \(huntName).")
         }
         present(picker.wrapInSheet(), animated: true)

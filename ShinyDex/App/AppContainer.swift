@@ -100,6 +100,7 @@ final class AppContainer {
     var getSafariObjectGuide: GetSafariObjectGuideHandler { GetSafariObjectGuideHandler() }
     var getPokemonLocations: GetPokemonLocationsHandler { GetPokemonLocationsHandler(pokemonRepository: pokemonRepository, locations: pokemonLocations, availability: gameAvailability, evolutions: evolutions) }
     var getLocationsOverview: GetLocationsOverviewHandler { GetLocationsOverviewHandler(pokemonRepository: pokemonRepository, getPokemonLocations: getPokemonLocations, getGameChoices: getGameChoices) }
+    var getEvolutionTree: GetEvolutionTreeHandler { GetEvolutionTreeHandler(pokemonRepository: pokemonRepository, catchRepository: catchRepository, evolutions: evolutions, evolutionMethods: evolutionMethods, availability: gameAvailability, scopeReader: huntingScopeReader) }
     var getGameChoices: GetGameChoicesHandler { GetGameChoicesHandler(availability: gameAvailability, scopeReader: huntingScopeReader) }
     var previewHuntSettings: PreviewHuntSettingsHandler { PreviewHuntSettingsHandler(odds: odds) }
     var saveHuntSettings: SaveHuntSettingsHandler { SaveHuntSettingsHandler(pokemonRepository: pokemonRepository, odds: odds) }
