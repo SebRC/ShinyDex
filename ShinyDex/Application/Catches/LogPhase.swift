@@ -32,7 +32,7 @@ final class LogPhaseHandler {
         guard let hunted = pokemonRepository.get(number: command.huntedNumber), pokemonRepository.get(number: command.foundNumber) != nil else { return }
         let formId = forms.carryOver(command.formId, to: command.foundNumber)
         let ledger = ledgerRepository.get() ?? EncounterLedger(startingOn: makeCurrentDate())
-        let encountersThisPhase = max(hunted.encounters - (hunted.phases.last?.encounters ?? 0), 0)
+        let encountersThisPhase = hunted.encountersThisPhase
         let found: Catch
         switch command.outcome {
         case .caught(let ball):

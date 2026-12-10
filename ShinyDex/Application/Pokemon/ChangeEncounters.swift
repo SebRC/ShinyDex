@@ -62,7 +62,7 @@ final class ChangeEncountersHandler {
         pokemonRepository.save(pokemon)
         recordInLedger(command.change, for: pokemon.number, from: previousEncounters, to: pokemon.encounters)
         guard command.change.countsTowardsMilestones else { return nil }
-        let milestone = EncounterMilestone.findCrossed(from: previousEncounters, to: pokemon.encounters, shinyOdds: pokemon.shinyOdds,
+        let milestone = EncounterMilestone.findCrossed(from: pokemon.countEncountersThisPhase(from: previousEncounters), to: pokemon.encountersThisPhase, shinyOdds: pokemon.shinyOdds,
                                                        countsTowardsOdds: !pokemon.huntConfiguration.usesChain)
         return milestone.map { ReachedMilestone(number: pokemon.number, pokemonName: pokemon.name, milestone: $0) }
     }

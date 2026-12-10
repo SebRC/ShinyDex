@@ -317,11 +317,10 @@ class ShinyTrackerVC: UIViewController {
         let isSameCounter = encountersCaptionLabel.text == primaryCaption
         encountersCaptionLabel.text = primaryCaption
         primaryCount.show(counter.primary.value, counting: isSameCounter)
-        let phaseText = pokemon.phaseCount == 0 ? nil : "Phase \(pokemon.phaseCount + 1) · \(pokemon.encountersThisPhase.grouped) this phase"
-        let details = [counter.secondary.map { "\($0.label): \($0.value.grouped)" }, phaseText].compactMap { $0 }
-        encountersDetailLabel.text = details.joined(separator: " · ")
-        encountersDetailLabel.isHidden = details.isEmpty
-        heroView.accessibilityLabel = (([counter.primary] + [counter.secondary].compactMap { $0 }).map { "\($0.label) \($0.value)" } + [phaseText].compactMap { $0 }).joined(separator: ", ")
+        let detailLines = [counter.secondary, counter.total].compactMap { $0 }
+        encountersDetailLabel.text = detailLines.map { "\($0.label): \($0.value.grouped)" }.joined(separator: " · ")
+        encountersDetailLabel.isHidden = detailLines.isEmpty
+        heroView.accessibilityLabel = ([counter.primary] + detailLines).map { "\($0.label) \($0.value)" }.joined(separator: ", ")
     }
 
     fileprivate func setOddsLabelText() {

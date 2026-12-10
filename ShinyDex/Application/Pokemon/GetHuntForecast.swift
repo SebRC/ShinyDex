@@ -29,7 +29,7 @@ final class GetHuntForecastHandler {
     func handle(_ query: GetHuntForecastQuery) -> HuntForecast? {
         guard let pokemon = pokemonRepository.get(number: query.number), let pace = findPace(of: query.number) else { return nil }
         let configuration = pokemon.huntConfiguration
-        let daysToOdds = configuration.usesChain ? nil : pace.estimateDays(toCover: odds.getShinyOdds(configuration: configuration, chain: 0) - pokemon.encounters)
+        let daysToOdds = configuration.usesChain ? nil : pace.estimateDays(toCover: odds.getShinyOdds(configuration: configuration, chain: 0) - pokemon.encountersThisPhase)
         return HuntForecast(encountersPerDay: pace.encountersPerDay, activeDays: pace.activeDays, daysToOdds: daysToOdds)
     }
 

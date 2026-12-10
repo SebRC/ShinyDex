@@ -6,7 +6,7 @@ final class HuntLuckTextTests: XCTestCase {
         let settings = HuntSettings(game: .Scarlet, generation: 9, huntMethod: .Encounters, isShinyCharmActive: false)
         return PokemonDetails(number: 0, name: "Bulbasaur", encounters: encounters, increment: 1, settings: settings, shinyOdds: shinyOdds,
                               chain: 0, usesChain: usesChain, probability: Double.getProbability(encounters: encounters, odds: shinyOdds),
-                              caughtBall: "none", catchCount: 0, isBeingHunted: true)
+                              caughtBall: "none", catchCount: 0, isBeingHunted: true, phaseCount: 0, encountersThisPhase: encounters)
     }
 
     func test_withoutEncounters_showsNoDetails() {
