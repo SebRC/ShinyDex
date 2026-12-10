@@ -97,7 +97,7 @@ final class JourneyHeaderView: UIView {
         }
         expectedTile.setValue(String(format: "%.1f", expected))
         let difference = Double(tally.shinyCount) - expected
-        let comparison = abs(difference) < 0.05 ? "Right on the odds" : String(format: "%@%.1f vs expected", difference > 0 ? "+" : "−", abs(difference))
+        let comparison = abs(difference) < 0.05 ? "As expected" : String(format: "%@%.1f vs expected", difference > 0 ? "+" : "−", abs(difference))
         let unknown = tally.catchesWithUnknownOdds > 0 ? " · \(tally.catchesWithUnknownOdds) left out" : ""
         expectedTile.setDetail(tally.shinyCount == 0 ? nil : comparison + unknown, isEmphasized: difference > 0)
     }

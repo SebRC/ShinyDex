@@ -24,11 +24,6 @@ struct YearInReviewCards {
         ].compactMap { $0 }
     }
 
-    fileprivate static func makeFollower(of caught: CatchSummary) -> OverworldSheet? {
-        guard !caught.isFailed else { return nil }
-        return OverworldSprites.makeCompanionSheet(number: caught.number, formId: caught.formId, gender: caught.gender)
-    }
-
     fileprivate func makeIntro() -> YearInReviewCardView.Content {
         var details = ["\(review.caughtSpeciesCount.grouped) species caught"]
         if review.failedCount > 0 {
@@ -39,7 +34,7 @@ struct YearInReviewCards {
                                             isPixelArt: false,
                                             headline: review.foundCount.grouped,
                                             title: review.foundCount == 1 ? "shiny found" : "shinies found",
-                                            message: review.foundCount == 0 ? "No shinies yet this year. The next one could be one encounter away." : details.joined(separator: " · "))
+                                            message: review.foundCount == 0 ? "No shinies yet this year." : details.joined(separator: " · "))
     }
 
     fileprivate func makeEncounters() -> YearInReviewCardView.Content? {
@@ -79,7 +74,7 @@ struct YearInReviewCards {
                                             image: UIImage.makeSymbol(goal.isReached ? "trophy.fill" : "flag.fill", pointSize: 64, weight: .semibold),
                                             isPixelArt: false,
                                             headline: "\(goal.foundCount.grouped)/\(goal.target.grouped)",
-                                            title: goal.isReached ? "Goal reached!" : "Goal progress",
+                                            title: goal.isReached ? "Goal reached" : "Goal progress",
                                             message: message)
     }
 
@@ -93,8 +88,7 @@ struct YearInReviewCards {
         }
         details.append("in \(caught.game.displayName)")
         return YearInReviewCardView.Content(eyebrow: title,
-                                            image: caught.spriteImage,
-                                            follower: YearInReviewCards.makeFollower(of: caught),
+                                            image: caught.largeSpriteImage,
                                             headline: caught.speciesTitle,
                                             title: caught.isFailed ? "Got away" : BallGrid.getFullName(of: caught.caughtBall),
                                             message: details.joined(separator: " "))
@@ -102,8 +96,7 @@ struct YearInReviewCards {
 
     fileprivate func makeLuckiestHunt(_ hunt: YearInReview.Hunt) -> YearInReviewCardView.Content {
         return YearInReviewCardView.Content(eyebrow: "Luckiest hunt",
-                                            image: hunt.caught.spriteImage,
-                                            follower: YearInReviewCards.makeFollower(of: hunt.caught),
+                                            image: hunt.caught.largeSpriteImage,
                                             headline: hunt.caught.encounters.grouped,
                                             title: "encounters for \(hunt.caught.speciesTitle)",
                                             message: "Only \(YearInReviewCards.formatPercent(hunt.percentChanceOfFindingSooner)) of hunts at those odds end this quickly.")
@@ -111,17 +104,16 @@ struct YearInReviewCards {
 
     fileprivate func makeUnluckiestHunt(_ hunt: YearInReview.Hunt) -> YearInReviewCardView.Content {
         return YearInReviewCardView.Content(eyebrow: "Toughest hunt",
-                                            image: hunt.caught.spriteImage,
-                                            follower: YearInReviewCards.makeFollower(of: hunt.caught),
+                                            image: hunt.caught.largeSpriteImage,
                                             headline: hunt.caught.encounters.grouped,
                                             title: "encounters for \(hunt.caught.speciesTitle)",
-                                            message: "\(YearInReviewCards.formatPercent(hunt.percentChanceOfFindingSooner)) of hunts at those odds end sooner. You kept going anyway.")
+                                            message: "\(YearInReviewCards.formatPercent(hunt.percentChanceOfFindingSooner)) of hunts at those odds end sooner.")
     }
 
     fileprivate func makeFullOddsLuck() -> YearInReviewCardView.Content? {
         guard let luck = review.fullOddsLuck, luck.expectedShinies > 0 else { return nil }
         let expected = String(format: "%.1f", luck.expectedShinies)
-        let verdict = Double(luck.foundCount) >= luck.expectedShinies ? "Luck was on your side." : "The odds owe you one."
+        let verdict = Double(luck.foundCount) >= luck.expectedShinies ? "More than expected." : "Fewer than expected."
         return YearInReviewCardView.Content(eyebrow: "Full odds luck",
                                             image: UIImage.makeSymbol("dice.fill", pointSize: 64, weight: .semibold),
                                             isPixelArt: false,
@@ -152,7 +144,7 @@ struct YearInReviewCards {
         return YearInReviewCardView.Content(eyebrow: "Favourites",
                                             image: review.favouriteGame.flatMap { $0.key.makeIcon(side: YearInReviewCardView.imageSize) },
                                             headline: "\(review.year)",
-                                            title: "Your go-to picks",
+                                            title: "Most used",
                                             message: nil,
                                             rows: rows)
     }

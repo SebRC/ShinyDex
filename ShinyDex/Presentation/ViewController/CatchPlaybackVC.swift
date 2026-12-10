@@ -257,7 +257,7 @@ final class CatchPlaybackVC: UIViewController {
         let outcome = caught.isFailed ? "Got away after \(encounters)" : "Caught\(caughtAs) in a \(caught.ballName) after \(encounters)"
         let evolution = playback.stages.count > 1 ? ["Evolved into \(caught.pokemonName)"] : []
         let fled = playback.phases.filter { $0.caught.isFailed }.count
-        let phases = (playback.phases.count == 1 ? "1 phase along the way" : "\(playback.phases.count) phases along the way") + (fled > 0 ? ", \(fled) got away" : "")
+        let phases = (playback.phases.count == 1 ? "1 phase before this catch" : "\(playback.phases.count) phases before this catch") + (fled > 0 ? ", \(fled) got away" : "")
         return ([outcome] + evolution + (playback.phases.isEmpty ? [] : [phases])).joined(separator: "\n")
     }
 

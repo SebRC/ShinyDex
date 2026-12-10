@@ -61,7 +61,7 @@ final class CatchReportVC: UIViewController {
         addRow(makeEncountersTile(), makeLuckTile())
         addRow(makeLengthTile(), makeRankTile())
         if !report.phases.isEmpty {
-            addReveal(SectionHeaderLabel(text: report.phases.count == 1 ? "1 phase on the way" : "\(report.phases.count) phases on the way"))
+            addReveal(SectionHeaderLabel(text: report.phases.count == 1 ? "1 phase before this catch" : "\(report.phases.count) phases before this catch"))
             addReveal(makePhasesCard())
         }
         let doneButton = UIButton.make(.primary, title: "Done")
@@ -142,7 +142,7 @@ final class CatchReportVC: UIViewController {
         guard let days = report.daysHunted, let activeDays = report.activeDays else {
             return StatTile(caption: "Hunt length", value: "–", detail: "No daily encounters tracked for it")
         }
-        let detail = activeDays == days ? (days == 1 ? "All in one day" : "Hunted every day") : "Hunted on \(activeDays) of them"
+        let detail = activeDays == days ? (days == 1 ? "Same day" : "Hunted every day") : "Hunted on \(activeDays) of them"
         return StatTile(caption: "Hunt length", value: days == 1 ? "1 day" : "\(days.grouped) days", detail: detail)
     }
 

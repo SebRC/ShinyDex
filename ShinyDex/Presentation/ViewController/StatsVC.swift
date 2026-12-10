@@ -167,7 +167,7 @@ class StatsVC: UIViewController {
 
     fileprivate func addYearInReview(_ stats: CatchStatistics) {
         let year = stats.currentYear
-        let tile = StatTile(caption: "Year in review", value: "Your \(year)", detail: "Your year of hunting, card by card", isValueEmphasized: true) { [weak self] in
+        let tile = StatTile(caption: "Year in review", value: "Your \(year)", detail: "Highlights from this year", isValueEmphasized: true) { [weak self] in
             guard let self = self else { return }
             self.navigationController?.pushViewController(YearInReviewVC(container: self.container), animated: true)
         }

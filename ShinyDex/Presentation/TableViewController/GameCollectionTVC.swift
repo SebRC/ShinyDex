@@ -30,7 +30,7 @@ final class GameCollectionTVC: UITableViewController {
         navigationItem.rightBarButtonItem = addButton
         tableView.backgroundColor = Color.background
         tableView.separatorColor = Color.separator
-        emptyLabel.text = "Add the games you own. Each copy can be its own save file with your trainer name, ID and language, so your shinies can remember which file they came from and where they live now."
+        emptyLabel.text = "Add the games you own. Each copy can be its own save file with your trainer name, ID and language, so each shiny records which file it came from and which one it's in now."
         emptyLabel.textAlignment = .center
     }
 

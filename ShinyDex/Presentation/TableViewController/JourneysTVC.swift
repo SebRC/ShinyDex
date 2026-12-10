@@ -55,7 +55,7 @@ class JourneysTVC: UITableViewController {
         tableView.backgroundView = journeys.isEmpty
             ? EmptyStateView(symbolName: "map.fill",
                              title: "No journeys yet",
-                             message: "Plan a shiny badge quest, a dream team or any other goal, and tick off each Pokémon as you catch it.")
+                             message: "Make a list of shinies to catch, like a badge quest or a dream team, and tick each one off as you catch it.")
             : nil
     }
 

@@ -78,7 +78,7 @@ final class BingoPlaybackVC: UIViewController {
         }
         let recap = luckiestFind.map { find -> String in
             let encounters = find.caught.encounters == 1 ? "1 encounter" : "\(find.caught.encounters.grouped) encounters"
-            return "Luckiest find: \(find.caught.nickname ?? find.caught.speciesTitle) in \(encounters)"
+            return "Luckiest catch: \(find.caught.nickname ?? find.caught.speciesTitle) in \(encounters)"
         }
         return BingoPlaybackView(title: replay.boardName, subtitle: makeSubtitle(), side: replay.size.rawValue, squares: squares, finds: finds, recap: recap)
     }
