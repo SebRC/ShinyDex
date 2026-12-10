@@ -114,11 +114,11 @@ final class JourneyPlaybackVC: UIViewController {
     fileprivate func makeLuckiestLine() -> String? {
         guard let luckiest = playback.luckiestFind, let caught = playback.companions.first(where: { $0.id == luckiest.catchId }) else { return nil }
         let luckierThan = CatchLuckText.formatPercent(100 - luckiest.chanceOfFindingSooner)
-        return "Luckiest find: \(caught.nickname ?? caught.speciesTitle), luckier than \(luckierThan)"
+        return "Luckiest catch: \(caught.nickname ?? caught.speciesTitle), luckier than \(luckierThan)"
     }
 
     fileprivate func makeTallyLine() -> String? {
-        let phases = playback.phaseCount == 0 ? nil : (playback.phaseCount == 1 ? "1 phase along the way" : "\(playback.phaseCount) phases along the way")
+        let phases = playback.phaseCount == 0 ? nil : (playback.phaseCount == 1 ? "1 phase" : "\(playback.phaseCount) phases")
         let average = playback.averageEncounters.map { "\($0.grouped) encounters per shiny" }
         let parts = [phases, average].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")

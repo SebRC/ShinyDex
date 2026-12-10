@@ -20,6 +20,10 @@ extension CatchSummary {
         return PokemonSprites.makeImage(pokemonName: pokemonName, formId: formId)
     }
 
+    var largeSpriteImage: UIImage? {
+        return PokemonSprites.makeLargeImage(pokemonName: pokemonName, formId: formId)
+    }
+
     var spriteAssetName: String {
         return PokemonSprites.makeAssetName(pokemonName: pokemonName, formId: formId)
     }

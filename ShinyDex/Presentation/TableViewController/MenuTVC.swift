@@ -245,9 +245,9 @@ class MenuTVC: UITableViewController {
         case 16:
             return "Chances for any game and method"
         case 17:
-            return "Your best shinies for battle"
+            return "Shinies ranked for battle"
         case 19:
-            return "Your chances with every ball"
+            return "Catch chance for each ball"
         case 21:
             guard !gameCollection.ownedGames.isEmpty else { return "The games you own and their save files" }
             let games = gameCollection.ownedGames.count == 1 ? "1 game" : "\(gameCollection.ownedGames.count) games"
@@ -257,10 +257,10 @@ class MenuTVC: UITableViewController {
             guard let achievements = achievements else { return "" }
             return "\(achievements.unlockedCount) of \(achievements.achievements.count) unlocked"
         case 13:
-            guard let average = summary.averageEncounters else { return "Averages, balls, records and more" }
+            guard let average = summary.averageEncounters else { return "Shows up after your first shiny" }
             return "\(average.grouped) encounters per shiny on average"
         case 14:
-            guard summary.journeyCount > 0 else { return "Badge quests, dream teams and more" }
+            guard summary.journeyCount > 0 else { return "Lists of shinies to catch" }
             let journeyText = summary.journeyCount == 1 ? "1 journey" : "\(summary.journeyCount) journeys"
             return summary.completeJourneyCount == 0 ? journeyText : "\(journeyText) · \(summary.completeJourneyCount) complete"
         case 15:

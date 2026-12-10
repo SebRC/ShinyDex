@@ -150,11 +150,6 @@ extension UIImage {
         return context.makeImage().map { UIImage(cgImage: $0) }
     }
 
-    func findVisibleBottomFraction() -> CGFloat? {
-        guard size.height > 0, let visibleRect = findVisiblePixelRect() else { return nil }
-        return visibleRect.maxY / size.height
-    }
-
     func findVisiblePixelRect() -> CGRect? {
         guard let cgImage = cgImage else { return nil }
         let width = cgImage.width

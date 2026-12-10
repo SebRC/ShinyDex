@@ -75,8 +75,8 @@ final class EncounterMilestoneTests: XCTestCase {
         let pastOdds = ReachedMilestone(number: 6, pokemonName: "Squirtle", kind: .oddsMultiple(2))
         let thousands = ReachedMilestone(number: 6, pokemonName: "Squirtle", kind: .encounters(3000))
 
-        XCTAssertEqual(MilestoneText.makeMessage(for: atOdds), "Squirtle has reached its odds. A shiny could be next!")
-        XCTAssertEqual(MilestoneText.makeMessage(for: pastOdds), "Squirtle is at 2× its odds. Keep going!")
+        XCTAssertEqual(MilestoneText.makeMessage(for: atOdds), "Squirtle has reached its odds.")
+        XCTAssertEqual(MilestoneText.makeMessage(for: pastOdds), "Squirtle is at 2× its odds.")
         XCTAssertEqual(MilestoneText.makeMessage(for: thousands), "Squirtle hit \(3000.grouped) encounters!")
         XCTAssertEqual(MilestoneText.makeShortLabel(for: atOdds), "At odds")
         XCTAssertEqual(MilestoneText.makeShortLabel(for: pastOdds), "2× odds")
