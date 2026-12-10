@@ -5,6 +5,14 @@ extension Notification.Name {
     static let saveSyncLinkStatusChanged = Notification.Name("saveSyncLinkStatusChanged")
 }
 
+extension Notification {
+    static let reachedMilestonesKey = "reachedMilestones"
+
+    var reachedMilestones: [ReachedMilestone] {
+        return userInfo?[Notification.reachedMilestonesKey] as? [ReachedMilestone] ?? []
+    }
+}
+
 final class SaveSyncLinkCoordinator {
     static let folderCheckInterval: TimeInterval = 30
     static let huntsPushDelay: TimeInterval = 0.3
@@ -67,7 +75,8 @@ final class SaveSyncLinkCoordinator {
     private func roundsApplied(_ applied: AppliedHuntRounds) {
         guard applied.newEventCount > 0 else { return }
         container.coreDataStack.saveIfNeeded()
-        NotificationCenter.default.post(name: .saveSyncRoundsApplied, object: nil)
+        NotificationCenter.default.post(name: .saveSyncRoundsApplied, object: nil,
+                                        userInfo: [Notification.reachedMilestonesKey: applied.milestones])
         NotificationCenter.default.post(name: .saveSyncLinkStatusChanged, object: nil)
         publishHuntsIfChanged(force: false)
     }
