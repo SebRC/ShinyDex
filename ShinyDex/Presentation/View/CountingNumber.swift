@@ -3,6 +3,7 @@ import UIKit
 final class CountingNumber {
     static let stepInterval: TimeInterval = 0.05
     static let mostSteps = 12
+    static let longestDuration = stepInterval * Double(mostSteps)
 
     fileprivate let render: (Int) -> Void
     fileprivate var timer: Timer?

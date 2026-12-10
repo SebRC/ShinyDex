@@ -44,11 +44,25 @@ class HuntsTVC: UIViewController, UITableViewDataSource, UITableViewDelegate {
         createHuntButton.accessibilityLabel = "Create hunt"
         moreButton.accessibilityLabel = "More"
         updateMoreMenu()
-        NotificationCenter.default.addObserver(self, selector: #selector(saveSyncRoundsApplied), name: .saveSyncRoundsApplied, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(saveSyncRoundsApplied(_:)), name: .saveSyncRoundsApplied, object: nil)
     }
 
-    @objc fileprivate func saveSyncRoundsApplied() {
+    @objc fileprivate func saveSyncRoundsApplied(_ notification: Notification) {
         reloadHuntsCountingVisibleEncounters()
+        guard view.window != nil else { return }
+        playAfterCounting(notification.reachedMilestones)
+    }
+
+    fileprivate func playAfterCounting(_ milestones: [ReachedMilestone]) {
+        guard !milestones.isEmpty else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + CountingNumber.longestDuration) { [weak self] in
+            guard let self = self else { return }
+            MilestoneCelebration.announce(milestones)
+            for milestone in milestones {
+                guard let section = self.hunts.firstIndex(where: { hunt in hunt.members.contains { $0.number == milestone.number } }) else { continue }
+                self.animate(milestone, inSection: section)
+            }
+        }
     }
 
     fileprivate static func makeCreateHuntButton() -> UIButton {

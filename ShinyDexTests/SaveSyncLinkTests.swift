@@ -222,4 +222,12 @@ final class SaveSyncLinkTests: XCTestCase {
         let json = try XCTUnwrap(try JSONSerialization.jsonObject(with: data) as? [String: Any])
         XCTAssertEqual(Set(json.keys), ["hunts", "appliedIds"])
     }
+
+    func testRoundsAppliedNotificationCarriesMilestones() {
+        let milestone = ReachedMilestone(number: 0, pokemonName: "Bulbasaur", kind: .encounters(100))
+        let notification = Notification(name: .saveSyncRoundsApplied, object: nil,
+                                        userInfo: [Notification.reachedMilestonesKey: [milestone]])
+        XCTAssertEqual(notification.reachedMilestones, [milestone])
+        XCTAssertEqual(Notification(name: .saveSyncRoundsApplied).reachedMilestones, [])
+    }
 }

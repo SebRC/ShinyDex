@@ -53,12 +53,21 @@ class ShinyTrackerVC: UIViewController {
         setButtonActions()
         setOddsLabelText()
         setAccessibilityLabels()
-        NotificationCenter.default.addObserver(self, selector: #selector(saveSyncRoundsApplied), name: .saveSyncRoundsApplied, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(saveSyncRoundsApplied(_:)), name: .saveSyncRoundsApplied, object: nil)
     }
 
-    @objc fileprivate func saveSyncRoundsApplied() {
+    @objc fileprivate func saveSyncRoundsApplied(_ notification: Notification) {
         reloadPokemon()
         resolveEncounterDetails()
+        let milestones = notification.reachedMilestones.filter { $0.number == pokemon.number }
+        guard view.window != nil, !milestones.isEmpty else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + CountingNumber.longestDuration) { [weak self] in
+            guard let self = self else { return }
+            MilestoneCelebration.announce(milestones)
+            for milestone in milestones {
+                MilestoneCelebration.animate(milestone, on: self.encountersValueLabel, in: self.view, labelAnchor: self.heroView)
+            }
+        }
     }
 
     override func viewWillAppear(_ animated: Bool) {
