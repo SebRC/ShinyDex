@@ -40,7 +40,7 @@ final class GetOddsCurveHandler {
     func handle(_ query: GetOddsCurveQuery) -> OddsCurveSummary? {
         guard let pokemon = pokemonRepository.get(number: query.number) else { return nil }
         let configuration = pokemon.huntConfiguration
-        let curve = OddsCurve(encounters: pokemon.encounters, chain: pokemon.chain, configuration: configuration,
+        let curve = OddsCurve(encounters: pokemon.encountersThisPhase, chain: pokemon.chain, configuration: configuration,
                               calculator: ShinyChanceCalculator(odds: odds, probability: probability))
         let pace = getHuntForecast.findPace(of: query.number)
         return OddsCurveSummary(

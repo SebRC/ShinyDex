@@ -50,8 +50,8 @@ struct PokemonDetails: Equatable {
     let caughtBall: String
     let catchCount: Int
     let isBeingHunted: Bool
-    var phaseCount = 0
-    var encountersThisPhase = 0
+    let phaseCount: Int
+    let encountersThisPhase: Int
 }
 
 extension HuntSettings {
@@ -87,11 +87,11 @@ struct PokemonDetailsMapper {
             shinyOdds: shinyOdds,
             chain: pokemon.chain,
             usesChain: configuration.usesChain,
-            probability: calculator.calculateChance(encounters: pokemon.encounters, chain: pokemon.chain, configuration: configuration),
+            probability: calculator.calculateChance(encounters: pokemon.encountersThisPhase, chain: pokemon.chain, configuration: configuration),
             caughtBall: pokemon.caughtBall,
             catchCount: catchCount,
             isBeingHunted: pokemon.isBeingHunted,
             phaseCount: pokemon.phases.count,
-            encountersThisPhase: max(pokemon.encounters - (pokemon.phases.last?.encounters ?? 0), 0))
+            encountersThisPhase: pokemon.encountersThisPhase)
     }
 }

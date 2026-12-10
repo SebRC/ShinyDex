@@ -50,3 +50,17 @@ class Pokemon: NSObject {
         self.game = Games.Red
 	}
 }
+
+extension Pokemon {
+    var phaseStartEncounters: Int {
+        return phases.last?.encounters ?? 0
+    }
+
+    var encountersThisPhase: Int {
+        return countEncountersThisPhase(from: encounters)
+    }
+
+    func countEncountersThisPhase(from totalEncounters: Int) -> Int {
+        return max(totalEncounters - phaseStartEncounters, 0)
+    }
+}

@@ -5,14 +5,14 @@ struct HuntLuckText: Equatable {
     let oddsDetail: String?
 
     init(pokemon: PokemonDetails) {
-        guard pokemon.encounters > 0 else {
+        guard pokemon.encountersThisPhase > 0 else {
             chanceDetail = nil
             oddsDetail = nil
             return
         }
         let longerPercent = HuntLuckText.formatPercent(100 - pokemon.probability)
         chanceDetail = pokemon.probability < 50 ? "\(longerPercent) of hunts go longer" : "Only \(longerPercent) of hunts go this long"
-        oddsDetail = HuntLuckText.makeOddsDetail(encounters: pokemon.encounters, shinyOdds: pokemon.shinyOdds, usesChain: pokemon.usesChain)
+        oddsDetail = HuntLuckText.makeOddsDetail(encounters: pokemon.encountersThisPhase, shinyOdds: pokemon.shinyOdds, usesChain: pokemon.usesChain)
     }
 
     private static func makeOddsDetail(encounters: Int, shinyOdds: Int, usesChain: Bool) -> String? {

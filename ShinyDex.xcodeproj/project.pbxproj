@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		B31600000000000000000028 /* SaveSyncLinkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B31600000000000000000027 /* SaveSyncLinkTests.swift */; };
+		B319000000000000000000A1 /* PhaseTrackerStatsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B319000000000000000000A2 /* PhaseTrackerStatsTests.swift */; };
 		B316000000000000000000F3 /* CountingNumberTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B316000000000000000000F4 /* CountingNumberTests.swift */; };
 		B31600000000000000000026 /* SaveSyncLinkCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = B31600000000000000000025 /* SaveSyncLinkCoordinator.swift */; };
 		B31600000000000000000024 /* CoreDataStoreChangeObserver.swift in Sources */ = {isa = PBXBuildFile; fileRef = B31600000000000000000023 /* CoreDataStoreChangeObserver.swift */; };
@@ -625,6 +626,7 @@
 
 /* Begin PBXFileReference section */
 		B31600000000000000000027 /* SaveSyncLinkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveSyncLinkTests.swift; sourceTree = "<group>"; };
+		B319000000000000000000A2 /* PhaseTrackerStatsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhaseTrackerStatsTests.swift; sourceTree = "<group>"; };
 		B316000000000000000000F4 /* CountingNumberTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountingNumberTests.swift; sourceTree = "<group>"; };
 		B31600000000000000000025 /* SaveSyncLinkCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveSyncLinkCoordinator.swift; sourceTree = "<group>"; };
 		B31600000000000000000023 /* CoreDataStoreChangeObserver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreDataStoreChangeObserver.swift; sourceTree = "<group>"; };
@@ -2000,6 +2002,7 @@
 				2EE526EB510D8295C3E91B98 /* PokemonHandlerTests.swift */,
 				0C9C370A546E449E3F5222BE /* HuntHandlerTests.swift */,
 				B31600000000000000000027 /* SaveSyncLinkTests.swift */,
+				B319000000000000000000A2 /* PhaseTrackerStatsTests.swift */,
 				B316000000000000000000F4 /* CountingNumberTests.swift */,
 				5E4791FBB126AD2D6201BFBB /* CatchHandlerTests.swift */,
 				CDC1885D18ECCC5CC4E5826C /* WildEncounterMixTests.swift */,
@@ -2739,6 +2742,7 @@
 				A938B4EFF40CFE805F668099 /* PokemonHandlerTests.swift in Sources */,
 				CAA975314595A527C863132D /* HuntHandlerTests.swift in Sources */,
 				B31600000000000000000028 /* SaveSyncLinkTests.swift in Sources */,
+				B319000000000000000000A1 /* PhaseTrackerStatsTests.swift in Sources */,
 				B316000000000000000000F3 /* CountingNumberTests.swift in Sources */,
 				9822C69A72301A237CECF56C /* CatchHandlerTests.swift in Sources */,
 				6685447A19A68356CFF7F5E0 /* WildEncounterMixTests.swift in Sources */,
