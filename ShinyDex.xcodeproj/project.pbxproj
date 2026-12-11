@@ -338,6 +338,8 @@
 		B2920000000000000000000B02 /* SaveCatchPlaybackSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2920000000000000000000B01 /* SaveCatchPlaybackSettings.swift */; };
 		B2920000000000000000000A02 /* GetCatchPlayback.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2920000000000000000000A01 /* GetCatchPlayback.swift */; };
 		B2800000000000000000000C /* ChangeCatchPhases.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2800000000000000000000B /* ChangeCatchPhases.swift */; };
+				B40100000000000000000002 /* AddEarlierPhase.swift in Sources */ = {isa = PBXBuildFile; fileRef = B40100000000000000000001 /* AddEarlierPhase.swift */; };
+				B40100000000000000000004 /* GetEarlierPhaseCandidates.swift in Sources */ = {isa = PBXBuildFile; fileRef = B40100000000000000000003 /* GetEarlierPhaseCandidates.swift */; };
 		B2800000000000000000000E /* GetPhaseCandidates.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2800000000000000000000D /* GetPhaseCandidates.swift */; };
 		287F283BAD79556704EFE666 /* LogCatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E8106095A92C68F1A3BBF01 /* LogCatch.swift */; };
 		B28700000000000000000B02 /* GetCatchReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28700000000000000000B01 /* GetCatchReport.swift */; };
@@ -997,6 +999,8 @@
 		B2920000000000000000000A01 /* GetCatchPlayback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetCatchPlayback.swift; sourceTree = "<group>"; };
 		B2800000000000000000000B /* ChangeCatchPhases.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangeCatchPhases.swift; sourceTree = "<group>"; };
 		B2800000000000000000000D /* GetPhaseCandidates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetPhaseCandidates.swift; sourceTree = "<group>"; };
+		B40100000000000000000003 /* GetEarlierPhaseCandidates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetEarlierPhaseCandidates.swift; sourceTree = "<group>"; };
+		B40100000000000000000001 /* AddEarlierPhase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddEarlierPhase.swift; sourceTree = "<group>"; };
 		1E8106095A92C68F1A3BBF01 /* LogCatch.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LogCatch.swift; sourceTree = "<group>"; };
 		B28700000000000000000B01 /* GetCatchReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetCatchReport.swift; sourceTree = "<group>"; };
 		213098DD4B821DBF3311EAB2 /* SerebiiLocationLinkProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SerebiiLocationLinkProvider.swift; sourceTree = "<group>"; };
@@ -2268,6 +2272,8 @@
 				1E8106095A92C68F1A3BBF01 /* LogCatch.swift */,
 				B28700000000000000000B01 /* GetCatchReport.swift */,
 				B2800000000000000000000D /* GetPhaseCandidates.swift */,
+				B40100000000000000000003 /* GetEarlierPhaseCandidates.swift */,
+				B40100000000000000000001 /* AddEarlierPhase.swift */,
 				B2800000000000000000000B /* ChangeCatchPhases.swift */,
 				B28000000000000000000007 /* GetPhases.swift */,
 				B2920000000000000000000B01 /* SaveCatchPlaybackSettings.swift */,
@@ -3293,6 +3299,8 @@
 				287F283BAD79556704EFE666 /* LogCatch.swift in Sources */,
 				B28700000000000000000B02 /* GetCatchReport.swift in Sources */,
 				B2800000000000000000000E /* GetPhaseCandidates.swift in Sources */,
+				B40100000000000000000004 /* GetEarlierPhaseCandidates.swift in Sources */,
+				B40100000000000000000002 /* AddEarlierPhase.swift in Sources */,
 				B2800000000000000000000C /* ChangeCatchPhases.swift in Sources */,
 				B28000000000000000000008 /* GetPhases.swift in Sources */,
 				B2920000000000000000000B02 /* SaveCatchPlaybackSettings.swift in Sources */,

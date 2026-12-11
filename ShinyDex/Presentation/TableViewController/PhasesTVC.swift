@@ -29,9 +29,7 @@ final class PhasesTVC: UITableViewController {
         tableView.backgroundColor = Color.background
         tableView.separatorColor = Color.separator
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: PhasesTVC.cellIdentifier)
-        let addButton = UIBarButtonItem(image: UIImage(systemName: "plus.circle"), style: .plain, target: self, action: #selector(addPhasePressed))
-        addButton.accessibilityLabel = "Add a phase"
-        navigationItem.rightBarButtonItem = addButton
+        navigationItem.rightBarButtonItem = makeAddButton()
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -95,20 +93,45 @@ final class PhasesTVC: UITableViewController {
             return
         }
         let message = list.isHunt
-            ? "Found a different shiny while hunting \(list.targetName)? Log it as a phase with the + button."
+            ? "Found a different shiny while hunting \(list.targetName)? Log it as a phase with the + button, or add one you logged earlier."
             : "Found other shinies while hunting this one? Link them as phases with the + button."
         tableView.backgroundView = EmptyStateView(symbolName: "arrow.triangle.branch", title: "No phases", message: message)
     }
 
     // MARK: Actions
 
-    @objc fileprivate func addPhasePressed() {
+    fileprivate func makeAddButton() -> UIBarButtonItem {
+        let addButton: UIBarButtonItem
         switch source {
         case .hunt(let huntedNumber):
-            logPhase(huntedNumber: huntedNumber)
+            let menu = UIMenu(children: [
+                UIAction(title: "Log a new phase", image: UIImage(systemName: "sparkles")) { [weak self] _ in
+                    self?.logPhase(huntedNumber: huntedNumber)
+                },
+                UIAction(title: "Add an earlier shiny", image: UIImage(systemName: "clock.arrow.circlepath")) { [weak self] _ in
+                    self?.addEarlierPhase(huntedNumber: huntedNumber)
+                }
+            ])
+            addButton = UIBarButtonItem(image: UIImage(systemName: "plus.circle"), menu: menu)
         case .caught(let catchId):
-            linkPhase(to: catchId)
+            addButton = UIBarButtonItem(image: UIImage(systemName: "plus.circle"), primaryAction: UIAction { [weak self] _ in
+                self?.linkPhase(to: catchId)
+            })
         }
+        addButton.accessibilityLabel = "Add a phase"
+        return addButton
+    }
+
+    fileprivate func addEarlierPhase(huntedNumber: Int) {
+        guard let list = list else { return }
+        let candidates = container.getEarlierPhaseCandidates.handle(GetEarlierPhaseCandidatesQuery(huntedNumber: huntedNumber))
+        let linkTarget = LinkCatchTarget(number: huntedNumber, pokemonName: list.targetName, linkedCatchId: nil, collectionName: "hunt")
+        let picker = LinkCatchTVC(target: linkTarget, role: .phase, catches: candidates) { [weak self] phase in
+            self?.container.addEarlierPhase.handle(AddEarlierPhaseCommand(huntedNumber: huntedNumber, catchId: phase.id))
+            Haptics.playSuccess()
+            self?.onChange?()
+        }
+        navigationController?.pushViewController(picker, animated: true)
     }
 
     fileprivate func logPhase(huntedNumber: Int) {

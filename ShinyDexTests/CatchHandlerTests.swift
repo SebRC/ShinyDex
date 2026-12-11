@@ -346,6 +346,61 @@ final class CatchHandlerTests: XCTestCase {
         XCTAssertEqual(candidates.map { $0.number }, [])
     }
 
+    private func logEarlierShiny(_ number: Int, encounters: Int, on date: Date) -> CatchID {
+        log(number, ball: "poke", on: date)
+        let logged = catches.getAll(number: number).first!
+        logged.encounters = encounters
+        catches.update(logged)
+        return CatchID(rawValue: logged.id)
+    }
+
+    private func addEarlierPhase(_ catchId: CatchID) {
+        AddEarlierPhaseHandler(catchRepository: catches, pokemonRepository: pokemon).handle(AddEarlierPhaseCommand(huntedNumber: venusaur, catchId: catchId))
+    }
+
+    private func startHuntingVenusaur(encounters: Int) {
+        huntVenusaur(encounters: encounters)
+        let hunted = pokemon.get(number: venusaur)!
+        hunted.isBeingHunted = true
+        pokemon.save(hunted)
+    }
+
+    func test_addEarlierPhase_insertsByDate_addsItsEncounters_andKeepsTheCurrentPhase() {
+        startHuntingVenusaur(encounters: 300)
+        logPhase(found: bulbasaur)
+        setVenusaurEncounters(500)
+        let ivysaurCatch = logEarlierShiny(ivysaur, encounters: 120, on: makeDay(1))
+
+        addEarlierPhase(ivysaurCatch)
+
+        let hunted = pokemon.get(number: venusaur)!
+        let bulbasaurPhase = catches.getAll(number: bulbasaur).first!
+        XCTAssertEqual(hunted.phases, [HuntPhase(catchId: ivysaurCatch.rawValue, encounters: 120), HuntPhase(catchId: bulbasaurPhase.id, encounters: 420)])
+        XCTAssertEqual(hunted.encounters, 620)
+        XCTAssertEqual(hunted.encountersThisPhase, 200)
+    }
+
+    func test_addEarlierPhase_ignoresShiniesThatAreAlreadyAPhase() {
+        startHuntingVenusaur(encounters: 300)
+        logPhase(found: bulbasaur)
+        let bulbasaurCatch = CatchID(rawValue: catches.getAll(number: bulbasaur).first!.id)
+
+        addEarlierPhase(bulbasaurCatch)
+
+        XCTAssertEqual(pokemon.get(number: venusaur)?.phases.count, 1)
+        XCTAssertEqual(pokemon.get(number: venusaur)?.encounters, 300)
+    }
+
+    func test_earlierPhaseCandidates_leaveOutShiniesThatAreAlreadyPhases() {
+        startHuntingVenusaur(encounters: 300)
+        logPhase(found: bulbasaur)
+        _ = logEarlierShiny(ivysaur, encounters: 120, on: makeDay(1))
+
+        let candidates = GetEarlierPhaseCandidatesHandler(catchRepository: catches, pokemonRepository: pokemon).handle(GetEarlierPhaseCandidatesQuery(huntedNumber: venusaur))
+
+        XCTAssertEqual(candidates.map { $0.number }, [ivysaur])
+    }
+
     func test_huntPhases_encodeAndDecode() {
         let phases = [HuntPhase(catchId: UUID(), encounters: 12), HuntPhase(catchId: UUID(), encounters: 4096)]
 

@@ -44,4 +44,8 @@ struct PhaseLinks {
     func canLink(_ phaseId: UUID, to targetId: UUID) -> Bool {
         return phaseId != targetId && !linkedIds.contains(phaseId)
     }
+
+    func canLinkToHunt(_ phaseId: UUID) -> Bool {
+        return !linkedIds.contains(phaseId)
+    }
 }
