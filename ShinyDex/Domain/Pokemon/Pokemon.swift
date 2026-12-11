@@ -63,4 +63,12 @@ extension Pokemon {
     func countEncountersThisPhase(from totalEncounters: Int) -> Int {
         return max(totalEncounters - phaseStartEncounters, 0)
     }
+
+    func insertEarlierPhase(catchId: UUID, encounters phaseEncounters: Int, at index: Int) {
+        let position = min(max(index, 0), phases.count)
+        let startOfInserted = position == 0 ? 0 : phases[position - 1].encounters
+        let shifted = phases[position...].map { HuntPhase(catchId: $0.catchId, encounters: $0.encounters + phaseEncounters) }
+        phases = Array(phases[..<position]) + [HuntPhase(catchId: catchId, encounters: startOfInserted + phaseEncounters)] + shifted
+        encounters += phaseEncounters
+    }
 }
