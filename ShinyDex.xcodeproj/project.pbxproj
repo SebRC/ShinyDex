@@ -1338,14 +1338,6 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		B32200000000000000000018 /* Photos */ = {
-			isa = PBXGroup;
-			children = (
-				B32200000000000000000019 /* PhotoCanvasView.swift */,
-			);
-			path = Photos;
-			sourceTree = "<group>";
-		};
 		B32200000000000000000009 /* Photos */ = {
 			isa = PBXGroup;
 			children = (
@@ -1413,19 +1405,6 @@
 			path = Scope;
 			sourceTree = "<group>";
 		};
-		88B75C37F49E3EC60FD57BD9 /* Collection */ = {
-			isa = PBXGroup;
-			children = (
-				523C6D17B893B7FED87917AD /* SaveFileHomeView.swift */,
-				73DA4A70DC2FE811A5A44900 /* LivesHereLifeArt.swift */,
-				B0B4BDDAE1B53D02B780C97F /* LivesHereEffects.swift */,
-				E268D7DD6AA6F61CDBDA99E7 /* PreviewChoicePicker.swift */,
-				E50927F92F501428AEBD314E /* LivesHereGroundArt.swift */,
-			);
-			name = Collection;
-			path = Collection;
-			sourceTree = "<group>";
-		};
 		7C3113DF9F8740340A9A0079 /* Collection */ = {
 			isa = PBXGroup;
 			children = (
@@ -1488,15 +1467,6 @@
 			);
 			name = SafariZone;
 			path = SafariZone;
-			sourceTree = "<group>";
-		};
-		B28400000000000000000104 /* Teams */ = {
-			isa = PBXGroup;
-			children = (
-				B28400000000000000002001 /* TypeCoverageView.swift */,
-			);
-			name = Teams;
-			path = Teams;
 			sourceTree = "<group>";
 		};
 		B28400000000000000000103 /* Teams */ = {
@@ -1632,65 +1602,6 @@
 			path = Location;
 			sourceTree = "<group>";
 		};
-		CCF9CB8C702F7D88075BC906 /* Stats */ = {
-			isa = PBXGroup;
-			children = (
-				B19000000000000000000003 /* HuntingCalendarView.swift */,
-				B18900000000000000000005 /* YearInReviewCards.swift */,
-				B18900000000000000000003 /* YearInReviewCardView.swift */,
-				B1870000000000000000000A /* EncounterHistoryChartView.swift */,
-				B17700000000000000000015 /* GoalProgressCard.swift */,
-				0DC1FBA88328600AA7DF2C9D /* LuckyDateRow.swift */,
-				AB52DE5E000000000000F002 /* HuntRankingView.swift */,
-				B27400000000000000000001 /* ClosestToOddsView.swift */,
-				AB52DE5E000000000000F001 /* HuntRankRow.swift */,
-				1D5A48736C9F55354A7736D7 /* NatureChartView.swift */,
-				B21000000000000000000001 /* UsageGridView.swift */,
-				B21000000000000000000005 /* GenderRatioView.swift */,
-				CA654D4858207C263458AB0B /* UsageRowView.swift */,
-				9611FA9E492F68F31BDE0416 /* PeriodChartView.swift */,
-				B28300000000000000000C01 /* YearComparisonChartView.swift */,
-				2EEDA61CC8AB213395372361 /* RecordCard.swift */,
-				6E00B1DC465C8AFBBCC0B756 /* TappableColumn.swift */,
-				A65CB9957CECCA901BA95C2F /* YearChartView.swift */,
-				454668927CA4DEF8DD8A8F5A /* LuckRow.swift */,
-			);
-			path = Stats;
-			sourceTree = "<group>";
-		};
-		18261A520B9AF898BB73D38B /* Journey */ = {
-			isa = PBXGroup;
-			children = (
-				261E158B33F5C909EFA452BB /* JourneyEntryCell.swift */,
-				F379D332AACECAE817D2C1D2 /* JourneyHeaderView.swift */,
-				B26900000000000000000007 /* JourneyPlaybackView.swift */,
-				B2890000000000000000C401 /* PlaybackWeatherView.swift */,
-				B2890000000000000000C301 /* PlaybackGroundView.swift */,
-				B2890000000000000000C201 /* PlaybackSparkleView.swift */,
-				627BCB28A5F72EA0BCB29B95 /* PlaybackFishingTackleView.swift */,
-				B29800000000000000B10001 /* PlaybackHeartsView.swift */,
-				5EC677CADF8BF984B8C1E701 /* EvolutionSceneView.swift */,
-				B2930000000000000000A301 /* PixelStar.swift */,
-				B2930000000000000000A201 /* PlaybackBadgeLabel.swift */,
-				B2930000000000000000A101 /* PlaybackShinyBurstView.swift */,
-				B2890000000000000000C101 /* PlaybackCrownView.swift */,
-				B28800000000000000000B01 /* PlaybackPreview.swift */,
-				B2920000000000000000000D01 /* CatchPlaybackView.swift */,
-				846C54DC045682F012780CE0 /* PhaseCell.swift */,
-				16B01F4F455B934233CCF700 /* TimelineCell.swift */,
-			);
-			path = Journey;
-			sourceTree = "<group>";
-		};
-		5913B7E3D4F0C6B4BEA842CD /* CatchDetail */ = {
-			isa = PBXGroup;
-			children = (
-				D91F8F567DA65E32E9D9FD97 /* CatchHeroCell.swift */,
-				D9CAFDF673597290762643C1 /* CatchStatsCell.swift */,
-			);
-			path = CatchDetail;
-			sourceTree = "<group>";
-		};
 		12288E1CD133403AE92AAABC /* Shared */ = {
 			isa = PBXGroup;
 			children = (
@@ -1712,28 +1623,418 @@
 		1D5C7AB0C05A4B87A6A4D5EB /* Presentation */ = {
 			isa = PBXGroup;
 			children = (
-				16ECDE89E3BBB64E304D7711 /* SaveFile+Display.swift */,
-				D3D107A91E5637527E4A98E3 /* SaveFileProgress+Display.swift */,
-				B21200000000000000001900 /* CatchRate+Display.swift */,
-				B29500000000000000B20001 /* SafariZone+Display.swift */,
-				B21200000000000000001100 /* Achievement+Display.swift */,
-				B21200000000000000000019 /* BattlerSummary+Display.swift */,
-				B28400000000000000002401 /* PokemonType+Display.swift */,
-				27A55EB8AB0D77550B1DB08D /* CatchSummary+Display.swift */,
-				9622379B24B715DD006BBC43 /* CornerRadius.swift */,
-				28E20634C95C09F57E2DF77A /* ShinyNavigationController.swift */,
-				CC511102753E15BD6740B954 /* TableViewController */,
-				A30C2A803F938502AE9F3FC6 /* View */,
-				F7A8A1B1849F45879A824E2A /* ViewController */,
-				A53F35EC02E06255171CFBAA /* Cells */,
-				25BD7A27DB9F3B7B969F5C2D /* Theme */,
-				E8811AC4641D3747098C7826 /* Utility */,
-				52BF1598857635BFEA82CBE0 /* MoveTypes+Colors.swift */,
-				B21000000000000000000003 /* Gender+Colors.swift */,
-				B10C0A000000000000005902 /* IndividualValues+Colors.swift */,
+				213BEBC6EF0FC4EAB8A07672 /* Achievements */,
+				A1BFB7ECDD596395AA1E9832 /* Backup */,
+				30F91EBF08F8B430B2ECA6F7 /* Battlers */,
+				FC9F8F8796AF0A31196833FB /* Bingo */,
+				666C4CFE1B3AA9A35507C27D /* CatchRate */,
+				C9F0CB293592AADD0E128874 /* Catches */,
+				242767EF377A00AB51C32EB9 /* Collection */,
+				88FC43BE62BD3DE15F82FFFB /* Hunts */,
+				C80030FCF4743908E6D2044F /* Journeys */,
+				615FEE3ABC7155E4ACC6658E /* Locations */,
+				AF4BA755DCC935F05769961B /* Menu */,
+				D35BC88408A1AE6677EA3DF1 /* Moves */,
+				C4C236BA91196408B2E710D8 /* Odds */,
+				31ED8B6FDA7ABFB795A173ED /* Photos */,
+				0431221B24B4A048C8320CC7 /* Playback */,
+				A3D4F1C8BC744D6F422D37DB /* Pokemon */,
+				E37AAA7343EE0329F711CB38 /* SafariZone */,
+				6BB724B985C8C26C9200C7E5 /* Settings */,
+				52503C79D4528A6CB39B558A /* Shared */,
+				6B0748E011ED9C26E2B59DD9 /* Startup */,
+				E63479A9E842A99B7F2CC2CB /* Stats */,
+				610EACF9D59DFE144324BFE8 /* Teams */,
 			);
 			name = Presentation;
 			path = Presentation;
+			sourceTree = "<group>";
+		};
+		213BEBC6EF0FC4EAB8A07672 /* Achievements */ = {
+			isa = PBXGroup;
+			children = (
+				B21200000000000000001100 /* Achievement+Display.swift */,
+				B21200000000000000001406 /* AchievementAnnouncer.swift */,
+				B21200000000000000001102 /* AchievementCell.swift */,
+				B21200000000000000001408 /* AchievementDetailTVC.swift */,
+				B21200000000000000001104 /* AchievementsTVC.swift */,
+			);
+			path = Achievements;
+			sourceTree = "<group>";
+		};
+		A1BFB7ECDD596395AA1E9832 /* Backup */ = {
+			isa = PBXGroup;
+			children = (
+				BAC0B0000000000000000011 /* BackupSettingsView.swift */,
+			);
+			path = Backup;
+			sourceTree = "<group>";
+		};
+		30F91EBF08F8B430B2ECA6F7 /* Battlers */ = {
+			isa = PBXGroup;
+			children = (
+				B2120000000000000000001B /* BattlerCell.swift */,
+				B27300000000000000000003 /* BattleReadinessVC.swift */,
+				B2120000000000000000001D /* BattlersTVC.swift */,
+				B21200000000000000000019 /* BattlerSummary+Display.swift */,
+				B27600000000000000000005 /* StatLeaderCell.swift */,
+				B27600000000000000000007 /* StatRankingTVC.swift */,
+				B28500000000000000000C01 /* TrainingPlannerVC.swift */,
+			);
+			path = Battlers;
+			sourceTree = "<group>";
+		};
+		FC9F8F8796AF0A31196833FB /* Bingo */ = {
+			isa = PBXGroup;
+			children = (
+				B1B60A000000000000000015 /* BingoBoardsTVC.swift */,
+				B1B60A000000000000000017 /* BingoBoardVC.swift */,
+				0D6D284B31DA2160DBCF4401 /* BingoPlaybackVC.swift */,
+				051120BA7C1BAC6FC8EA1D01 /* BingoPlaybackView.swift */,
+				B1B60A00000000000000001C /* BingoProgressText.swift */,
+				46592D67B41A3698010A3401 /* BingoSparkleBurstView.swift */,
+				B1B60A00000000000000001A /* BingoSquareCell.swift */,
+				B12600000000000000000009 /* BingoTemplatePickerTVC.swift */,
+			);
+			path = Bingo;
+			sourceTree = "<group>";
+		};
+		666C4CFE1B3AA9A35507C27D /* CatchRate */ = {
+			isa = PBXGroup;
+			children = (
+				B21200000000000000001900 /* CatchRate+Display.swift */,
+				B21200000000000000001902 /* CatchRateControls.swift */,
+				B21200000000000000001904 /* CatchRateVC.swift */,
+			);
+			path = CatchRate;
+			sourceTree = "<group>";
+		};
+		C9F0CB293592AADD0E128874 /* Catches */ = {
+			isa = PBXGroup;
+			children = (
+				649C86ADE1B0C9417F5BF7C9 /* CatchCell.swift */,
+				A4F519D744D07E15E42A48BC /* CatchDatePickerVC.swift */,
+				70F6A1F2DCC918AF60596AA6 /* CatchDetailTVC.swift */,
+				CE7F71281B079D457FDB64CE /* CatchesTVC.swift */,
+				D91F8F567DA65E32E9D9FD97 /* CatchHeroCell.swift */,
+				B28100000000000000000101 /* CatchLuckText.swift */,
+				B20700000000000000000008 /* CatchMovesTVC.swift */,
+				B2920000000000000000000C01 /* CatchPlaybackVC.swift */,
+				B28700000000000000000C01 /* CatchReportVC.swift */,
+				D9CAFDF673597290762643C1 /* CatchStatsCell.swift */,
+				B10C0A000000000000005806 /* CatchStatsVC.swift */,
+				5EC677CADF8BF984B8C1E701 /* EvolutionSceneView.swift */,
+				E3B67C6A44D14E9B9AFD8101 /* EvolutionVC.swift */,
+				B10C0A000000000000000F0C /* LinkCatchTVC.swift */,
+				B10C0A000000000000005901 /* NaturePickerVC.swift */,
+				B28000000000000000000009 /* PhasesTVC.swift */,
+				96FC083823EF59C000459450 /* PokeballModalVC.swift */,
+			);
+			path = Catches;
+			sourceTree = "<group>";
+		};
+		242767EF377A00AB51C32EB9 /* Collection */ = {
+			isa = PBXGroup;
+			children = (
+				BBCCCF3B9CA4B91D4BE0506A /* CollectionTVC.swift */,
+				57C9B9B745A2EEE98AFF919F /* GameCollectionTVC.swift */,
+				B0B4BDDAE1B53D02B780C97F /* LivesHereEffects.swift */,
+				E50927F92F501428AEBD314E /* LivesHereGroundArt.swift */,
+				73DA4A70DC2FE811A5A44900 /* LivesHereLifeArt.swift */,
+				E268D7DD6AA6F61CDBDA99E7 /* PreviewChoicePicker.swift */,
+				EA9DDAE481D5B2E2708CB2E4 /* SaveFileFormTVC.swift */,
+				523C6D17B893B7FED87917AD /* SaveFileHomeView.swift */,
+				D3D107A91E5637527E4A98E3 /* SaveFileProgress+Display.swift */,
+				16631B03F165E64E41B32CE7 /* SaveFileProgressCell.swift */,
+				66C7C4E3B6FB945E91FC49F2 /* SaveFileProgressTVC.swift */,
+				8E44ECA8AA2B4B1EEFC62F01 /* SaveFileTVC.swift */,
+			);
+			path = Collection;
+			sourceTree = "<group>";
+		};
+		88FC43BE62BD3DE15F82FFFB /* Hunts */ = {
+			isa = PBXGroup;
+			children = (
+				96A72990245F12C500AF3F5F /* ButtonStrip.swift */,
+				96FC081123EF58A500459450 /* CurrentHuntCell.swift */,
+				C4A1A0000000000000000003 /* HuntCounterText.swift */,
+				F95B5EBB43AD40AB34598AFA /* HuntHeaderView.swift */,
+				B19100000000000000000001 /* HuntLuckText.swift */,
+				96435D4A24571E8500C45A00 /* HuntPickerCell.swift */,
+				96435D4824571D0A00C45A00 /* HuntPickerModalVC.swift */,
+				96FC082723EF598E00459450 /* HuntsTVC.swift */,
+				963A5A4D24DD9D5400765AE0 /* IncrementVC.swift */,
+				B19600000000000000000009 /* MilestoneCelebration.swift */,
+				B19600000000000000000005 /* MilestoneText.swift */,
+				96760A0C25629883005CAC5E /* RearrangeHuntsTVC.swift */,
+				96FC082E23EF59AA00459450 /* ShinyTrackerVC.swift */,
+			);
+			path = Hunts;
+			sourceTree = "<group>";
+		};
+		C80030FCF4743908E6D2044F /* Journeys */ = {
+			isa = PBXGroup;
+			children = (
+				B28600000000000000000D01 /* HuntSuggestionText.swift */,
+				B10C0A000000000000000F0A /* JourneyDetailTVC.swift */,
+				261E158B33F5C909EFA452BB /* JourneyEntryCell.swift */,
+				F379D332AACECAE817D2C1D2 /* JourneyHeaderView.swift */,
+				B26900000000000000000009 /* JourneyPlaybackVC.swift */,
+				B26900000000000000000007 /* JourneyPlaybackView.swift */,
+				B10C0A000000000000000F08 /* JourneysTVC.swift */,
+				846C54DC045682F012780CE0 /* PhaseCell.swift */,
+				16B01F4F455B934233CCF700 /* TimelineCell.swift */,
+			);
+			path = Journeys;
+			sourceTree = "<group>";
+		};
+		615FEE3ABC7155E4ACC6658E /* Locations */ = {
+			isa = PBXGroup;
+			children = (
+				B29700000000000000B10001 /* LocationNeighboursTVC.swift */,
+				B20200000000000000000022 /* LocationsOverviewTVC.swift */,
+				B20200000000000000000007 /* LocationsTVC.swift */,
+				9660629D24B4BF3200B2B654 /* LocationVC.swift */,
+				957D3874CF9D840176595F5F /* ShinyExpectationText.swift */,
+				B20200000000000000000026 /* TechniquesInfoTVC.swift */,
+			);
+			path = Locations;
+			sourceTree = "<group>";
+		};
+		AF4BA755DCC935F05769961B /* Menu */ = {
+			isa = PBXGroup;
+			children = (
+				96FC081223EF58A500459450 /* MenuCell.swift */,
+				B21200000000000000001E00 /* MenuSectionCells.swift */,
+				96FC082623EF598E00459450 /* MenuTVC.swift */,
+			);
+			path = Menu;
+			sourceTree = "<group>";
+		};
+		D35BC88408A1AE6677EA3DF1 /* Moves */ = {
+			isa = PBXGroup;
+			children = (
+				969BEFA326B2E63B00FDF445 /* MoveCell.swift */,
+				9625742326B4028F0056B09C /* MovePickerCell.swift */,
+				9625741F26B402080056B09C /* MovePickerModalTVC.swift */,
+				969BEF9126B2DEBC00FDF445 /* PPCounterTVC.swift */,
+				B18600000000000000000009 /* PPPresetPickerTVC.swift */,
+			);
+			path = Moves;
+			sourceTree = "<group>";
+		};
+		C4C236BA91196408B2E710D8 /* Odds */ = {
+			isa = PBXGroup;
+			children = (
+				B27800000000000000000401 /* OddsCurveVC.swift */,
+				B27800000000000000000301 /* OddsCurveView.swift */,
+				0DD551700000000000000006 /* OddsSimulatorVC.swift */,
+			);
+			path = Odds;
+			sourceTree = "<group>";
+		};
+		31ED8B6FDA7ABFB795A173ED /* Photos */ = {
+			isa = PBXGroup;
+			children = (
+				B32200000000000000000021 /* PhotoAlbumTVC.swift */,
+				B3220000000000000000001F /* PhotoArt.swift */,
+				B32200000000000000000019 /* PhotoCanvasView.swift */,
+				B32200000000000000000027 /* PhotoComposerVC.swift */,
+				B32200000000000000000029 /* PhotoDetailVC.swift */,
+				B32200000000000000000025 /* PhotoPartyPickerTVC.swift */,
+				B32200000000000000000023 /* PhotoSpotPickerTVC.swift */,
+			);
+			path = Photos;
+			sourceTree = "<group>";
+		};
+		0431221B24B4A048C8320CC7 /* Playback */ = {
+			isa = PBXGroup;
+			children = (
+				B2920000000000000000000D01 /* CatchPlaybackView.swift */,
+				B2930000000000000000A301 /* PixelStar.swift */,
+				B2930000000000000000A201 /* PlaybackBadgeLabel.swift */,
+				B2890000000000000000C101 /* PlaybackCrownView.swift */,
+				B28800000000000000000A01 /* PlaybackExporter.swift */,
+				627BCB28A5F72EA0BCB29B95 /* PlaybackFishingTackleView.swift */,
+				B2890000000000000000C301 /* PlaybackGroundView.swift */,
+				B29800000000000000B10001 /* PlaybackHeartsView.swift */,
+				B28800000000000000000B01 /* PlaybackPreview.swift */,
+				B28800000000000000000C01 /* PlaybackSettingsVC.swift */,
+				B2930000000000000000A101 /* PlaybackShinyBurstView.swift */,
+				B2890000000000000000C201 /* PlaybackSparkleView.swift */,
+				B2890000000000000000C401 /* PlaybackWeatherView.swift */,
+			);
+			path = Playback;
+			sourceTree = "<group>";
+		};
+		A3D4F1C8BC744D6F422D37DB /* Pokemon */ = {
+			isa = PBXGroup;
+			children = (
+				B320000000000000000001A2 /* EvolutionStepText.swift */,
+				B320000000000000000003A2 /* EvolutionTreeVC.swift */,
+				B320000000000000000002A2 /* EvolutionTreeView.swift */,
+				96FC082823EF598E00459450 /* PokedexTVC.swift */,
+				96FC081023EF58A500459450 /* PokemonCell.swift */,
+			);
+			path = Pokemon;
+			sourceTree = "<group>";
+		};
+		E37AAA7343EE0329F711CB38 /* SafariZone */ = {
+			isa = PBXGroup;
+			children = (
+				B29500000000000000B10101 /* SafariAreaVC.swift */,
+				B29500000000000000B60001 /* SafariLeadControls.swift */,
+				B29500000000000000B40001 /* SafariObjectGuideVC.swift */,
+				B29500000000000000B20001 /* SafariZone+Display.swift */,
+				B29500000000000000B30001 /* SafariZoneCells.swift */,
+				B29500000000000000B10001 /* SafariZoneVC.swift */,
+			);
+			path = SafariZone;
+			sourceTree = "<group>";
+		};
+		6BB724B985C8C26C9200C7E5 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				967F62FF2465C608008F2C4B /* GameSettingsCell.swift */,
+				967F63032465C8FB008F2C4B /* GameSettingsContainer.swift */,
+				96FC083723EF59C000459450 /* GameSettingsModalVC.swift */,
+				EDA1D3CF9987B88DFB8B9766 /* HuntingScopeTVC.swift */,
+				96FC083023EF59AA00459450 /* SettingsVC.swift */,
+				9689C72A24084FBC0007AD5D /* SwitchStateService.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		00517A33A652DAE852C53E16 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				B19900000000000000000005 /* ButtonStyles.swift */,
+				B316000000000000000000F2 /* CountingNumber.swift */,
+				6719D034E3CFD6B73371F886 /* EmptyStateView.swift */,
+				F0A1B2000000000000000101 /* FormPicker.swift */,
+				51FC43E028872E8B004EA69C /* GameSelector.swift */,
+				BA6E85001DD5542189F24541 /* GlowView.swift */,
+				A1B2C3D4E5F6071829304153 /* IconGridView.swift */,
+				E3FA28399793BC87B2572691 /* MenuCard.swift */,
+				B10C0A000000000000005805 /* OptionPickerTVC.swift */,
+				96FC080F23EF58A500459450 /* PokeballCell.swift */,
+				96435D4624561E1C00C45A00 /* PokemonPickerCell.swift */,
+				96435D442455C31A00C45A00 /* PokemonPickerModalVC.swift */,
+				B19900000000000000000003 /* SectionHeader.swift */,
+				28E20634C95C09F57E2DF77A /* ShinyNavigationController.swift */,
+				B19900000000000000000001 /* StatTile.swift */,
+				5FD625845E4AACABFF6A1B98 /* ToastView.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		8F40D2DE8C9116B9549E004A /* Display */ = {
+			isa = PBXGroup;
+			children = (
+				27A55EB8AB0D77550B1DB08D /* CatchSummary+Display.swift */,
+				B21000000000000000000003 /* Gender+Colors.swift */,
+				B10C0A000000000000005902 /* IndividualValues+Colors.swift */,
+				52BF1598857635BFEA82CBE0 /* MoveTypes+Colors.swift */,
+				B28400000000000000002401 /* PokemonType+Display.swift */,
+				16ECDE89E3BBB64E304D7711 /* SaveFile+Display.swift */,
+			);
+			path = Display;
+			sourceTree = "<group>";
+		};
+		939A3845E754C07E10D6976B /* Sprites */ = {
+			isa = PBXGroup;
+			children = (
+				B28800000000000000000001 /* FollowerView.swift */,
+				B26900000000000000000005 /* OverworldSprites.swift */,
+				F0A1B2000000000000000007 /* PokemonSprites.swift */,
+				AA51DE5E0000000000000002 /* PokemonSpriteView.swift */,
+			);
+			path = Sprites;
+			sourceTree = "<group>";
+		};
+		19059CF4342B151D3382CE9C /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				515C856C2A3B468300AC439D /* Color.swift */,
+				9622379B24B715DD006BBC43 /* CornerRadius.swift */,
+				B19800000000000000000003 /* Spacing.swift */,
+				B19800000000000000000001 /* Typography.swift */,
+			);
+			path = Theme;
+			sourceTree = "<group>";
+		};
+		F648B2EF33F560D76E514D70 /* Utility */ = {
+			isa = PBXGroup;
+			children = (
+				D19809F1653E932226FF52BB /* Alerts.swift */,
+				96FC07E423EF511500459450 /* Extensions.swift */,
+				FE0AFCED1806CF6CC43D659A /* Haptics.swift */,
+				96FC07E123EF511500459450 /* PopupHandler.swift */,
+				96FC07DE23EF50C700459450 /* TextResolver.swift */,
+			);
+			path = Utility;
+			sourceTree = "<group>";
+		};
+		52503C79D4528A6CB39B558A /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				00517A33A652DAE852C53E16 /* Components */,
+				8F40D2DE8C9116B9549E004A /* Display */,
+				939A3845E754C07E10D6976B /* Sprites */,
+				19059CF4342B151D3382CE9C /* Theme */,
+				F648B2EF33F560D76E514D70 /* Utility */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		6B0748E011ED9C26E2B59DD9 /* Startup */ = {
+			isa = PBXGroup;
+			children = (
+				96FC082F23EF59AA00459450 /* LoadingVC.swift */,
+			);
+			path = Startup;
+			sourceTree = "<group>";
+		};
+		E63479A9E842A99B7F2CC2CB /* Stats */ = {
+			isa = PBXGroup;
+			children = (
+				B27400000000000000000001 /* ClosestToOddsView.swift */,
+				B20500000000000000000004 /* EncounterDayTVC.swift */,
+				B1870000000000000000000A /* EncounterHistoryChartView.swift */,
+				B1870000000000000000000C /* EncounterHistoryTVC.swift */,
+				B21000000000000000000005 /* GenderRatioView.swift */,
+				B17700000000000000000015 /* GoalProgressCard.swift */,
+				B19000000000000000000003 /* HuntingCalendarView.swift */,
+				AB52DE5E000000000000F002 /* HuntRankingView.swift */,
+				AB52DE5E000000000000F001 /* HuntRankRow.swift */,
+				454668927CA4DEF8DD8A8F5A /* LuckRow.swift */,
+				0DC1FBA88328600AA7DF2C9D /* LuckyDateRow.swift */,
+				1D5A48736C9F55354A7736D7 /* NatureChartView.swift */,
+				9611FA9E492F68F31BDE0416 /* PeriodChartView.swift */,
+				2EEDA61CC8AB213395372361 /* RecordCard.swift */,
+				B10C0A0000000000000000B2 /* StatsVC.swift */,
+				6E00B1DC465C8AFBBCC0B756 /* TappableColumn.swift */,
+				B21000000000000000000001 /* UsageGridView.swift */,
+				CA654D4858207C263458AB0B /* UsageRowView.swift */,
+				A65CB9957CECCA901BA95C2F /* YearChartView.swift */,
+				B28300000000000000000C01 /* YearComparisonChartView.swift */,
+				B28300000000000000000D01 /* YearComparisonVC.swift */,
+				B18900000000000000000005 /* YearInReviewCards.swift */,
+				B18900000000000000000003 /* YearInReviewCardView.swift */,
+				B18900000000000000000007 /* YearInReviewVC.swift */,
+			);
+			path = Stats;
+			sourceTree = "<group>";
+		};
+		610EACF9D59DFE144324BFE8 /* Teams */ = {
+			isa = PBXGroup;
+			children = (
+				B28400000000000000002701 /* TeamMemberPickerTVC.swift */,
+				B28400000000000000002501 /* TeamsTVC.swift */,
+				B28400000000000000002601 /* TeamTVC.swift */,
+				B28400000000000000002001 /* TypeCoverageView.swift */,
+			);
+			path = Teams;
 			sourceTree = "<group>";
 		};
 		1E768A63DCEEA1C159AFBAB5 /* Startup */ = {
@@ -1743,33 +2044,6 @@
 			);
 			name = Startup;
 			path = Startup;
-			sourceTree = "<group>";
-		};
-		1F76ED5981C3AE324B3A811C /* Modal */ = {
-			isa = PBXGroup;
-			children = (
-				A4F519D744D07E15E42A48BC /* CatchDatePickerVC.swift */,
-				96FC083723EF59C000459450 /* GameSettingsModalVC.swift */,
-				96435D4824571D0A00C45A00 /* HuntPickerModalVC.swift */,
-				963A5A4D24DD9D5400765AE0 /* IncrementVC.swift */,
-				9625741F26B402080056B09C /* MovePickerModalTVC.swift */,
-				96FC083823EF59C000459450 /* PokeballModalVC.swift */,
-				96435D442455C31A00C45A00 /* PokemonPickerModalVC.swift */,
-				96760A0C25629883005CAC5E /* RearrangeHuntsTVC.swift */,
-			);
-			name = Modal;
-			path = Modal;
-			sourceTree = "<group>";
-		};
-		25BD7A27DB9F3B7B969F5C2D /* Theme */ = {
-			isa = PBXGroup;
-			children = (
-				B19800000000000000000003 /* Spacing.swift */,
-				B19800000000000000000001 /* Typography.swift */,
-				515C856C2A3B468300AC439D /* Color.swift */,
-			);
-			name = Theme;
-			path = Theme;
 			sourceTree = "<group>";
 		};
 		311D7C10C3CBFBEDA7728CFB /* Journey */ = {
@@ -2172,63 +2446,6 @@
 			path = App;
 			sourceTree = "<group>";
 		};
-		A30C2A803F938502AE9F3FC6 /* View */ = {
-			isa = PBXGroup;
-			children = (
-				88B75C37F49E3EC60FD57BD9 /* Collection */,
-				B21200000000000000001902 /* CatchRateControls.swift */,
-				B29500000000000000B60001 /* SafariLeadControls.swift */,
-				B19900000000000000000003 /* SectionHeader.swift */,
-				B19900000000000000000001 /* StatTile.swift */,
-				B27800000000000000000301 /* OddsCurveView.swift */,
-				BAC0B0000000000000000011 /* BackupSettingsView.swift */,
-				E3FA28399793BC87B2572691 /* MenuCard.swift */,
-				B1B60A000000000000000019 /* Bingo */,
-				CCF9CB8C702F7D88075BC906 /* Stats */,
-				B28400000000000000000104 /* Teams */,
-				B32200000000000000000018 /* Photos */,
-				18261A520B9AF898BB73D38B /* Journey */,
-				5913B7E3D4F0C6B4BEA842CD /* CatchDetail */,
-				96A72990245F12C500AF3F5F /* ButtonStrip.swift */,
-				AA51DE5E0000000000000002 /* PokemonSpriteView.swift */,
-				B28800000000000000000001 /* FollowerView.swift */,
-				6719D034E3CFD6B73371F886 /* EmptyStateView.swift */,
-				967F62FF2465C608008F2C4B /* GameSettingsCell.swift */,
-				967F63032465C8FB008F2C4B /* GameSettingsContainer.swift */,
-				F95B5EBB43AD40AB34598AFA /* HuntHeaderView.swift */,
-				A1B2C3D4E5F6071829304153 /* IconGridView.swift */,
-				5FD625845E4AACABFF6A1B98 /* ToastView.swift */,
-				B316000000000000000000F2 /* CountingNumber.swift */,
-				B320000000000000000002A2 /* EvolutionTreeView.swift */,
-				BA6E85001DD5542189F24541 /* GlowView.swift */,
-			);
-			name = View;
-			path = View;
-			sourceTree = "<group>";
-		};
-		A53F35EC02E06255171CFBAA /* Cells */ = {
-			isa = PBXGroup;
-			children = (
-				B21200000000000000001E00 /* MenuSectionCells.swift */,
-				B21200000000000000001102 /* AchievementCell.swift */,
-				B2120000000000000000001B /* BattlerCell.swift */,
-				B27600000000000000000005 /* StatLeaderCell.swift */,
-				649C86ADE1B0C9417F5BF7C9 /* CatchCell.swift */,
-				16631B03F165E64E41B32CE7 /* SaveFileProgressCell.swift */,
-				96FC081123EF58A500459450 /* CurrentHuntCell.swift */,
-				96435D4A24571E8500C45A00 /* HuntPickerCell.swift */,
-				96FC081223EF58A500459450 /* MenuCell.swift */,
-				969BEFA326B2E63B00FDF445 /* MoveCell.swift */,
-				9625742326B4028F0056B09C /* MovePickerCell.swift */,
-				96FC080F23EF58A500459450 /* PokeballCell.swift */,
-				96FC081023EF58A500459450 /* PokemonCell.swift */,
-				96435D4624561E1C00C45A00 /* PokemonPickerCell.swift */,
-				B29500000000000000B30001 /* SafariZoneCells.swift */,
-			);
-			name = Cells;
-			path = Cells;
-			sourceTree = "<group>";
-		};
 		B10C0A00000000000000310C /* Persistence */ = {
 			isa = PBXGroup;
 			children = (
@@ -2287,52 +2504,6 @@
 			path = Catches;
 			sourceTree = "<group>";
 		};
-		CC511102753E15BD6740B954 /* TableViewController */ = {
-			isa = PBXGroup;
-			children = (
-				EDA1D3CF9987B88DFB8B9766 /* HuntingScopeTVC.swift */,
-				EA9DDAE481D5B2E2708CB2E4 /* SaveFileFormTVC.swift */,
-				8E44ECA8AA2B4B1EEFC62F01 /* SaveFileTVC.swift */,
-				66C7C4E3B6FB945E91FC49F2 /* SaveFileProgressTVC.swift */,
-				57C9B9B745A2EEE98AFF919F /* GameCollectionTVC.swift */,
-				B21200000000000000001408 /* AchievementDetailTVC.swift */,
-				B21200000000000000001104 /* AchievementsTVC.swift */,
-				B2120000000000000000001D /* BattlersTVC.swift */,
-				B28000000000000000000009 /* PhasesTVC.swift */,
-				B28400000000000000002701 /* TeamMemberPickerTVC.swift */,
-				B28400000000000000002601 /* TeamTVC.swift */,
-				B32200000000000000000025 /* PhotoPartyPickerTVC.swift */,
-				B32200000000000000000023 /* PhotoSpotPickerTVC.swift */,
-				B32200000000000000000021 /* PhotoAlbumTVC.swift */,
-				B28400000000000000002501 /* TeamsTVC.swift */,
-				B27600000000000000000007 /* StatRankingTVC.swift */,
-				B20200000000000000000022 /* LocationsOverviewTVC.swift */,
-				B20200000000000000000007 /* LocationsTVC.swift */,
-				B29700000000000000B10001 /* LocationNeighboursTVC.swift */,
-				B20200000000000000000026 /* TechniquesInfoTVC.swift */,
-				B1870000000000000000000C /* EncounterHistoryTVC.swift */,
-				B20500000000000000000004 /* EncounterDayTVC.swift */,
-				B18600000000000000000009 /* PPPresetPickerTVC.swift */,
-				B12600000000000000000009 /* BingoTemplatePickerTVC.swift */,
-				B1B60A000000000000000015 /* BingoBoardsTVC.swift */,
-				70F6A1F2DCC918AF60596AA6 /* CatchDetailTVC.swift */,
-				B20700000000000000000008 /* CatchMovesTVC.swift */,
-				B10C0A000000000000005805 /* OptionPickerTVC.swift */,
-				CE7F71281B079D457FDB64CE /* CatchesTVC.swift */,
-				BBCCCF3B9CA4B91D4BE0506A /* CollectionTVC.swift */,
-				51FC43E028872E8B004EA69C /* GameSelector.swift */,
-				96FC082723EF598E00459450 /* HuntsTVC.swift */,
-				B10C0A000000000000000F0A /* JourneyDetailTVC.swift */,
-				B10C0A000000000000000F08 /* JourneysTVC.swift */,
-				B10C0A000000000000000F0C /* LinkCatchTVC.swift */,
-				96FC082623EF598E00459450 /* MenuTVC.swift */,
-				969BEF9126B2DEBC00FDF445 /* PPCounterTVC.swift */,
-				96FC082823EF598E00459450 /* PokedexTVC.swift */,
-			);
-			name = TableViewController;
-			path = TableViewController;
-			sourceTree = "<group>";
-		};
 		D7CBC92EBACC2681740EAF90 /* Journeys */ = {
 			isa = PBXGroup;
 			children = (
@@ -2355,35 +2526,6 @@
 			);
 			name = Journeys;
 			path = Journeys;
-			sourceTree = "<group>";
-		};
-		E8811AC4641D3747098C7826 /* Utility */ = {
-			isa = PBXGroup;
-			children = (
-				B21200000000000000001406 /* AchievementAnnouncer.swift */,
-				B19900000000000000000005 /* ButtonStyles.swift */,
-				B19600000000000000000009 /* MilestoneCelebration.swift */,
-				B28800000000000000000A01 /* PlaybackExporter.swift */,
-				B19600000000000000000005 /* MilestoneText.swift */,
-				B19100000000000000000001 /* HuntLuckText.swift */,
-				B320000000000000000001A2 /* EvolutionStepText.swift */,
-				B28100000000000000000101 /* CatchLuckText.swift */,
-				B28600000000000000000D01 /* HuntSuggestionText.swift */,
-				957D3874CF9D840176595F5F /* ShinyExpectationText.swift */,
-				C4A1A0000000000000000003 /* HuntCounterText.swift */,
-				F0A1B2000000000000000101 /* FormPicker.swift */,
-				F0A1B2000000000000000007 /* PokemonSprites.swift */,
-				B26900000000000000000005 /* OverworldSprites.swift */,
-				B3220000000000000000001F /* PhotoArt.swift */,
-				D19809F1653E932226FF52BB /* Alerts.swift */,
-				96FC07E423EF511500459450 /* Extensions.swift */,
-				FE0AFCED1806CF6CC43D659A /* Haptics.swift */,
-				96FC07E123EF511500459450 /* PopupHandler.swift */,
-				9689C72A24084FBC0007AD5D /* SwitchStateService.swift */,
-				96FC07DE23EF50C700459450 /* TextResolver.swift */,
-			);
-			name = Utility;
-			path = Utility;
 			sourceTree = "<group>";
 		};
 		EC7CACFDFA79C9D95A492A5A /* Resources */ = {
@@ -2440,42 +2582,6 @@
 			);
 			name = Domain;
 			path = Domain;
-			sourceTree = "<group>";
-		};
-		F7A8A1B1849F45879A824E2A /* ViewController */ = {
-			isa = PBXGroup;
-			children = (
-				B21200000000000000001904 /* CatchRateVC.swift */,
-				B29500000000000000B10101 /* SafariAreaVC.swift */,
-				B29500000000000000B10001 /* SafariZoneVC.swift */,
-				B29500000000000000B40001 /* SafariObjectGuideVC.swift */,
-				B18900000000000000000007 /* YearInReviewVC.swift */,
-				B28300000000000000000D01 /* YearComparisonVC.swift */,
-				B26900000000000000000009 /* JourneyPlaybackVC.swift */,
-				B2920000000000000000000C01 /* CatchPlaybackVC.swift */,
-				B28800000000000000000C01 /* PlaybackSettingsVC.swift */,
-				0DD551700000000000000006 /* OddsSimulatorVC.swift */,
-				B1B60A000000000000000017 /* BingoBoardVC.swift */,
-				0D6D284B31DA2160DBCF4401 /* BingoPlaybackVC.swift */,
-				E3B67C6A44D14E9B9AFD8101 /* EvolutionVC.swift */,
-				B10C0A000000000000005806 /* CatchStatsVC.swift */,
-				B28700000000000000000C01 /* CatchReportVC.swift */,
-				B27300000000000000000003 /* BattleReadinessVC.swift */,
-				B28500000000000000000C01 /* TrainingPlannerVC.swift */,
-				B27800000000000000000401 /* OddsCurveVC.swift */,
-				B320000000000000000003A2 /* EvolutionTreeVC.swift */,
-				B10C0A000000000000005901 /* NaturePickerVC.swift */,
-				96FC082F23EF59AA00459450 /* LoadingVC.swift */,
-				9660629D24B4BF3200B2B654 /* LocationVC.swift */,
-				1F76ED5981C3AE324B3A811C /* Modal */,
-				96FC083023EF59AA00459450 /* SettingsVC.swift */,
-				96FC082E23EF59AA00459450 /* ShinyTrackerVC.swift */,
-				B10C0A0000000000000000B2 /* StatsVC.swift */,
-				B32200000000000000000029 /* PhotoDetailVC.swift */,
-				B32200000000000000000027 /* PhotoComposerVC.swift */,
-			);
-			name = ViewController;
-			path = ViewController;
 			sourceTree = "<group>";
 		};
 		FDE5A7430947C7A8EAA76D99 /* Odds */ = {
@@ -2536,18 +2642,6 @@
 				B1B60A0000000000000000F1 /* GetLinkableBingoCatches.swift */,
 				B1B60A000000000000000009 /* GetBingoBoards.swift */,
 				B1B60A000000000000000007 /* BingoDTOs.swift */,
-			);
-			name = Bingo;
-			path = Bingo;
-			sourceTree = "<group>";
-		};
-		B1B60A000000000000000019 /* Bingo */ = {
-			isa = PBXGroup;
-			children = (
-				B1B60A00000000000000001C /* BingoProgressText.swift */,
-				B1B60A00000000000000001A /* BingoSquareCell.swift */,
-				051120BA7C1BAC6FC8EA1D01 /* BingoPlaybackView.swift */,
-				46592D67B41A3698010A3401 /* BingoSparkleBurstView.swift */,
 			);
 			name = Bingo;
 			path = Bingo;
