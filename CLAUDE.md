@@ -21,13 +21,15 @@ ShinyDex/
     Ports/         Protocols for outside needs (ResourceLoader, KeyValueStore, LocationLinkProvider)
   Persistence/     CoreDataStack, Core Data repositories and the versioned ShinyDex.xcdatamodeld. The only layer that imports CoreData
   Infrastructure/  Implementations of the Application ports (bundle resources, UserDefaults, Serebii links)
-  Presentation/    UIKit screens, cells and views. Screens receive the AppContainer through their initialiser
+  Presentation/    UIKit screens, cells and views, one folder per feature (matching Application). Screens receive the AppContainer through their initialiser
+    Shared/        Theme tokens, shared components (StatTile, SectionHeader, button styles, pickers), sprites, display extensions and utilities
+    Playback/      Playback views, settings and exporter shared by catch, journey and bingo playback
   Resources/, TextFile/  Bundled JSON and text data
 ShinyDexTests/     Domain, handler (in-memory repositories), persistence round-trip and store migration tests
 ```
 
 - Screens only send commands and run queries. They never use repositories or domain entities; queries return DTOs and commands take typed IDs.
-- A new feature gets a folder in Domain and Application, a Core Data repository if it stores data, and its handlers exposed on AppContainer.
+- A new feature gets a folder in Domain, Application and Presentation, a Core Data repository if it stores data, and its handlers exposed on AppContainer.
 - Never edit an existing Core Data model version. Add a new one and set it as current, and keep stored formats (entity and attribute names, JSON keys) unchanged.
 - The Xcode project doesn't sync folders, so new files must be added to `ShinyDex.xcodeproj` as well as to disk.
 
