@@ -15,6 +15,7 @@ class PokemonSpriteView: UIView {
 	fileprivate let tapRecognizer = UITapGestureRecognizer()
 	fileprivate var tapToPlaySprite: FLAnimatedImage?
 	fileprivate var restingImage: UIImage?
+	fileprivate var isReplayQueued = false
 
 	override init(frame: CGRect) {
 		super.init(frame: frame)
@@ -22,7 +23,7 @@ class PokemonSpriteView: UIView {
 		imageView.contentMode = .scaleToFill
 		imageView.layer.magnificationFilter = .nearest
 		imageView.loopCompletionBlock = { [weak self] _ in
-			self?.showTapToPlayStill()
+			self?.finishLoop()
 		}
 		addSubview(imageView)
 		tapRecognizer.addTarget(self, action: #selector(playAnimationOnce))
@@ -36,6 +37,7 @@ class PokemonSpriteView: UIView {
 	func setPokemon(named name: String) {
 		tapToPlaySprite = nil
 		restingImage = nil
+		isReplayQueued = false
 		imageView.animatedImage = nil
 		imageView.image = nil
 		if let asset = NSDataAsset(name: name) {
@@ -75,6 +77,22 @@ class PokemonSpriteView: UIView {
 		tapRecognizer.isEnabled = allowsTapToPlay && tapToPlaySprite != nil
 	}
 
+	fileprivate func finishLoop() {
+		guard isReplayQueued else {
+			showTapToPlayStill()
+			return
+		}
+		isReplayQueued = false
+		DispatchQueue.main.async { [weak self] in
+			self?.replayAnimation()
+		}
+	}
+
+	fileprivate func replayAnimation() {
+		imageView.animatedImage = nil
+		imageView.animatedImage = tapToPlaySprite
+	}
+
 	fileprivate func showTapToPlayStill() {
 		guard let sprite = tapToPlaySprite else { return }
 		imageView.animatedImage = nil
@@ -105,5 +123,15 @@ class PokemonSpriteView: UIView {
 	@objc func playAnimationOnce() {
 		guard let sprite = tapToPlaySprite, imageView.animatedImage == nil else { return }
 		imageView.animatedImage = sprite
+	}
+
+	func playAnimationOrQueueReplay() {
+		guard tapToPlaySprite != nil else { return }
+		if imageView.animatedImage == nil {
+			playAnimationOnce()
+		}
+		else {
+			isReplayQueued = true
+		}
 	}
 }
