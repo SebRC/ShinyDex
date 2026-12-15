@@ -56,7 +56,7 @@ class ShinyTrackerVC: UIViewController {
     }
 
     @objc fileprivate func saveSyncRoundsApplied(_ notification: Notification) {
-        reloadPokemon()
+        reloadPokemonAnimatingNewEncounters()
         resolveEncounterDetails()
         let milestones = notification.reachedMilestones.filter { $0.number == pokemon.number }
         guard view.window != nil, !milestones.isEmpty else { return }
@@ -87,6 +87,19 @@ class ShinyTrackerVC: UIViewController {
         if let updated = container.getPokemonDetails.handle(GetPokemonDetailsQuery(number: pokemon.number)) {
             pokemon = updated
         }
+    }
+
+    fileprivate func reloadPokemonAnimatingNewEncounters() {
+        let previousEncounters = pokemon.encounters
+        reloadPokemon()
+        if pokemon.encounters > previousEncounters {
+            playSpriteAnimation()
+        }
+    }
+
+    fileprivate func playSpriteAnimation() {
+        guard view.window != nil, !UIAccessibility.isReduceMotionEnabled else { return }
+        spriteView.playAnimationOrQueueReplay()
     }
 
     fileprivate func layOutViews() {
@@ -369,7 +382,7 @@ class ShinyTrackerVC: UIViewController {
 
     fileprivate func changeEncounters(_ change: ChangeEncountersCommand.Change) {
         let milestone = container.changeEncounters.handle(ChangeEncountersCommand(number: pokemon.number, change: change))
-        reloadPokemon()
+        reloadPokemonAnimatingNewEncounters()
         resolveEncounterDetails()
         if let milestone = milestone {
             MilestoneCelebration.play(milestone, on: encountersValueLabel, in: view, labelAnchor: heroView)
@@ -398,7 +411,7 @@ class ShinyTrackerVC: UIViewController {
 
     fileprivate func changeChain(_ change: ChangeChainCommand.Change) {
         container.changeChain.handle(ChangeChainCommand(number: pokemon.number, change: change))
-        reloadPokemon()
+        reloadPokemonAnimatingNewEncounters()
         resolveEncounterDetails()
     }
 
