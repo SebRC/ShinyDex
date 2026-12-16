@@ -85,6 +85,15 @@ class Catch {
         phases += legacyPhaseCatchIds.filter { id in !phases.contains { $0.catchId == id } }.map { CatchPhase(catchId: $0, foundAt: marks[$0]) }
         legacyPhaseCatchIds = []
         legacyLinkedPhaseCatchIds = []
+        removeEarlierPhaseEncounters(using: catchesById)
+    }
+
+    func removeEarlierPhaseEncounters(using catchesById: [UUID: Catch]) {
+        let marked = phases.compactMap { phase in phase.foundAt.map { (catchId: phase.catchId, mark: $0) } }
+        guard let latest = marked.max(by: { $0.mark < $1.mark }), encounters >= latest.mark,
+              let foundAtTotal = encounterTotalAtFind, let latestFoundAtTotal = catchesById[latest.catchId]?.encounterTotalAtFind,
+              foundAtTotal - latestFoundAtTotal < encounters else { return }
+        encounters -= latest.mark
     }
 
     func findPhase(_ catchId: UUID) -> CatchPhase? {

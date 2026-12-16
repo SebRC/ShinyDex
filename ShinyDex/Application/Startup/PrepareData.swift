@@ -4,6 +4,7 @@ struct PrepareDataCommand {}
 
 final class PrepareDataHandler {
     static let catchBackfillCompletedKey = "didBackfillCatches_v1"
+    static let finalPhaseEncountersSeparatedKey = "didSeparateFinalPhaseEncounters_v1"
 
     private let pokemonRepository: PokemonRepository
     private let catchRepository: CatchRepository
@@ -28,12 +29,14 @@ final class PrepareDataHandler {
         if allPokemon.isEmpty {
             insertPokemon(names: names, from: 0)
             insertInitialMoves()
+            keyValueStore.set(true, forKey: PrepareDataHandler.finalPhaseEncountersSeparatedKey)
             return
         }
         if allPokemon.count != names.count {
             insertPokemon(names: names, from: allPokemon.count)
         }
         backfillCatchesIfNeeded()
+        separateFinalPhaseEncountersIfNeeded()
         convertLegacyPhases()
         clearImpossibleCaughtAsStages()
     }
@@ -49,6 +52,19 @@ final class PrepareDataHandler {
             catchRepository.update(caught)
         }
         catchRepository.save()
+    }
+
+    private func separateFinalPhaseEncountersIfNeeded() {
+        guard !keyValueStore.getBool(forKey: PrepareDataHandler.finalPhaseEncountersSeparatedKey) else { return }
+        let catches = catchRepository.getAll()
+        let catchesById = Dictionary(catches.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        for caught in catches where !caught.phases.isEmpty {
+            caught.removeEarlierPhaseEncounters(using: catchesById)
+            catchRepository.update(caught)
+        }
+        if catchRepository.save() {
+            keyValueStore.set(true, forKey: PrepareDataHandler.finalPhaseEncountersSeparatedKey)
+        }
     }
 
     private func convertLegacyPhases() {

@@ -196,6 +196,7 @@ struct BackupDocument: Codable {
     var saveFiles: [SaveFileRecord]? = nil
     var catchPlacements: [CatchPlacementRecord]? = nil
     var photos: [PhotoRecord]? = nil
+    var catchesCountOnlyTheirFinalPhase: Bool? = nil
 
     func encode() throws -> Data {
         let encoder = JSONEncoder()
@@ -241,6 +242,7 @@ extension BackupDocument {
          encounterLedger: EncounterLedger?, yearlyGoals: [YearlyGoal], dailyEncounters: [DailyEncounters], teams: [Team] = [], saveFiles: [SaveFile] = [],
          catchPlacements: [CatchPlacement] = [], photos: [Photo] = [], createdDate: Date) {
         formatVersion = BackupDocument.currentFormatVersion
+        catchesCountOnlyTheirFinalPhase = true
         self.createdDate = createdDate
         self.pokemon = pokemon.map {
             PokemonRecord(number: $0.number, encounters: $0.encounters, chain: $0.chain, isBeingHunted: $0.isBeingHunted, generation: $0.generation, isShinyCharmActive: $0.isShinyCharmActive,
@@ -303,6 +305,9 @@ extension BackupDocument {
                   legacyPhaseCatchIds: $0.phases == nil ? $0.phaseCatchIds ?? [] : [], legacyLinkedPhaseCatchIds: $0.linkedPhaseCatchIds ?? [])
         }
         let catchesById = Dictionary(restored.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        if catchesCountOnlyTheirFinalPhase != true {
+            restored.forEach { $0.removeEarlierPhaseEncounters(using: catchesById) }
+        }
         restored.forEach { $0.convertLegacyPhases(using: catchesById) }
         return restored
     }

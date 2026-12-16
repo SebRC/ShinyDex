@@ -18,8 +18,7 @@ struct PhaseTimeline: Equatable {
             return Find(catchId: phase.catchId, foundAt: separateCursor)
         }
         let latestMark = countedInTarget.compactMap { $0.foundAt }.max() ?? 0
-        let isTargetCountedFromLatestPhase = latestMark > targetEncounters
-        let huntEncounters = isTargetCountedFromLatestPhase ? latestMark + targetEncounters : targetEncounters
+        let huntEncounters = latestMark + targetEncounters
         let huntFinds = countedInTarget.compactMap { phase in
             phase.foundAt.map { Find(catchId: phase.catchId, foundAt: separateCursor + $0) }
         }
