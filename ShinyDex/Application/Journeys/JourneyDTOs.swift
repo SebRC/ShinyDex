@@ -95,6 +95,7 @@ struct JourneyPlayback: Equatable {
     let companions: [CatchSummary]
     let games: [Games]
     let isPlayerFemale: Bool
+    var isPlayerFromSaveFile = false
     var luckiestFind: LuckiestFind? = nil
     var dayNumbers: [Int?] = []
     var startDate: Date? = nil

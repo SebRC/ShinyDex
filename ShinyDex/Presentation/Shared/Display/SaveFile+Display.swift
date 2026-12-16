@@ -14,6 +14,15 @@ extension GameLanguage {
     }
 }
 
+extension TrainerGender {
+    var title: String {
+        switch self {
+        case .boy: return "Boy"
+        case .girl: return "Girl"
+        }
+    }
+}
+
 extension Games {
     var coverImage: UIImage? {
         return GamesList.games[self].flatMap { PixelArt.makeCenteredImage(named: $0.coverPokemon) }
@@ -50,7 +59,7 @@ extension SaveFileSummary {
     }
 
     var trainerLine: String? {
-        let parts = [trainerName.map { "OT \($0)" }, trainerId.map { "ID \(SaveFileSummary.formatTrainerId($0))" }, language?.title].compactMap { $0 }
+        let parts = [trainerName.map { "OT \($0)" }, trainerGender?.title, trainerId.map { "ID \(SaveFileSummary.formatTrainerId($0))" }, language?.title].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 

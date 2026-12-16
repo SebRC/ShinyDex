@@ -1,6 +1,6 @@
 import UIKit
 
-class ShinyTrackerVC: UIViewController {
+class ShinyTrackerVC: UIViewController, HuntKeyboardActions {
     fileprivate let plusButton = UIButton.make(.primary, title: "1", symbolName: "plus", typeStyle: .title1, symbolSize: 26, cornerRadius: CornerRadius.large)
     fileprivate let minusButton = UIButton.make(.secondary, symbolName: "minus", symbolSize: 28, cornerRadius: CornerRadius.large)
     fileprivate let breakChainButton = UIButton.make(.secondary, symbolName: "arrow.counterclockwise", symbolSize: 20, cornerRadius: CornerRadius.large)
@@ -77,6 +77,7 @@ class ShinyTrackerVC: UIViewController {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        becomeFirstResponder()
         if (!hasAppeared && !UIAccessibility.isReduceMotionEnabled) {
             spriteView.playAnimationOnce()
         }
@@ -367,6 +368,22 @@ class ShinyTrackerVC: UIViewController {
 
     fileprivate func isAddToHuntButtonEnabled() -> Bool {
         return !pokemon.isBeingHunted
+    }
+
+    override var canBecomeFirstResponder: Bool {
+        return true
+    }
+
+    override var keyCommands: [UIKeyCommand]? {
+        return [HuntMenu.makeQuickAddCommand()]
+    }
+
+    func addEncounterCommand() {
+        plusPressed()
+    }
+
+    func removeEncounterCommand() {
+        minusPressed()
     }
 
     @objc fileprivate func plusPressed() {

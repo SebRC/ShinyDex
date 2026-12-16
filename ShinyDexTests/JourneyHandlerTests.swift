@@ -5,12 +5,14 @@ final class JourneyHandlerTests: XCTestCase {
     private var pokemon: InMemoryPokemonRepository!
     private var catches: InMemoryCatchRepository!
     private var journeys: InMemoryJourneyRepository!
+    private var saveFiles: InMemorySaveFileRepository!
     private let evolutions = Evolutions(evolvesFrom: [-1, 0, 1, -1])
 
     override func setUp() {
         pokemon = InMemoryPokemonRepository(names: ["Bulbasaur", "Ivysaur", "Venusaur", "Charmander"])
         catches = InMemoryCatchRepository()
         journeys = InMemoryJourneyRepository()
+        saveFiles = InMemorySaveFileRepository()
     }
 
     private func logCatch(_ number: Int, isFailed: Bool = false) -> CatchID {
@@ -31,7 +33,8 @@ final class JourneyHandlerTests: XCTestCase {
     private func getPlayback(_ id: JourneyID, store: KeyValueStore = InMemoryKeyValueStore(), includesPhases: Bool = true) -> JourneyPlayback? {
         var utc = Calendar(identifier: .gregorian)
         utc.timeZone = TimeZone(identifier: "UTC")!
-        return GetJourneyPlaybackHandler(journeyRepository: journeys, catchRepository: catches, pokemonRepository: pokemon, keyValueStore: store, calendar: utc)
+        return GetJourneyPlaybackHandler(journeyRepository: journeys, catchRepository: catches, pokemonRepository: pokemon, saveFileRepository: saveFiles,
+                                         keyValueStore: store, calendar: utc)
             .handle(GetJourneyPlaybackQuery(journeyId: id, includesPhases: includesPhases))
     }
 
@@ -183,6 +186,27 @@ final class JourneyHandlerTests: XCTestCase {
         ChoosePlaybackPlayerHandler(keyValueStore: store).handle(ChoosePlaybackPlayerCommand(isFemale: true))
 
         XCTAssertEqual(getPlayback(id, store: store)?.isPlayerFemale, true)
+    }
+
+    func test_playback_ofAJourneyLinkedToASaveFile_usesThatTrainersBoyOrGirl() {
+        let id = CreateJourneyHandler(journeyRepository: journeys).handle(CreateJourneyCommand(name: "Sinnoh", pokemonNumbers: [0]))
+        let entry = getDetails(id)!.entries[0]
+        UpdateJourneyHandler(journeyRepository: journeys).handle(UpdateJourneyCommand(journeyId: id, change: .link(entry: entry.id, catchId: logCatch(0, in: .Platinum, on: 1))))
+        let store = InMemoryKeyValueStore()
+        ChoosePlaybackPlayerHandler(keyValueStore: store).handle(ChoosePlaybackPlayerCommand(isFemale: true))
+        var platinum = SaveFile(game: .Platinum)
+        saveFiles.save(platinum)
+        LinkJourneyToSaveFileHandler(saveFileRepository: saveFiles).handle(LinkJourneyToSaveFileCommand(journeyId: id, saveFileId: SaveFileID(rawValue: platinum.id)))
+
+        XCTAssertEqual(getPlayback(id, store: store)?.isPlayerFemale, true)
+        XCTAssertEqual(getPlayback(id, store: store)?.isPlayerFromSaveFile, false)
+
+        platinum = saveFiles.getAll()[0]
+        platinum.trainerGender = .boy
+        saveFiles.save(platinum)
+
+        XCTAssertEqual(getPlayback(id, store: store)?.isPlayerFemale, false)
+        XCTAssertEqual(getPlayback(id, store: store)?.isPlayerFromSaveFile, true)
     }
 
     func test_playbackSettings_startAtTheDefaults() {

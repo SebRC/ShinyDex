@@ -47,6 +47,7 @@ ShinyDexTests/     Domain, handler (in-memory repositories), persistence round-t
 
 - Build all UI programmatically. Storyboards and xibs are legacy; don't add new ones or extend existing ones, and prefer replacing them when touching that code.
 - Support iOS 18 and later. Don't add `#available` checks or fallbacks for older versions.
+- The same target also runs on the Mac with Mac Catalyst. Guard phone-only behaviour with `ProcessInfo.processInfo.isMacCatalystApp`, and give every action sheet and share sheet a `popoverPresentationController` anchor.
 - Use the design tokens, never raw values:
   - Fonts: `UILabel(style:weight:color:)` or `UIFont.make(_:weight:monospacedDigits:)` with a `TypeStyle`. No `systemFont(ofSize:)`. Fonts scale with Dynamic Type, so avoid fixed heights around text.
   - Colours: the semantic `Color` tokens (`background`, `surface`, `surfaceRaised`, `separator`, `textPrimary`…`textQuaternary`, `accent`, `accentSubtle`, `onAccent`, `danger`, `success`). Raw `Grey`/`Orange` shades only for chart gradients.

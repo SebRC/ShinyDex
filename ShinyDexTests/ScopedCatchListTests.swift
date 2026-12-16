@@ -18,7 +18,7 @@ final class ScopedCatchListTests: XCTestCase {
 
     private func makeContainer() -> AppContainer {
         return AppContainer(coreDataStack: store.stack, resourceLoader: StubResourceLoader(), keyValueStore: keyValueStore, locationLinkProvider: SerebiiLocationLinkProvider(), backupFolder: InMemoryBackupFolder(),
-                            saveSyncLinkFolder: InMemorySaveSyncLinkFolder(), appliedRoundEventsRepository: InMemoryAppliedRoundEventsRepository(), linkConnectionStatus: StubLinkConnectionStatus())
+                            saveSyncLinkFolder: InMemorySaveSyncLinkFolder(), appliedRoundEventsRepository: InMemoryAppliedRoundEventsRepository(), linkConnectionStatus: StubLinkConnectionStatus(), nearbyDeviceFinder: StubNearbyDeviceFinder())
     }
 
     private func logCatch(in game: Games, to container: AppContainer) {

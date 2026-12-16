@@ -19,6 +19,7 @@ struct PlaybackSettingsOptions {
     let canShowCrown: Bool
     var encounterAreas: [EncounterArea] = []
     var includesTour = true
+    var canChoosePlayer = true
 }
 
 final class PlaybackSettingsVC: UIViewController {
@@ -106,9 +107,11 @@ final class PlaybackSettingsVC: UIViewController {
         addSection("Weather", content: makeGrid(weathers.map { weather in
             makeTile(title: weather?.title ?? "Scenery Default", weather: weather, isSelected: weather == settings.weather) { $0.weather = weather }
         }))
-        addSection("Player", content: makeGrid([false, true].map { isFemale in
-            makeTile(title: isFemale ? "Girl" : "Boy", isPlayerFemale: isFemale, pixelScale: playerPreviewScale, isSelected: isFemale == settings.isPlayerFemale) { $0.isPlayerFemale = isFemale }
-        }))
+        if options.canChoosePlayer {
+            addSection("Player", content: makeGrid([false, true].map { isFemale in
+                makeTile(title: isFemale ? "Girl" : "Boy", isPlayerFemale: isFemale, pixelScale: playerPreviewScale, isSelected: isFemale == settings.isPlayerFemale) { $0.isPlayerFemale = isFemale }
+            }))
+        }
         if options.games.count > 1 {
             addSection("Game", content: makeGrid(options.games.map { game in
                 makeTile(title: game.displayName, game: game, pixelScale: playerPreviewScale, isSelected: game == settings.game) { $0.game = game }

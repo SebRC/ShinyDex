@@ -6,6 +6,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
 	func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
 		guard let windowScene = scene as? UIWindowScene else { return }
+		MacWindow.configure(windowScene)
 		let container = (UIApplication.shared.delegate as! AppDelegate).container
 		let window = UIWindow(windowScene: windowScene)
 		window.overrideUserInterfaceStyle = .dark
@@ -19,12 +20,13 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 	func sceneDidBecomeActive(_ scene: UIScene) {
 		guard let container = (UIApplication.shared.delegate as? AppDelegate)?.container else { return }
 		container.runAutomaticBackup.handle(RunAutomaticBackupCommand())
-		(UIApplication.shared.delegate as? AppDelegate)?.saveSyncLink.becomeActive()
+		(UIApplication.shared.delegate as? AppDelegate)?.startNetworkServices()
 		AchievementAnnouncer.announceNewUnlocks(using: container)
 	}
 
 	func sceneWillResignActive(_ scene: UIScene) {
-		(UIApplication.shared.delegate as? AppDelegate)?.saveSyncLink.resignActive()
+		guard !ProcessInfo.processInfo.isMacCatalystApp else { return }
+		(UIApplication.shared.delegate as? AppDelegate)?.stopNetworkServices()
 	}
 
 	func sceneDidEnterBackground(_ scene: UIScene) {

@@ -5,6 +5,7 @@ struct SaveFileFields: Equatable {
     var trainerName: String?
     var trainerId: Int?
     var language: GameLanguage?
+    var trainerGender: TrainerGender?
 }
 
 struct CreateSaveFileCommand {
@@ -24,7 +25,7 @@ final class CreateSaveFileHandler {
     @discardableResult
     func handle(_ command: CreateSaveFileCommand) -> SaveFileID {
         let saveFile = SaveFile(game: command.game, label: command.fields.label, trainerName: command.fields.trainerName, trainerId: command.fields.trainerId,
-                                language: command.fields.language, createdDate: makeCurrentDate())
+                                language: command.fields.language, trainerGender: command.fields.trainerGender, createdDate: makeCurrentDate())
         saveFileRepository.save(saveFile)
         return SaveFileID(rawValue: saveFile.id)
     }

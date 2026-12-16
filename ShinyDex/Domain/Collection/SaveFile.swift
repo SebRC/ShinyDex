@@ -10,6 +10,20 @@ enum GameLanguage: String, CaseIterable {
     case korean = "KOR"
 }
 
+enum TrainerGender: String, CaseIterable {
+    case boy
+    case girl
+}
+
+extension Games {
+    var trainerGenders: [TrainerGender] {
+        switch self {
+        case .Red, .Blue, .Yellow, .Gold, .Silver: return [.boy]
+        default: return TrainerGender.allCases
+        }
+    }
+}
+
 struct SaveFile: Equatable {
     static let trainerIdRange = 0...65535
     static let maximumTrainerNameLength = 7
@@ -21,16 +35,18 @@ struct SaveFile: Equatable {
     var trainerName: String?
     var trainerId: Int?
     var language: GameLanguage?
+    var trainerGender: TrainerGender?
     var journeyIds: [UUID]
     var isFavourite: Bool
     var completedMilestones: [String: Date]
+    var undatedMilestoneIds: Set<String>
     var ground: LivesHereGround
     var weather: LivesHereWeather
     var timeOfDay: LivesHereTimeOfDay
     let createdDate: Date
 
     init(id: UUID = UUID(), game: Games, label: String? = nil, trainerName: String? = nil, trainerId: Int? = nil, language: GameLanguage? = nil,
-         journeyIds: [UUID] = [], isFavourite: Bool = false, completedMilestones: [String: Date] = [:], ground: LivesHereGround = .plains, weather: LivesHereWeather = .auto,
+         trainerGender: TrainerGender? = nil, journeyIds: [UUID] = [], isFavourite: Bool = false, completedMilestones: [String: Date] = [:], undatedMilestoneIds: Set<String> = [], ground: LivesHereGround = .plains, weather: LivesHereWeather = .auto,
          timeOfDay: LivesHereTimeOfDay = .auto,
          createdDate: Date = Date()) {
         self.id = id
@@ -39,9 +55,11 @@ struct SaveFile: Equatable {
         self.trainerName = SaveFile.normalizeTrainerName(trainerName)
         self.trainerId = SaveFile.normalizeTrainerId(trainerId)
         self.language = language
+        self.trainerGender = trainerGender.flatMap { game.trainerGenders.contains($0) ? $0 : nil }
         self.journeyIds = SaveFile.normalizeJourneyIds(journeyIds)
         self.isFavourite = isFavourite
         self.completedMilestones = completedMilestones
+        self.undatedMilestoneIds = undatedMilestoneIds.subtracting(completedMilestones.keys)
         self.ground = ground
         self.weather = weather
         self.timeOfDay = timeOfDay
@@ -49,16 +67,22 @@ struct SaveFile: Equatable {
     }
 
     var completedMilestoneIds: Set<String> {
-        return Set(completedMilestones.keys)
+        return Set(completedMilestones.keys).union(undatedMilestoneIds)
     }
 
-    mutating func setMilestone(_ id: String, isCompleted: Bool, on date: Date) {
-        if isCompleted {
-            completedMilestones[id] = completedMilestones[id] ?? date
+    mutating func completeMilestone(_ id: String, on date: Date?) {
+        completedMilestones[id] = date
+        if date == nil {
+            undatedMilestoneIds.insert(id)
         }
         else {
-            completedMilestones[id] = nil
+            undatedMilestoneIds.remove(id)
         }
+    }
+
+    mutating func removeMilestone(_ id: String) {
+        completedMilestones[id] = nil
+        undatedMilestoneIds.remove(id)
     }
 
     static func normalizeLabel(_ label: String?, for game: Games) -> String {
@@ -92,15 +116,23 @@ struct SaveFile: Equatable {
         return (text ?? "").split(separator: ",").compactMap { UUID(uuidString: String($0)) }
     }
 
-    static func encodeCompletedMilestones(_ milestones: [String: Date]) -> String? {
-        guard !milestones.isEmpty else { return nil }
-        let secondsById = milestones.mapValues { $0.timeIntervalSince1970 }
+    static func encodeCompletedMilestones(_ milestones: [String: Date], undatedIds: Set<String> = []) -> String? {
+        guard !milestones.isEmpty || !undatedIds.isEmpty else { return nil }
+        var secondsById: [String: Any] = milestones.mapValues { $0.timeIntervalSince1970 }
+        undatedIds.subtracting(milestones.keys).forEach { secondsById[$0] = NSNull() }
         return (try? JSONSerialization.data(withJSONObject: secondsById, options: [.sortedKeys])).flatMap { String(data: $0, encoding: .utf8) }
     }
 
     static func decodeCompletedMilestones(_ text: String?) -> [String: Date] {
-        guard let data = text?.data(using: .utf8),
-              let secondsById = (try? JSONSerialization.jsonObject(with: data)) as? [String: Double] else { return [:] }
-        return secondsById.mapValues { Date(timeIntervalSince1970: $0) }
+        return decodeMilestoneSeconds(text).compactMapValues { ($0 as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue) } }
+    }
+
+    static func decodeUndatedMilestoneIds(_ text: String?) -> Set<String> {
+        return Set(decodeMilestoneSeconds(text).filter { $0.value is NSNull }.keys)
+    }
+
+    private static func decodeMilestoneSeconds(_ text: String?) -> [String: Any] {
+        guard let data = text?.data(using: .utf8) else { return [:] }
+        return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
     }
 }

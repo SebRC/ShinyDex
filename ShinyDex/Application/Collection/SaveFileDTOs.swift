@@ -7,6 +7,7 @@ struct SaveFileSummary: Equatable {
     let trainerName: String?
     let trainerId: Int?
     let language: GameLanguage?
+    let trainerGender: TrainerGender?
     let livingCount: Int
     let caughtCount: Int
     let isFavourite: Bool
@@ -83,7 +84,8 @@ struct SaveFileSummaries {
 
     func makeSummary(of saveFile: SaveFile) -> SaveFileSummary {
         return SaveFileSummary(id: SaveFileID(rawValue: saveFile.id), game: saveFile.game, label: saveFile.label, trainerName: saveFile.trainerName,
-                               trainerId: saveFile.trainerId, language: saveFile.language, livingCount: log.findCatchIds(livingIn: saveFile.id).count,
+                               trainerId: saveFile.trainerId, language: saveFile.language,
+                               trainerGender: saveFile.trainerGender, livingCount: log.findCatchIds(livingIn: saveFile.id).count,
                                caughtCount: log.findCatchIds(caughtOn: saveFile.id).count, isFavourite: saveFile.isFavourite)
     }
 
@@ -112,24 +114,10 @@ struct SaveFileProgress: Equatable {
         let id: MilestoneID
         let title: String
         let detail: String?
-        let imageName: String?
+        let isCompleted: Bool
         let completedDate: Date?
-
-        var isCompleted: Bool {
-            return completedDate != nil
-        }
     }
 
-    struct Section: Equatable {
-        let kind: MilestoneSection
-        let items: [Item]
-
-        var completedCount: Int {
-            return items.filter { $0.isCompleted }.count
-        }
-    }
-
-    let sections: [Section]
     let stars: [Item]
 
     var earnedStars: Int {
@@ -137,6 +125,6 @@ struct SaveFileProgress: Equatable {
     }
 
     var isEmpty: Bool {
-        return sections.isEmpty && stars.isEmpty
+        return stars.isEmpty
     }
 }

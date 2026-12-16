@@ -145,8 +145,9 @@ final class JourneyPlaybackVC: UIViewController {
     @objc fileprivate func settingsPressed() {
         let settings = PlaybackSettings(game: game, isPlayerFemale: playback.isPlayerFemale, includesPhases: playback.includesPhases, scenery: scenery,
                                         weather: weather, showsCrown: showsCrown)
-        let options = PlaybackSettingsOptions(games: playback.games, canChoosePhases: hasPhases, canShowTargetsOnly: canShowTargetsOnly,
+        var options = PlaybackSettingsOptions(games: playback.games, canChoosePhases: hasPhases, canShowTargetsOnly: canShowTargetsOnly,
                                               canShowCrown: playback.luckiestFind != nil)
+        options.canChoosePlayer = !playback.isPlayerFromSaveFile
         let settingsVC = PlaybackSettingsVC(settings: settings, options: options)
         settingsVC.onFinish = { [weak self] updated in
             guard updated != settings else { return }

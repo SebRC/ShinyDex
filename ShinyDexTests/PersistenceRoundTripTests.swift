@@ -502,12 +502,14 @@ final class PersistenceRoundTripTests: XCTestCase {
         var saveFile = SaveFile(game: .Heartgold, label: "Main", trainerName: "Lyra", trainerId: 54321, language: .german, journeyIds: [journeyId], createdDate: created)
         CoreDataSaveFileRepository(managedContext: store.context).save(saveFile)
         saveFile.label = "Living dex"
+        saveFile.trainerGender = .girl
         saveFile.isFavourite = true
         saveFile.ground = .snow
         saveFile.weather = .rain
         saveFile.timeOfDay = .night
-        saveFile.setMilestone("zephyr-badge", isCompleted: true, on: created)
-        saveFile.setMilestone("champion", isCompleted: true, on: created.addingTimeInterval(3600))
+        saveFile.completeMilestone("zephyr-badge", on: created)
+        saveFile.completeMilestone("champion", on: created.addingTimeInterval(3600))
+        saveFile.completeMilestone("star-complete-the-national-pokedex", on: nil)
         CoreDataSaveFileRepository(managedContext: store.context).save(saveFile)
         let bare = SaveFile(game: .Emerald, createdDate: created.addingTimeInterval(60))
         CoreDataSaveFileRepository(managedContext: store.context).save(bare)
