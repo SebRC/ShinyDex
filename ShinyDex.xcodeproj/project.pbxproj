@@ -78,6 +78,7 @@
 		FBCB8E6CB459DA42CF2FA7AB /* LivesHereGroundArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = E50927F92F501428AEBD314E /* LivesHereGroundArt.swift */; };
 		39014600585257B9B4F8883C /* SaveFileFormTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA9DDAE481D5B2E2708CB2E4 /* SaveFileFormTVC.swift */; };
 		BBEB7C8774B8F84F8D2A7ABF /* SaveFileTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E44ECA8AA2B4B1EEFC62F01 /* SaveFileTVC.swift */; };
+		B318000000000000000000F1 /* StarDateVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B318000000000000000000F2 /* StarDateVC.swift */; };
 		43BDAC8E70ADC68860F6F79A /* SaveFileProgressTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66C7C4E3B6FB945E91FC49F2 /* SaveFileProgressTVC.swift */; };
 		7FB02F7E52D47654773D9CE5 /* GameCollectionTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57C9B9B745A2EEE98AFF919F /* GameCollectionTVC.swift */; };
 		7071A9C4600D0CA6D04B6956 /* SaveFile+Display.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16ECDE89E3BBB64E304D7711 /* SaveFile+Display.swift */; };
@@ -640,6 +641,20 @@
 		B28700000000000000000A02 /* HuntLength.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28700000000000000000A01 /* HuntLength.swift */; };
 		B18700000000000000000004 /* DailyEncountersRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = B18700000000000000000003 /* DailyEncountersRepository.swift */; };
 		B18700000000000000000006 /* CoreDataDailyEncountersRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = B18700000000000000000005 /* CoreDataDailyEncountersRepository.swift */; };
+		B31800000000000000000002 /* ReplacementLoss.swift in Sources */ = {isa = PBXBuildFile; fileRef = B31800000000000000000001 /* ReplacementLoss.swift */; };
+		B31800000000000000000004 /* NearbyDeviceFinder.swift in Sources */ = {isa = PBXBuildFile; fileRef = B31800000000000000000003 /* NearbyDeviceFinder.swift */; };
+		B31800000000000000000007 /* DeviceCopyDTOs.swift in Sources */ = {isa = PBXBuildFile; fileRef = B31800000000000000000006 /* DeviceCopyDTOs.swift */; };
+		B31800000000000000000009 /* StartFindingNearbyDevices.swift in Sources */ = {isa = PBXBuildFile; fileRef = B31800000000000000000008 /* StartFindingNearbyDevices.swift */; };
+		B3180000000000000000000B /* StopFindingNearbyDevices.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3180000000000000000000A /* StopFindingNearbyDevices.swift */; };
+		B3180000000000000000000D /* GetNearbyDevices.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3180000000000000000000C /* GetNearbyDevices.swift */; };
+		B3180000000000000000000F /* PreviewCopyFromDevice.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3180000000000000000000E /* PreviewCopyFromDevice.swift */; };
+		B31800000000000000000011 /* CopyDataFromDevice.swift in Sources */ = {isa = PBXBuildFile; fileRef = B31800000000000000000010 /* CopyDataFromDevice.swift */; };
+		B31800000000000000000013 /* GetDeviceCopyStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = B31800000000000000000012 /* GetDeviceCopyStatus.swift */; };
+		B31800000000000000000015 /* DeviceCopyNetwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = B31800000000000000000014 /* DeviceCopyNetwork.swift */; };
+		B31800000000000000000018 /* DeviceCopyTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B31800000000000000000017 /* DeviceCopyTVC.swift */; };
+		B3180000000000000000001A /* DeviceCopyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B31800000000000000000019 /* DeviceCopyTests.swift */; };
+		B3180000000000000000001C /* MacWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3180000000000000000001B /* MacWindow.swift */; };
+		B3180000000000000000001E /* HuntMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3180000000000000000001D /* HuntMenu.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -724,6 +739,7 @@
 		E50927F92F501428AEBD314E /* LivesHereGroundArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LivesHereGroundArt.swift; sourceTree = "<group>"; };
 		EA9DDAE481D5B2E2708CB2E4 /* SaveFileFormTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveFileFormTVC.swift; sourceTree = "<group>"; };
 		8E44ECA8AA2B4B1EEFC62F01 /* SaveFileTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveFileTVC.swift; sourceTree = "<group>"; };
+		B318000000000000000000F2 /* StarDateVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StarDateVC.swift; sourceTree = "<group>"; };
 		66C7C4E3B6FB945E91FC49F2 /* SaveFileProgressTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveFileProgressTVC.swift; sourceTree = "<group>"; };
 		57C9B9B745A2EEE98AFF919F /* GameCollectionTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCollectionTVC.swift; sourceTree = "<group>"; };
 		16ECDE89E3BBB64E304D7711 /* SaveFile+Display.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SaveFile+Display.swift"; sourceTree = "<group>"; };
@@ -880,6 +896,7 @@
 		B29200000000000000000024 /* ShinyDex 24.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 24.xcdatamodel"; sourceTree = "<group>"; };
 		B29200000000000000000025 /* ShinyDex 25.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 25.xcdatamodel"; sourceTree = "<group>"; };
 		B29200000000000000000026 /* ShinyDex 26.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 26.xcdatamodel"; sourceTree = "<group>"; };
+		B29200000000000000000027 /* ShinyDex 27.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 27.xcdatamodel"; sourceTree = "<group>"; };
 		B20700000000000000000001 /* ShinyDex 15.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 15.xcdatamodel"; sourceTree = "<group>"; };
 		B20600000000000000000008 /* CatchAbilitiesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatchAbilitiesTests.swift; sourceTree = "<group>"; };
 		B20600000000000000000006 /* abilities.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = abilities.json; sourceTree = "<group>"; };
@@ -1317,6 +1334,20 @@
 		B18700000000000000000003 /* DailyEncountersRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyEncountersRepository.swift; sourceTree = "<group>"; };
 		B18700000000000000000005 /* CoreDataDailyEncountersRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreDataDailyEncountersRepository.swift; sourceTree = "<group>"; };
 		B18700000000000000000007 /* ShinyDex 12.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 12.xcdatamodel"; sourceTree = "<group>"; };
+		B31800000000000000000001 /* ReplacementLoss.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplacementLoss.swift; sourceTree = "<group>"; };
+		B31800000000000000000003 /* NearbyDeviceFinder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NearbyDeviceFinder.swift; sourceTree = "<group>"; };
+		B31800000000000000000006 /* DeviceCopyDTOs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceCopyDTOs.swift; sourceTree = "<group>"; };
+		B31800000000000000000008 /* StartFindingNearbyDevices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartFindingNearbyDevices.swift; sourceTree = "<group>"; };
+		B3180000000000000000000A /* StopFindingNearbyDevices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StopFindingNearbyDevices.swift; sourceTree = "<group>"; };
+		B3180000000000000000000C /* GetNearbyDevices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetNearbyDevices.swift; sourceTree = "<group>"; };
+		B3180000000000000000000E /* PreviewCopyFromDevice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewCopyFromDevice.swift; sourceTree = "<group>"; };
+		B31800000000000000000010 /* CopyDataFromDevice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CopyDataFromDevice.swift; sourceTree = "<group>"; };
+		B31800000000000000000012 /* GetDeviceCopyStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetDeviceCopyStatus.swift; sourceTree = "<group>"; };
+		B31800000000000000000014 /* DeviceCopyNetwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceCopyNetwork.swift; sourceTree = "<group>"; };
+		B31800000000000000000017 /* DeviceCopyTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceCopyTVC.swift; sourceTree = "<group>"; };
+		B31800000000000000000019 /* DeviceCopyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceCopyTests.swift; sourceTree = "<group>"; };
+		B3180000000000000000001B /* MacWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacWindow.swift; sourceTree = "<group>"; };
+		B3180000000000000000001D /* HuntMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HuntMenu.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1623,6 +1654,7 @@
 		1D5C7AB0C05A4B87A6A4D5EB /* Presentation */ = {
 			isa = PBXGroup;
 			children = (
+				B31800000000000000000016 /* DeviceCopy */,
 				213BEBC6EF0FC4EAB8A07672 /* Achievements */,
 				A1BFB7ECDD596395AA1E9832 /* Backup */,
 				30F91EBF08F8B430B2ECA6F7 /* Battlers */,
@@ -1747,6 +1779,7 @@
 				D3D107A91E5637527E4A98E3 /* SaveFileProgress+Display.swift */,
 				16631B03F165E64E41B32CE7 /* SaveFileProgressCell.swift */,
 				66C7C4E3B6FB945E91FC49F2 /* SaveFileProgressTVC.swift */,
+				B318000000000000000000F2 /* StarDateVC.swift */,
 				8E44ECA8AA2B4B1EEFC62F01 /* SaveFileTVC.swift */,
 			);
 			path = Collection;
@@ -1755,6 +1788,7 @@
 		88FC43BE62BD3DE15F82FFFB /* Hunts */ = {
 			isa = PBXGroup;
 			children = (
+				B3180000000000000000001D /* HuntMenu.swift */,
 				96A72990245F12C500AF3F5F /* ButtonStrip.swift */,
 				96FC081123EF58A500459450 /* CurrentHuntCell.swift */,
 				C4A1A0000000000000000003 /* HuntCounterText.swift */,
@@ -2133,6 +2167,7 @@
 		631E177776843970596D5BF0 /* Application */ = {
 			isa = PBXGroup;
 			children = (
+				B31800000000000000000005 /* DeviceCopy */,
 				29C79FE1184FC75B39627887 /* Scope */,
 				7C3113DF9F8740340A9A0079 /* Collection */,
 				B29500000000000000A00000 /* SafariZone */,
@@ -2244,6 +2279,7 @@
 		7C3F6113E0DA851F0724AAB4 /* Infrastructure */ = {
 			isa = PBXGroup;
 			children = (
+				B31800000000000000000014 /* DeviceCopyNetwork.swift */,
 				B21200000000000000001809 /* PokemonCatchDataLoader.swift */,
 				B21200000000000000000012 /* MoveCategoriesLoader.swift */,
 				B28400000000000000002201 /* MoveTypingLoader.swift */,
@@ -2295,6 +2331,7 @@
 		961B5C4D2652837E00918D91 /* ShinyDexTests */ = {
 			isa = PBXGroup;
 			children = (
+				B31800000000000000000019 /* DeviceCopyTests.swift */,
 				CFF984E8026AE2B09CB1C40D /* HuntingScopeTests.swift */,
 				5DA2907F5177EA6B523D248E /* SaveFileTests.swift */,
 				52F9F5131BD7EA6B37E26ED0 /* LivesHereSettingsTests.swift */,
@@ -2437,6 +2474,7 @@
 		9F36757FC5E61225B7304E7C /* App */ = {
 			isa = PBXGroup;
 			children = (
+				B3180000000000000000001B /* MacWindow.swift */,
 				96FC079C23EF192400459450 /* AppDelegate.swift */,
 				96FC07D823EF437C00459450 /* SceneDelegate.swift */,
 				37A68D2BCC65B0D2B86AC4C2 /* AppContainer.swift */,
@@ -2606,6 +2644,7 @@
 		FFEB6BB220ADEBFAFB386D38 /* Ports */ = {
 			isa = PBXGroup;
 			children = (
+				B31800000000000000000003 /* NearbyDeviceFinder.swift */,
 				B19500000000000000000001 /* BackupFolder.swift */,
 				B3160000000000000000001B /* StoreChangeObserver.swift */,
 				B31600000000000000000019 /* LinkConnectionStatus.swift */,
@@ -2650,6 +2689,7 @@
 		BAC0B0000000000000000017 /* Backup */ = {
 			isa = PBXGroup;
 			children = (
+				B31800000000000000000001 /* ReplacementLoss.swift */,
 				BAC0B0000000000000000001 /* Backup.swift */,
 				BAC0B0000000000000000003 /* BackupRepository.swift */,
 			);
@@ -2710,6 +2750,28 @@
 				B1770000000000000000000F /* SetYearlyGoal.swift */,
 			);
 			path = Progress;
+			sourceTree = "<group>";
+		};
+		B31800000000000000000005 /* DeviceCopy */ = {
+			isa = PBXGroup;
+			children = (
+				B31800000000000000000012 /* GetDeviceCopyStatus.swift */,
+				B31800000000000000000010 /* CopyDataFromDevice.swift */,
+				B3180000000000000000000E /* PreviewCopyFromDevice.swift */,
+				B3180000000000000000000C /* GetNearbyDevices.swift */,
+				B3180000000000000000000A /* StopFindingNearbyDevices.swift */,
+				B31800000000000000000008 /* StartFindingNearbyDevices.swift */,
+				B31800000000000000000006 /* DeviceCopyDTOs.swift */,
+			);
+			path = DeviceCopy;
+			sourceTree = "<group>";
+		};
+		B31800000000000000000016 /* DeviceCopy */ = {
+			isa = PBXGroup;
+			children = (
+				B31800000000000000000017 /* DeviceCopyTVC.swift */,
+			);
+			path = DeviceCopy;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -2874,6 +2936,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B3180000000000000000001A /* DeviceCopyTests.swift in Sources */,
 				B21200000000000000001A01 /* CatchRateTests.swift in Sources */,
 				B21200000000000000001201 /* AchievementTests.swift in Sources */,
 				B21200000000000000000311 /* GetCatchStatsTests.swift in Sources */,
@@ -2969,6 +3032,19 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B3180000000000000000001E /* HuntMenu.swift in Sources */,
+				B3180000000000000000001C /* MacWindow.swift in Sources */,
+				B31800000000000000000018 /* DeviceCopyTVC.swift in Sources */,
+				B31800000000000000000015 /* DeviceCopyNetwork.swift in Sources */,
+				B31800000000000000000013 /* GetDeviceCopyStatus.swift in Sources */,
+				B31800000000000000000011 /* CopyDataFromDevice.swift in Sources */,
+				B3180000000000000000000F /* PreviewCopyFromDevice.swift in Sources */,
+				B3180000000000000000000D /* GetNearbyDevices.swift in Sources */,
+				B3180000000000000000000B /* StopFindingNearbyDevices.swift in Sources */,
+				B31800000000000000000009 /* StartFindingNearbyDevices.swift in Sources */,
+				B31800000000000000000007 /* DeviceCopyDTOs.swift in Sources */,
+				B31800000000000000000004 /* NearbyDeviceFinder.swift in Sources */,
+				B31800000000000000000002 /* ReplacementLoss.swift in Sources */,
 				B21200000000000000002401 /* CombinedStats.swift in Sources */,
 				B21200000000000000002201 /* JourneyTally.swift in Sources */,
 				B21200000000000000001E01 /* MenuSectionCells.swift in Sources */,
@@ -3055,6 +3131,7 @@
 				39014600585257B9B4F8883C /* SaveFileFormTVC.swift in Sources */,
 				BBEB7C8774B8F84F8D2A7ABF /* SaveFileTVC.swift in Sources */,
 				43BDAC8E70ADC68860F6F79A /* SaveFileProgressTVC.swift in Sources */,
+				B318000000000000000000F1 /* StarDateVC.swift in Sources */,
 				4C97B095D1E22B21C0FBD17D /* HuntingScopeTVC.swift in Sources */,
 				498662F63D2536DE978A169D /* HuntingScopeSettings.swift in Sources */,
 				0395710FF730A29D3FB81F2E /* HuntingScopeReader.swift in Sources */,
@@ -3685,7 +3762,10 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				SUPPORTS_MACCATALYST = YES;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
+				"DEVELOPMENT_TEAM[sdk=macosx*]" = "";
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -3707,7 +3787,10 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				SUPPORTS_MACCATALYST = YES;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
+				"DEVELOPMENT_TEAM[sdk=macosx*]" = "";
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -3773,8 +3856,9 @@
 				B29200000000000000000024 /* ShinyDex 24.xcdatamodel */,
 				B29200000000000000000025 /* ShinyDex 25.xcdatamodel */,
 				B29200000000000000000026 /* ShinyDex 26.xcdatamodel */,
+				B29200000000000000000027 /* ShinyDex 27.xcdatamodel */,
 			);
-			currentVersion = B29200000000000000000026 /* ShinyDex 26.xcdatamodel */;
+			currentVersion = B29200000000000000000027 /* ShinyDex 27.xcdatamodel */;
 			path = ShinyDex.xcdatamodeld;
 			sourceTree = "<group>";
 			versionGroupType = wrapper.xcdatamodel;

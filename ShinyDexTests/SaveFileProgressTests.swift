@@ -28,32 +28,43 @@ final class SaveFileProgressTests: XCTestCase {
         return GetSaveFileProgressHandler(saveFileRepository: saveFiles, catalog: catalog).handle(GetSaveFileProgressQuery(saveFileId: saveFileId))
     }
 
-    private func setMilestone(_ saveFileId: SaveFileID, _ milestoneId: String, isCompleted: Bool = true) {
-        SetSaveFileMilestoneHandler(saveFileRepository: saveFiles, catalog: catalog, makeCurrentDate: { self.now })
-            .handle(SetSaveFileMilestoneCommand(saveFileId: saveFileId, milestoneId: MilestoneID(rawValue: milestoneId), isCompleted: isCompleted))
+    private func setMilestone(_ saveFileId: SaveFileID, _ milestoneId: String, isCompleted: Bool = true, on date: Date? = nil) {
+        SetSaveFileMilestoneHandler(saveFileRepository: saveFiles, catalog: catalog)
+            .handle(SetSaveFileMilestoneCommand(saveFileId: saveFileId, milestoneId: MilestoneID(rawValue: milestoneId), isCompleted: isCompleted, completedDate: date))
     }
 
     // MARK: Domain
 
-    func test_setMilestone_keepsTheFirstCompletionDate_andUnticking_forgetsIt() {
+    func test_completeMilestone_withOrWithoutADate_canBeRedated_andRemoved() {
         var saveFile = SaveFile(game: .Platinum)
         let first = Date(timeIntervalSince1970: 100), later = Date(timeIntervalSince1970: 200)
 
-        saveFile.setMilestone("coal-badge", isCompleted: true, on: first)
-        saveFile.setMilestone("coal-badge", isCompleted: true, on: later)
-        XCTAssertEqual(saveFile.completedMilestones, ["coal-badge": first])
-
-        saveFile.setMilestone("coal-badge", isCompleted: false, on: later)
+        saveFile.completeMilestone("coal-badge", on: nil)
+        XCTAssertEqual(saveFile.completedMilestoneIds, ["coal-badge"])
         XCTAssertEqual(saveFile.completedMilestones, [:])
+
+        saveFile.completeMilestone("coal-badge", on: first)
+        saveFile.completeMilestone("champion", on: later)
+        XCTAssertEqual(saveFile.completedMilestones, ["coal-badge": first, "champion": later])
+        XCTAssertEqual(saveFile.undatedMilestoneIds, [])
+
+        saveFile.completeMilestone("champion", on: nil)
+        saveFile.removeMilestone("coal-badge")
+        XCTAssertEqual(saveFile.completedMilestones, [:])
+        XCTAssertEqual(saveFile.completedMilestoneIds, ["champion"])
     }
 
-    func test_completedMilestones_encodeAndDecode_andEmptyOrBrokenTextMeansNone() {
+    func test_completedMilestones_encodeAndDecode_withUndatedOnes_andEmptyOrBrokenTextMeansNone() {
         let milestones = ["coal-badge": Date(timeIntervalSince1970: 1_764_000_000.5), "champion": Date(timeIntervalSince1970: 1_765_000_000)]
+        let text = SaveFile.encodeCompletedMilestones(milestones, undatedIds: ["star-platinum-flag"])
 
-        XCTAssertEqual(SaveFile.decodeCompletedMilestones(SaveFile.encodeCompletedMilestones(milestones)), milestones)
+        XCTAssertEqual(SaveFile.decodeCompletedMilestones(text), milestones)
+        XCTAssertEqual(SaveFile.decodeUndatedMilestoneIds(text), ["star-platinum-flag"])
+        XCTAssertEqual(SaveFile.decodeCompletedMilestones(#"{"zephyr-badge":1764000000}"#), ["zephyr-badge": Date(timeIntervalSince1970: 1_764_000_000)])
         XCTAssertNil(SaveFile.encodeCompletedMilestones([:]))
         XCTAssertEqual(SaveFile.decodeCompletedMilestones(nil), [:])
         XCTAssertEqual(SaveFile.decodeCompletedMilestones("not json"), [:])
+        XCTAssertEqual(SaveFile.decodeUndatedMilestoneIds("not json"), [])
     }
 
     func test_stars_countOnlyTheGamesStarMilestones() {
@@ -66,29 +77,32 @@ final class SaveFileProgressTests: XCTestCase {
 
     // MARK: Handlers
 
-    func test_progress_groupsTheGamesMilestonesBySection_withTrainerCardStarsApart() throws {
+    func test_progress_listsOnlyTheGamesTrainerCardStars() throws {
         let progress = try XCTUnwrap(getProgress(createSaveFile(.Platinum)))
 
-        XCTAssertEqual(progress.sections.map { $0.kind }, [.badges, .league, .legendaries])
-        XCTAssertEqual(progress.sections.first?.items.map { $0.title }, ["Coal Badge", "Forest Badge"])
-        XCTAssertEqual(progress.sections.first?.items.map { $0.imageName }, ["badge-coal", nil])
         XCTAssertEqual(progress.stars.map { $0.title }, ["Cynthia", "Platinum flag in the Underground"])
+        XCTAssertEqual(progress.stars.first?.detail, "Champion")
         XCTAssertEqual(progress.earnedStars, 0)
         XCTAssertFalse(progress.isEmpty)
     }
 
-    func test_tickingMilestones_recordsTheirDate_andEarnsStars() throws {
+    func test_earningStars_keepsTheChosenDateOrNone_andEarnsStars() throws {
         let saveFileId = createSaveFile(.Platinum)
 
-        setMilestone(saveFileId, "coal-badge")
-        now = now.addingTimeInterval(3600)
-        setMilestone(saveFileId, "champion")
+        setMilestone(saveFileId, "champion", on: now)
+        setMilestone(saveFileId, "star-platinum-flag")
 
-        let progress = try XCTUnwrap(getProgress(saveFileId))
-        XCTAssertEqual(progress.sections[0].completedCount, 1)
-        XCTAssertEqual(progress.sections[0].items[0].completedDate, Date(timeIntervalSince1970: 1_764_000_000))
-        XCTAssertEqual(progress.sections[1].items[0].completedDate, Date(timeIntervalSince1970: 1_764_003_600))
-        XCTAssertEqual(progress.earnedStars, 1)
+        var progress = try XCTUnwrap(getProgress(saveFileId))
+        XCTAssertEqual(progress.stars.map { $0.isCompleted }, [true, true])
+        XCTAssertEqual(progress.stars.map { $0.completedDate }, [now, nil])
+        XCTAssertEqual(progress.earnedStars, 2)
+
+        setMilestone(saveFileId, "star-platinum-flag", on: now.addingTimeInterval(3600))
+        progress = try XCTUnwrap(getProgress(saveFileId))
+        XCTAssertEqual(progress.stars[1].completedDate, now.addingTimeInterval(3600))
+        XCTAssertEqual(progress.earnedStars, 2)
+
+        setMilestone(saveFileId, "star-platinum-flag", isCompleted: false)
 
         setMilestone(saveFileId, "champion", isCompleted: false)
         XCTAssertEqual(getProgress(saveFileId)?.earnedStars, 0)
@@ -103,7 +117,7 @@ final class SaveFileProgressTests: XCTestCase {
         XCTAssertEqual(saveFiles.stored.first?.completedMilestones, [:])
     }
 
-    func test_progress_ofAGameWithoutMilestones_isEmpty_andOfAMissingSaveFile_isNil() {
+    func test_progress_ofAGameWithoutStars_isEmpty_andOfAMissingSaveFile_isNil() {
         XCTAssertEqual(getProgress(createSaveFile(.Red))?.isEmpty, true)
         XCTAssertNil(getProgress(SaveFileID(rawValue: UUID())))
     }

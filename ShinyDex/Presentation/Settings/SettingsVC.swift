@@ -132,6 +132,7 @@ class SettingsVC: GameSettingsHostVC {
         contentStack.addArrangedSubview(backupSettingsView)
         backupSettingsView.exportRow.addTarget(self, action: #selector(exportPressed), for: .touchUpInside)
         backupSettingsView.restoreRow.addTarget(self, action: #selector(restorePressed), for: .touchUpInside)
+        backupSettingsView.copyFromDeviceRow.addTarget(self, action: #selector(copyFromDevicePressed), for: .touchUpInside)
         backupSettingsView.automaticRow.addTarget(self, action: #selector(automaticBackupsPressed), for: .touchUpInside)
     }
 
@@ -297,6 +298,10 @@ class SettingsVC: GameSettingsHostVC {
         catch {
             presentBackupError(title: "Couldn't export backup", message: "The backup file could not be created. Please try again.")
         }
+    }
+
+    @objc fileprivate func copyFromDevicePressed() {
+        navigationController?.pushViewController(DeviceCopyTVC(container: container), animated: true)
     }
 
     @objc fileprivate func restorePressed() {

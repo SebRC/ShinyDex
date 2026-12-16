@@ -9,16 +9,19 @@ final class GetJourneyPlaybackHandler {
     private let journeyRepository: JourneyRepository
     private let catchRepository: CatchRepository
     private let pokemonRepository: PokemonRepository
+    private let saveFileRepository: SaveFileRepository
     private let keyValueStore: KeyValueStore
     private let forms: PokemonForms
     private let calendar: Calendar
 
-    init(journeyRepository: JourneyRepository, catchRepository: CatchRepository, pokemonRepository: PokemonRepository, keyValueStore: KeyValueStore, forms: PokemonForms = PokemonForms(),
+    init(journeyRepository: JourneyRepository, catchRepository: CatchRepository, pokemonRepository: PokemonRepository, saveFileRepository: SaveFileRepository,
+         keyValueStore: KeyValueStore, forms: PokemonForms = PokemonForms(),
          calendar: Calendar = .current) {
         self.calendar = calendar
         self.journeyRepository = journeyRepository
         self.catchRepository = catchRepository
         self.pokemonRepository = pokemonRepository
+        self.saveFileRepository = saveFileRepository
         self.keyValueStore = keyValueStore
         self.forms = forms
     }
@@ -29,10 +32,12 @@ final class GetJourneyPlaybackHandler {
         let companions = journey.findPlaybackCompanions(in: catchesById).filter { query.includesPhases || journey.isTarget($0.id) }
         guard !companions.isEmpty else { return nil }
         let mapper = CatchSummaryMapper(allPokemon: pokemonRepository.getAll(), forms: forms)
+        let linkedTrainerGender = saveFileRepository.getAll().first { $0.journeyIds.contains(journey.id) }?.trainerGender
         return JourneyPlayback(journeyName: journey.name,
                                companions: companions.compactMap(mapper.makeSummary),
                                games: Journey.rankPlaybackGames(of: companions),
-                               isPlayerFemale: keyValueStore.getBool(forKey: JourneyPlaybackKeys.isPlayerFemale),
+                               isPlayerFemale: linkedTrainerGender.map { $0 == .girl } ?? keyValueStore.getBool(forKey: JourneyPlaybackKeys.isPlayerFemale),
+                               isPlayerFromSaveFile: linkedTrainerGender != nil,
                                luckiestFind: GetJourneyPlaybackHandler.findLuckiest(of: companions),
                                dayNumbers: countDays(of: companions, since: journey.createdDate),
                                startDate: findStart(of: companions, since: journey.createdDate),

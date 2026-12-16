@@ -434,3 +434,25 @@ final class StubLinkConnectionStatus: LinkConnectionStatus {
     var isListening = false
     var connectedDeviceCount = 0
 }
+
+final class StubNearbyDeviceFinder: NearbyDeviceFinder {
+    var devices = [NearbyDevice]()
+    var dataByDeviceId = [String: Data]()
+    private(set) var isFinding = false
+
+    func startFinding(onChange: @escaping () -> Void) {
+        isFinding = true
+    }
+
+    func stopFinding() {
+        isFinding = false
+    }
+
+    func downloadData(from deviceId: String, completion: @escaping (Result<Data, Error>) -> Void) {
+        guard let data = dataByDeviceId[deviceId] else {
+            completion(.failure(NearbyDeviceDownloadError.deviceNotFound))
+            return
+        }
+        completion(.success(data))
+    }
+}

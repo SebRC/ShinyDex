@@ -135,8 +135,10 @@ struct BackupDocument: Codable {
         let language: String?
         let journeyIds: [UUID]
         let createdDate: Date
+        var trainerGender: String? = nil
         var isFavourite: Bool? = nil
         var completedMilestones: [String: Date]? = nil
+        var undatedMilestones: [String]? = nil
         var ground: String? = nil
         var weather: String? = nil
         var timeOfDay: String? = nil
@@ -278,8 +280,9 @@ extension BackupDocument {
         }
         self.saveFiles = saveFiles.map {
             SaveFileRecord(id: $0.id, game: $0.game.rawValue, label: $0.label, trainerName: $0.trainerName, trainerId: $0.trainerId, language: $0.language?.rawValue,
-                           journeyIds: $0.journeyIds, createdDate: $0.createdDate, isFavourite: $0.isFavourite,
-                           completedMilestones: $0.completedMilestones.isEmpty ? nil : $0.completedMilestones, ground: $0.ground.rawValue,
+                           journeyIds: $0.journeyIds, createdDate: $0.createdDate, trainerGender: $0.trainerGender?.rawValue, isFavourite: $0.isFavourite,
+                           completedMilestones: $0.completedMilestones.isEmpty ? nil : $0.completedMilestones,
+                           undatedMilestones: $0.undatedMilestoneIds.isEmpty ? nil : $0.undatedMilestoneIds.sorted(), ground: $0.ground.rawValue,
                            weather: $0.weather.rawValue, timeOfDay: $0.timeOfDay.rawValue)
         }
         self.catchPlacements = catchPlacements.map {
@@ -350,8 +353,10 @@ extension BackupDocument {
             records.compactMap { record in
                 Games(rawValue: record.game).map { game in
                     SaveFile(id: record.id, game: game, label: record.label, trainerName: record.trainerName, trainerId: record.trainerId,
-                             language: record.language.flatMap(GameLanguage.init(rawValue:)), journeyIds: record.journeyIds,
+                             language: record.language.flatMap(GameLanguage.init(rawValue:)),
+                             trainerGender: record.trainerGender.flatMap(TrainerGender.init(rawValue:)), journeyIds: record.journeyIds,
                              isFavourite: record.isFavourite ?? false, completedMilestones: record.completedMilestones ?? [:],
+                             undatedMilestoneIds: Set(record.undatedMilestones ?? []),
                              ground: record.ground.flatMap(LivesHereGround.init(rawValue:)) ?? .plains,
                              weather: record.weather.flatMap(LivesHereWeather.init(rawValue:)) ?? .auto,
                              timeOfDay: record.timeOfDay.flatMap(LivesHereTimeOfDay.init(rawValue:)) ?? .auto,

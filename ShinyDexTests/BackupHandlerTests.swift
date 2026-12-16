@@ -97,8 +97,9 @@ final class BackupHandlerTests: XCTestCase {
         goals.save(YearlyGoal(year: 2026, target: 30))
         teams.save(Team(name: "Doubles", memberIds: [caught.id], createdDate: exportDate))
         photos.save(Photo(spotId: 23, takenDate: exportDate, playerTile: PhotoTile(column: 0, row: 0), members: [PhotoMember(catchId: caught.id, tile: PhotoTile(column: 1, row: -1))]))
-        let platinum = SaveFile(game: .Platinum, label: "Main file", trainerName: "Dawn", trainerId: 12345, language: .english, isFavourite: true,
-                                completedMilestones: ["coal-badge": exportDate, "champion": exportDate.addingTimeInterval(86_400)], ground: .caveFloor, weather: .fireflies,
+        let platinum = SaveFile(game: .Platinum, label: "Main file", trainerName: "Dawn", trainerId: 12345, language: .english, trainerGender: .girl, isFavourite: true,
+                                completedMilestones: ["coal-badge": exportDate, "champion": exportDate.addingTimeInterval(86_400)],
+                                undatedMilestoneIds: ["star-platinum-flag-in-the-underground"], ground: .caveFloor, weather: .fireflies,
                                 timeOfDay: .dusk,
                                 createdDate: exportDate)
         let pearl = SaveFile(game: .Pearl, createdDate: exportDate)
@@ -236,6 +237,7 @@ final class BackupHandlerTests: XCTestCase {
         json["saveFiles"] = (json["saveFiles"] as? [[String: Any]])?.map { record in
             var record = record
             record["completedMilestones"] = nil
+            record["undatedMilestones"] = nil
             return record
         }
 
@@ -243,7 +245,7 @@ final class BackupHandlerTests: XCTestCase {
 
         let restored = try XCTUnwrap(backups.restored?.saveFiles)
         XCTAssertEqual(restored.count, 2)
-        XCTAssertTrue(restored.allSatisfy { $0.completedMilestones.isEmpty })
+        XCTAssertTrue(restored.allSatisfy { $0.completedMilestoneIds.isEmpty })
     }
 
     func test_restore_ofSaveFilesFromBeforeLivesHereSettings_startsThemOnPlainsWithAutoTimeAndWeather() throws {

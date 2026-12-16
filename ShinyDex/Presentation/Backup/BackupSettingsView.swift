@@ -4,6 +4,7 @@ class BackupSettingsView: UIView {
     let automaticRow = BackupActionRow(title: "Automatic backups", description: "", symbolName: "clock.arrow.circlepath")
     let exportRow = BackupActionRow(title: "Export backup", description: "Save catches, hunts, journeys and bingo boards to a file", symbolName: "square.and.arrow.up")
     let restoreRow = BackupActionRow(title: "Restore from backup", description: "Replace all current data with a backup file", symbolName: "arrow.counterclockwise")
+    let copyFromDeviceRow = BackupActionRow(title: "Copy from another device", description: "Replace all current data with the data on your Mac or iPhone over Wi-Fi", symbolName: "laptopcomputer.and.iphone")
 
     init() {
         super.init(frame: .zero)
@@ -13,6 +14,8 @@ class BackupSettingsView: UIView {
         card.stack.addArrangedSubview(exportRow)
         card.stack.addArrangedSubview(BackupSettingsView.makeSeparator())
         card.stack.addArrangedSubview(restoreRow)
+        card.stack.addArrangedSubview(BackupSettingsView.makeSeparator())
+        card.stack.addArrangedSubview(copyFromDeviceRow)
 
         let stack = UIStackView(arrangedSubviews: [card])
         stack.axis = .vertical

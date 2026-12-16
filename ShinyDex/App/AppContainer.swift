@@ -7,6 +7,7 @@ final class AppContainer {
     let backupFolder: BackupFolder
     let saveSyncLinkFolder: SaveSyncLinkFolder
     let linkConnectionStatus: LinkConnectionStatus
+    let nearbyDeviceFinder: NearbyDeviceFinder
     let storeChangeObserver: StoreChangeObserver
     let gameAvailability: GameAvailability
     lazy var pokemonLocations = PokemonLocationsLoader.load(from: resourceLoader)
@@ -44,12 +45,13 @@ final class AppContainer {
     let appliedRoundEventsRepository: AppliedRoundEventsRepository
 
     init(coreDataStack: CoreDataStack, resourceLoader: ResourceLoader, keyValueStore: KeyValueStore, locationLinkProvider: LocationLinkProvider, backupFolder: BackupFolder,
-         saveSyncLinkFolder: SaveSyncLinkFolder, appliedRoundEventsRepository: AppliedRoundEventsRepository, linkConnectionStatus: LinkConnectionStatus) {
+         saveSyncLinkFolder: SaveSyncLinkFolder, appliedRoundEventsRepository: AppliedRoundEventsRepository, linkConnectionStatus: LinkConnectionStatus, nearbyDeviceFinder: NearbyDeviceFinder) {
         self.coreDataStack = coreDataStack
         self.backupFolder = backupFolder
         self.saveSyncLinkFolder = saveSyncLinkFolder
         self.appliedRoundEventsRepository = appliedRoundEventsRepository
         self.linkConnectionStatus = linkConnectionStatus
+        self.nearbyDeviceFinder = nearbyDeviceFinder
         storeChangeObserver = CoreDataStoreChangeObserver(context: coreDataStack.viewContext)
         self.resourceLoader = resourceLoader
         self.keyValueStore = keyValueStore
@@ -231,7 +233,8 @@ final class AppContainer {
     var huntSuggester: HuntSuggester { HuntSuggester(locations: pokemonLocations, availability: gameAvailability, evolutions: evolutions, catchData: catchData, odds: odds) }
     var getHuntSuggestionMode: GetHuntSuggestionModeHandler { GetHuntSuggestionModeHandler(keyValueStore: keyValueStore) }
     var chooseHuntSuggestionMode: ChooseHuntSuggestionModeHandler { ChooseHuntSuggestionModeHandler(keyValueStore: keyValueStore) }
-    var getJourneyPlayback: GetJourneyPlaybackHandler { GetJourneyPlaybackHandler(journeyRepository: journeyRepository, catchRepository: catchRepository, pokemonRepository: pokemonRepository, keyValueStore: keyValueStore, forms: forms) }
+    var getJourneyPlayback: GetJourneyPlaybackHandler { GetJourneyPlaybackHandler(journeyRepository: journeyRepository, catchRepository: catchRepository, pokemonRepository: pokemonRepository,
+                                                                         saveFileRepository: saveFileRepository, keyValueStore: keyValueStore, forms: forms) }
     var choosePlaybackPlayer: ChoosePlaybackPlayerHandler { ChoosePlaybackPlayerHandler(keyValueStore: keyValueStore) }
     var getJourneyPlaybackSettings: GetJourneyPlaybackSettingsHandler { GetJourneyPlaybackSettingsHandler(keyValueStore: keyValueStore) }
     var saveJourneyPlaybackSettings: SaveJourneyPlaybackSettingsHandler { SaveJourneyPlaybackSettingsHandler(keyValueStore: keyValueStore) }
@@ -271,6 +274,15 @@ final class AppContainer {
     var turnOffAutomaticBackups: TurnOffAutomaticBackupsHandler { TurnOffAutomaticBackupsHandler(backupFolder: backupFolder, keyValueStore: keyValueStore) }
     var restoreBackup: RestoreBackupHandler { RestoreBackupHandler(backupRepository: backupRepository, pokemonRepository: pokemonRepository) }
 
+    // MARK: Device copy
+
+    var startFindingNearbyDevices: StartFindingNearbyDevicesHandler { StartFindingNearbyDevicesHandler(finder: nearbyDeviceFinder) }
+    var stopFindingNearbyDevices: StopFindingNearbyDevicesHandler { StopFindingNearbyDevicesHandler(finder: nearbyDeviceFinder) }
+    var getNearbyDevices: GetNearbyDevicesHandler { GetNearbyDevicesHandler(finder: nearbyDeviceFinder) }
+    var previewCopyFromDevice: PreviewCopyFromDeviceHandler { PreviewCopyFromDeviceHandler(finder: nearbyDeviceFinder, catchRepository: catchRepository, pokemonRepository: pokemonRepository, getBackupSummary: getBackupSummary) }
+    var copyDataFromDevice: CopyDataFromDeviceHandler { CopyDataFromDeviceHandler(restoreBackup: restoreBackup, keyValueStore: keyValueStore) }
+    var getDeviceCopyStatus: GetDeviceCopyStatusHandler { GetDeviceCopyStatusHandler(keyValueStore: keyValueStore) }
+
     // MARK: SaveSync link
 
     var applyHuntRounds: ApplyHuntRoundsHandler { ApplyHuntRoundsHandler(huntRepository: huntRepository, appliedRoundEventsRepository: appliedRoundEventsRepository, changeEncounters: changeEncounters, keyValueStore: keyValueStore) }
@@ -286,7 +298,7 @@ final class AppContainer {
     var getMenuSummary: GetMenuSummaryHandler { GetMenuSummaryHandler(getHunts: getHunts, getJourneys: getJourneys, getBingoBoards: getBingoBoards, catchRepository: scopedCatchRepository) }
     var prepareData: PrepareDataHandler { PrepareDataHandler(pokemonRepository: pokemonRepository, catchRepository: catchRepository, moveRepository: moveRepository, resourceLoader: resourceLoader, keyValueStore: keyValueStore, evolutions: evolutions) }
 
-    static func makeLive(linkServer: SaveSyncLinkServer) -> AppContainer {
+    static func makeLive(linkServer: SaveSyncLinkServer, nearbyDeviceFinder: NearbyDeviceFinder) -> AppContainer {
         let coreDataStack: CoreDataStack
         do {
             coreDataStack = try CoreDataStack()
@@ -304,6 +316,7 @@ final class AppContainer {
             backupFolder: backupFolder,
             saveSyncLinkFolder: BookmarkedSaveSyncLinkFolder(backupFolder: backupFolder),
             appliedRoundEventsRepository: JSONFileAppliedRoundEventsRepository.makeDefault(),
-            linkConnectionStatus: linkServer)
+            linkConnectionStatus: linkServer,
+            nearbyDeviceFinder: nearbyDeviceFinder)
     }
 }

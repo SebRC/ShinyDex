@@ -12,6 +12,7 @@ final class SaveFileFormTVC: UITableViewController, UITextFieldDelegate {
         case game
         case label
         case trainerName
+        case trainerGender
         case trainerId
         case language
     }
@@ -40,8 +41,8 @@ final class SaveFileFormTVC: UITableViewController, UITextFieldDelegate {
         self.onSave = onSave
         game = editing?.game
         fields = SaveFileFields(label: editing.map { $0.label == $0.game.rawValue ? nil : $0.label } ?? nil, trainerName: editing?.trainerName,
-                                trainerId: editing?.trainerId, language: editing?.language)
-        rows = (editing == nil ? [.game] : []) + [.label, .trainerName, .trainerId, .language]
+                                trainerId: editing?.trainerId, language: editing?.language, trainerGender: editing?.trainerGender)
+        rows = (editing == nil ? [.game] : []) + [.label, .trainerName, .trainerGender, .trainerId, .language]
         initialGround = livesHereGround
         ground = livesHereGround
         initialWeather = livesHereWeather
@@ -114,6 +115,8 @@ final class SaveFileFormTVC: UITableViewController, UITextFieldDelegate {
             return makeValueCell(title: "Game", value: game?.displayName ?? "Choose", image: game?.icon)
         case .language:
             return makeValueCell(title: "Language", value: fields.language?.title ?? "Not set", image: nil)
+        case .trainerGender:
+            return makeValueCell(title: "Boy or Girl", value: fields.trainerGender?.title ?? "Not set", image: nil)
         case .label:
             return makeFieldCell(title: "Name", text: fields.label, placeholder: game?.displayName ?? "Optional", keyboard: .default, tag: 0)
         case .trainerName:
@@ -217,17 +220,27 @@ final class SaveFileFormTVC: UITableViewController, UITextFieldDelegate {
         case .game:
             view.endEditing(true)
             let picker = GameSelector.make(selectedGame: game, caption: "Save file for") { [weak self] game in
-                self?.game = game
-                self?.updateSaveButton()
-                self?.tableView.reloadData()
+                self?.selectGame(game)
             }
             navigationController?.pushViewController(picker, animated: true)
         case .language:
             view.endEditing(true)
             showLanguagePicker(from: tableView.cellForRow(at: indexPath))
+        case .trainerGender:
+            view.endEditing(true)
+            showTrainerGenderPicker(from: tableView.cellForRow(at: indexPath))
         default:
             (tableView.cellForRow(at: indexPath) as? FormTextFieldCell)?.textField.becomeFirstResponder()
         }
+    }
+
+    fileprivate func selectGame(_ game: Games) {
+        self.game = game
+        if let gender = fields.trainerGender, !game.trainerGenders.contains(gender) {
+            fields.trainerGender = nil
+        }
+        updateSaveButton()
+        tableView.reloadData()
     }
 
     fileprivate func showLanguagePicker(from cell: UITableViewCell?) {
@@ -245,6 +258,24 @@ final class SaveFileFormTVC: UITableViewController, UITextFieldDelegate {
 
     fileprivate func setLanguage(_ language: GameLanguage?) {
         fields.language = language
+        tableView.reloadData()
+    }
+
+    fileprivate func showTrainerGenderPicker(from cell: UITableViewCell?) {
+        let sheet = UIAlertController(title: "Are you a boy or a girl?", message: nil, preferredStyle: .actionSheet)
+        for gender in game?.trainerGenders ?? TrainerGender.allCases {
+            sheet.addAction(UIAlertAction(title: gender.title, style: .default) { [weak self] _ in self?.setTrainerGender(gender) })
+        }
+        sheet.addAction(UIAlertAction(title: "Not set", style: .default) { [weak self] _ in self?.setTrainerGender(nil) })
+        sheet.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        sheet.view.tintColor = Color.accent
+        sheet.popoverPresentationController?.sourceView = cell
+        sheet.popoverPresentationController?.sourceRect = cell?.bounds ?? .zero
+        present(sheet, animated: true)
+    }
+
+    fileprivate func setTrainerGender(_ gender: TrainerGender?) {
+        fields.trainerGender = gender
         tableView.reloadData()
     }
 

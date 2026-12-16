@@ -199,7 +199,7 @@ final class SaveFileTVC: UITableViewController {
 
     override func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
         switch sections[section] {
-        case .progress: return SectionHeaderView.make(for: tableView, title: "Progress")
+        case .progress: return SectionHeaderView.make(for: tableView, title: SaveFileProgress.trainerCardTitle)
         case .living: return SectionHeaderView.make(for: tableView, title: "Lives here")
         case .caughtHere: return SectionHeaderView.make(for: tableView, title: "Caught here")
         case .journeys: return SectionHeaderView.make(for: tableView, title: "Journeys")
@@ -229,8 +229,8 @@ final class SaveFileTVC: UITableViewController {
         }
         if sections[indexPath.section] == .progress, let progress = progress {
             let cell = tableView.dequeueReusableCell(withIdentifier: SaveFileProgressCell.reuseIdentifier, for: indexPath) as! SaveFileProgressCell
-            cell.configure(progress: progress) { [weak self] section in
-                self?.openProgress(at: section)
+            cell.configure(progress: progress) { [weak self] in
+                self?.openProgress()
             }
             return cell
         }
@@ -290,8 +290,8 @@ final class SaveFileTVC: UITableViewController {
         }
     }
 
-    fileprivate func openProgress(at section: MilestoneSection) {
-        navigationController?.pushViewController(SaveFileProgressTVC(container: container, saveFileId: saveFileId, initialSection: section), animated: true)
+    fileprivate func openProgress() {
+        navigationController?.pushViewController(SaveFileProgressTVC(container: container, saveFileId: saveFileId), animated: true)
     }
 
     fileprivate func updateFavouriteButton() {

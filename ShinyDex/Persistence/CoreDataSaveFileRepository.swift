@@ -17,9 +17,11 @@ final class CoreDataSaveFileRepository: SaveFileRepository {
                             trainerName: entity.value(forKey: "trainerName") as? String,
                             trainerId: (entity.value(forKey: "trainerId") as? NSNumber)?.intValue,
                             language: (entity.value(forKey: "language") as? String).flatMap(GameLanguage.init(rawValue:)),
+                            trainerGender: (entity.value(forKey: "trainerGender") as? String).flatMap(TrainerGender.init(rawValue:)),
                             journeyIds: SaveFile.decodeJourneyIds(entity.value(forKey: "journeyIds") as? String),
                             isFavourite: entity.value(forKey: "isFavourite") as? Bool ?? false,
                             completedMilestones: SaveFile.decodeCompletedMilestones(entity.value(forKey: "completedMilestones") as? String),
+                            undatedMilestoneIds: SaveFile.decodeUndatedMilestoneIds(entity.value(forKey: "completedMilestones") as? String),
                             ground: (entity.value(forKey: "ground") as? String).flatMap(LivesHereGround.init(rawValue:)) ?? .plains,
                             weather: (entity.value(forKey: "weather") as? String).flatMap(LivesHereWeather.init(rawValue:)) ?? .auto,
                             timeOfDay: (entity.value(forKey: "timeOfDay") as? String).flatMap(LivesHereTimeOfDay.init(rawValue:)) ?? .auto,
@@ -36,9 +38,10 @@ final class CoreDataSaveFileRepository: SaveFileRepository {
         entity.setValue(saveFile.trainerName, forKey: "trainerName")
         entity.setValue(saveFile.trainerId.map { NSNumber(value: $0) }, forKey: "trainerId")
         entity.setValue(saveFile.language?.rawValue, forKey: "language")
+        entity.setValue(saveFile.trainerGender?.rawValue, forKey: "trainerGender")
         entity.setValue(SaveFile.encodeJourneyIds(saveFile.journeyIds), forKey: "journeyIds")
         entity.setValue(saveFile.isFavourite, forKey: "isFavourite")
-        entity.setValue(SaveFile.encodeCompletedMilestones(saveFile.completedMilestones), forKey: "completedMilestones")
+        entity.setValue(SaveFile.encodeCompletedMilestones(saveFile.completedMilestones, undatedIds: saveFile.undatedMilestoneIds), forKey: "completedMilestones")
         entity.setValue(saveFile.ground.rawValue, forKey: "ground")
         entity.setValue(saveFile.weather.rawValue, forKey: "weather")
         entity.setValue(saveFile.timeOfDay.rawValue, forKey: "timeOfDay")

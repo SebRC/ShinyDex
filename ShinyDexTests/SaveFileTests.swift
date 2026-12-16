@@ -64,16 +64,24 @@ final class SaveFileTests: XCTestCase {
         XCTAssertEqual(SaveFile(game: .Emerald, trainerId: 65_535).trainerId, 65_535)
     }
 
+    func test_saveFile_keepsAGirlTrainer_onlyInGamesThatHaveOne() {
+        XCTAssertEqual(SaveFile(game: .Crystal, trainerGender: .girl).trainerGender, .girl)
+        XCTAssertEqual(SaveFile(game: .Gold, trainerGender: .boy).trainerGender, .boy)
+        XCTAssertNil(SaveFile(game: .Gold, trainerGender: .girl).trainerGender)
+        XCTAssertNil(SaveFile(game: .Emerald).trainerGender)
+    }
+
     func test_collection_groupsSaveFilesByGameInGameOrder() {
         _ = createSaveFile(.Platinum, SaveFileFields(label: "Living dex"))
         _ = createSaveFile(.Emerald)
-        _ = createSaveFile(.Platinum, SaveFileFields(label: "Shiny file", trainerName: "Dawn", trainerId: 1234, language: .english))
+        _ = createSaveFile(.Platinum, SaveFileFields(label: "Shiny file", trainerName: "Dawn", trainerId: 1234, language: .english, trainerGender: .girl))
 
         let collection = getCollection()
 
         XCTAssertEqual(collection.ownedGames.map { $0.game }, [.Emerald, .Platinum])
         XCTAssertEqual(collection.ownedGames.last?.saveFiles.map { $0.label }, ["Living dex", "Shiny file"])
         XCTAssertEqual(collection.ownedGames.last?.saveFiles.last?.trainerId, 1234)
+        XCTAssertEqual(collection.ownedGames.last?.saveFiles.last?.trainerGender, .girl)
         XCTAssertEqual(collection.saveFileCount, 3)
     }
 
@@ -91,7 +99,7 @@ final class SaveFileTests: XCTestCase {
         SetLivesHereWeatherHandler(saveFileRepository: saveFiles).handle(SetLivesHereWeatherCommand(saveFileId: platinum, weather: .snow))
         SetLivesHereTimeOfDayHandler(saveFileRepository: saveFiles).handle(SetLivesHereTimeOfDayCommand(saveFileId: platinum, timeOfDay: .night))
         var stored = saveFiles.getAll().first { $0.id == platinum.rawValue }!
-        stored.setMilestone("coal-badge", isCompleted: true, on: now)
+        stored.completeMilestone("coal-badge", on: nil)
         saveFiles.save(stored)
         UpdateSaveFileHandler(saveFileRepository: saveFiles).handle(UpdateSaveFileCommand(saveFileId: platinum, fields: SaveFileFields(label: "Living dex")))
 
@@ -236,12 +244,14 @@ final class SaveFileTests: XCTestCase {
         LinkJourneyToSaveFileHandler(saveFileRepository: saveFiles).handle(LinkJourneyToSaveFileCommand(journeyId: journeyId, saveFileId: platinum))
 
         UpdateSaveFileHandler(saveFileRepository: saveFiles).handle(UpdateSaveFileCommand(saveFileId: platinum,
-                                                                                         fields: SaveFileFields(label: "Renamed", trainerName: "Lucas", trainerId: 99, language: .japanese)))
+                                                                                         fields: SaveFileFields(label: "Renamed", trainerName: "Lucas", trainerId: 99, language: .japanese,
+                                                                                                                trainerGender: .boy)))
 
         let updated = try XCTUnwrap(saveFiles.getAll().first)
         XCTAssertEqual(updated.game, .Platinum)
         XCTAssertEqual(updated.label, "Renamed")
         XCTAssertEqual(updated.language, .japanese)
+        XCTAssertEqual(updated.trainerGender, .boy)
         XCTAssertEqual(updated.journeyIds, [journeyId.rawValue])
     }
 

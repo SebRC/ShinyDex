@@ -25,6 +25,7 @@
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_shinydex-link._tcp</string>
+		<string>_shinydex-copy._tcp</string>
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>ShinyDex uses your local network so SaveSync on your Mac can count encounters for your hunts.</string>
