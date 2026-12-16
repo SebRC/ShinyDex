@@ -257,7 +257,7 @@ final class CatchHandlerTests: XCTestCase {
             .handle(GetPokemonDetailsQuery(number: venusaur))?.encountersThisPhase, 700)
     }
 
-    func test_loggingTheTarget_movesItsPhasesOntoTheCatch() throws {
+    func test_loggingTheTarget_movesItsPhasesOntoTheCatch_andKeepsOnlyTheFinalPhasesEncounters() throws {
         huntVenusaur(encounters: 300)
         logPhase(found: bulbasaur)
         setVenusaurEncounters(1000)
@@ -266,7 +266,7 @@ final class CatchHandlerTests: XCTestCase {
         let target = try XCTUnwrap(catches.getAll(number: venusaur).first)
         let phase = try XCTUnwrap(catches.getAll(number: bulbasaur).first)
         XCTAssertEqual(target.phases, [CatchPhase(catchId: phase.id, foundAt: 300)])
-        XCTAssertEqual(target.encounters, 1000)
+        XCTAssertEqual(target.encounters, 700)
         XCTAssertEqual(pokemon.get(number: venusaur)?.phases, [])
         let list = try XCTUnwrap(getPhases(.caught(CatchID(rawValue: target.id))))
         XCTAssertEqual(list.phases.map { $0.encounters }, [300])
@@ -420,7 +420,8 @@ final class CatchHandlerTests: XCTestCase {
 
         let playback = try XCTUnwrap(getPlayback.handle(GetCatchPlaybackQuery(catchId: CatchID(rawValue: target.id))))
         XCTAssertEqual(playback.caught.pokemonName, "Venusaur")
-        XCTAssertEqual(playback.caught.encounters, 1000)
+        XCTAssertEqual(playback.caught.encounters, 700)
+        XCTAssertEqual(playback.totalEncounters, 1000)
         XCTAssertEqual(playback.phases.map { $0.caught.pokemonName }, ["Bulbasaur"])
         XCTAssertEqual(playback.phases.map { $0.foundAt }, [300])
         XCTAssertEqual(playback.settings, CatchPlaybackSettings())
@@ -708,6 +709,47 @@ final class CatchHandlerTests: XCTestCase {
         let converted = try XCTUnwrap(catches.get(id: target.id))
         XCTAssertEqual(converted.phases, [CatchPhase(catchId: linked.id, foundAt: nil), CatchPhase(catchId: logged.id, foundAt: 300)])
         XCTAssertFalse(converted.hasLegacyPhases)
+    }
+
+    func test_prepareData_keepsOnlyTheFinalPhaseOnCatchesThatHeldTheWholeHunt_onlyOnce() throws {
+        let firstPhase = Catch(number: bulbasaur, caughtBall: "poke", game: .Platinum, huntMethod: .Encounters, encounters: 2784, isShinyCharmActive: false, caughtDate: makeDay(2))
+        let latestPhase = Catch(number: bulbasaur, caughtBall: "poke", game: .Platinum, huntMethod: .Encounters, encounters: 2860, isShinyCharmActive: false, caughtDate: makeDay(8))
+        latestPhase.encounterTotalAtFind = 60_595
+        let heldWholeHunt = Catch(number: venusaur, caughtBall: "ultra", game: .Platinum, huntMethod: .Encounters, encounters: 91_121, isShinyCharmActive: false, caughtDate: makeDay(9))
+        heldWholeHunt.encounterTotalAtFind = 66_713
+        heldWholeHunt.phases = [CatchPhase(catchId: firstPhase.id, foundAt: 2784), CatchPhase(catchId: latestPhase.id, foundAt: 85_003)]
+        let heldFinalPhase = Catch(number: ivysaur, caughtBall: "great", game: .Platinum, huntMethod: .Encounters, encounters: 200, isShinyCharmActive: false, caughtDate: makeDay(8))
+        heldFinalPhase.phases = [CatchPhase(catchId: firstPhase.id, foundAt: 750)]
+        let linkedByHand = Catch(number: ivysaur, caughtBall: "great", game: .Platinum, huntMethod: .Encounters, encounters: 5894, isShinyCharmActive: false, caughtDate: makeDay(7))
+        linkedByHand.phases = [CatchPhase(catchId: firstPhase.id, foundAt: 2414)]
+        let separateHuntsOnly = Catch(number: bulbasaur, caughtBall: "poke", game: .Platinum, huntMethod: .Encounters, encounters: 500, isShinyCharmActive: false, caughtDate: makeDay(7))
+        separateHuntsOnly.phases = [CatchPhase(catchId: firstPhase.id, foundAt: nil)]
+        [firstPhase, latestPhase, heldWholeHunt, heldFinalPhase, linkedByHand, separateHuntsOnly].forEach { catches.insert($0) }
+        _ = catches.save()
+        let resources = StubResourceLoader()
+        resources.textResources["allGens"] = ["Bulbasaur", "Ivysaur", "Venusaur"]
+        let prepare = PrepareDataHandler(pokemonRepository: pokemon, catchRepository: catches, moveRepository: InMemoryMoveRepository(),
+                                         resourceLoader: resources, keyValueStore: InMemoryKeyValueStore(), evolutions: Evolutions(evolvesFrom: [-1, 0, 1]))
+
+        prepare.handle(PrepareDataCommand())
+        prepare.handle(PrepareDataCommand())
+
+        XCTAssertEqual(catches.get(id: heldWholeHunt.id)?.encounters, 6118)
+        XCTAssertEqual(catches.get(id: heldFinalPhase.id)?.encounters, 200)
+        XCTAssertEqual(catches.get(id: linkedByHand.id)?.encounters, 5894)
+        XCTAssertEqual(catches.get(id: separateHuntsOnly.id)?.encounters, 500)
+        XCTAssertEqual(getPhases(.caught(CatchID(rawValue: heldWholeHunt.id)))?.tallyEncounters, 85_003 + 6118)
+    }
+
+    func test_prepareData_onAFreshInstall_hasNoCatchesToSeparate_andNeverSeparatesLaterOnes() {
+        let store = InMemoryKeyValueStore()
+        let resources = StubResourceLoader()
+        resources.textResources["allGens"] = ["Bulbasaur"]
+
+        PrepareDataHandler(pokemonRepository: InMemoryPokemonRepository(names: []), catchRepository: InMemoryCatchRepository(), moveRepository: InMemoryMoveRepository(),
+                           resourceLoader: resources, keyValueStore: store, evolutions: Evolutions(evolvesFrom: [-1])).handle(PrepareDataCommand())
+
+        XCTAssertTrue(store.getBool(forKey: PrepareDataHandler.finalPhaseEncountersSeparatedKey))
     }
 
     func test_bundledEvolutionMethods_knowItemsTradesFriendshipAndLevels() {

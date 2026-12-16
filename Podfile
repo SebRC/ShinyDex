@@ -4,6 +4,10 @@ target 'ShinyDex' do
   use_frameworks!
 
   pod 'SDWebImageFLPlugin'
+
+  target 'ShinyDexTests' do
+    inherit! :search_paths
+  end
 end
 
 post_install do |installer|

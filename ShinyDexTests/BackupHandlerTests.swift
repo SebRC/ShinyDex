@@ -373,4 +373,20 @@ final class BackupHandlerTests: XCTestCase {
             XCTAssertEqual(error as? BackupRestoreError, .saveFailed)
         }
     }
+
+    func test_backupsMadeBeforeCatchesHeldOnlyTheirFinalPhase_areSeparatedWhenRestored() throws {
+        let phase = Catch(number: 0, caughtBall: "poke", game: .Platinum, huntMethod: .Encounters, encounters: 300, isShinyCharmActive: false, caughtDate: exportDate)
+        phase.encounterTotalAtFind = 4300
+        let caught = Catch(number: 1, caughtBall: "ultra", game: .Platinum, huntMethod: .Encounters, encounters: 1000, isShinyCharmActive: false, caughtDate: exportDate)
+        caught.encounterTotalAtFind = 5000
+        caught.phases = [CatchPhase(catchId: phase.id, foundAt: 300)]
+        var document = BackupDocument(pokemon: [], catches: [phase, caught], hunts: [], journeys: [], bingoBoards: [], activeMoves: nil, encounterLedger: nil,
+                                      yearlyGoals: [], dailyEncounters: [], createdDate: exportDate)
+
+        XCTAssertEqual(try BackupDocument.decode(from: document.encode()).makeCatches().last?.encounters, 1000)
+
+        document.catchesCountOnlyTheirFinalPhase = nil
+
+        XCTAssertEqual(try BackupDocument.decode(from: document.encode()).makeCatches().last?.encounters, 700)
+    }
 }

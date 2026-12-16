@@ -1,0 +1,6 @@
+framework module Pods_ShinyDexTests {
+  umbrella header "Pods-ShinyDexTests-umbrella.h"
+
+  export *
+  module * { export * }
+}
