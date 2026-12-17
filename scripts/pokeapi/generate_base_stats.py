@@ -15,10 +15,12 @@ default_id_of_species = {int(r['species_id']): r['id'] for r in pokemon if r['is
 species_identifier_of = {int(r['id']): r['identifier'] for r in rows('pokemon_species')}
 
 base_stats_of = {}
+effort_yields_of = {}
 for r in rows('pokemon_stats'):
     stat_index = int(r['stat_id']) - 1
     if stat_index < STAT_COUNT:
         base_stats_of.setdefault(r['pokemon_id'], [0] * STAT_COUNT)[stat_index] = int(r['base_stat'])
+        effort_yields_of.setdefault(r['pokemon_id'], [0] * STAT_COUNT)[stat_index] = int(r['effort'])
 
 
 def find_form_pokemon_id(species_identifier, form_id):
@@ -37,7 +39,7 @@ unmatched = []
 for species_id, default_id in sorted(default_id_of_species.items()):
     number = species_id - 1
     stats = base_stats_of[default_id]
-    entry = {'number': number, 'stats': stats}
+    entry = {'number': number, 'stats': stats, 'evYield': effort_yields_of[default_id]}
     differing_forms = {}
     for form_id in forms_of.get(number, []):
         form_pokemon_id = find_form_pokemon_id(species_identifier_of[species_id], form_id)

@@ -15,6 +15,7 @@ final class AppContainer {
     lazy var evolutionMethods = EvolutionMethodsLoader.load(from: resourceLoader)
     lazy var learnsets = PokemonLearnsetsLoader.load(from: resourceLoader)
     lazy var baseStats = PokemonBaseStatsLoader.load(from: resourceLoader)
+    lazy var effortYields = PokemonBaseStatsLoader.loadEffortYields(from: resourceLoader)
     lazy var moveCategories = MoveCategoriesLoader.load(from: resourceLoader)
     lazy var catchData = PokemonCatchDataLoader.load(from: resourceLoader)
     lazy var moveTyping = MoveTypingLoader.load(from: resourceLoader)
@@ -152,7 +153,17 @@ final class AppContainer {
 
     // MARK: Battlers
 
-    var getTrainingPlan: GetTrainingPlanHandler { GetTrainingPlanHandler(catchRepository: catchRepository, baseStats: baseStats, moveCategories: moveCategories) }
+    var catchHomeGame: CatchHomeGame { CatchHomeGame(saveFileRepository: saveFileRepository, catchPlacementRepository: catchPlacementRepository) }
+    var getTrainingPlan: GetTrainingPlanHandler {
+        GetTrainingPlanHandler(catchRepository: catchRepository, baseStats: baseStats, moveCategories: moveCategories, homeGame: catchHomeGame, keyValueStore: keyValueStore)
+    }
+    var saveTrainingPlan: SaveTrainingPlanHandler { SaveTrainingPlanHandler(keyValueStore: keyValueStore) }
+    var getEffortBattleSetup: GetEffortBattleSetupHandler {
+        GetEffortBattleSetupHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, yields: effortYields, keyValueStore: keyValueStore, homeGame: catchHomeGame)
+    }
+    var saveEffortBattleSetup: SaveEffortBattleSetupHandler { SaveEffortBattleSetupHandler(keyValueStore: keyValueStore) }
+    var logEffortBattle: LogEffortBattleHandler { LogEffortBattleHandler(catchRepository: catchRepository, getSetup: getEffortBattleSetup) }
+    var getEffortTraining: GetEffortTrainingHandler { GetEffortTrainingHandler(pokemonRepository: pokemonRepository, locations: pokemonLocations, yields: effortYields) }
     var rankBattlers: RankBattlersHandler { RankBattlersHandler(catchRepository: catchRepository, pokemonRepository: pokemonRepository, forms: forms, baseStats: baseStats, moveCategories: moveCategories, abilities: abilities) }
     var teamMemberLookup: TeamMemberLookup { TeamMemberLookup(rankBattlers: rankBattlers, catchRepository: catchRepository, catchData: catchData, moveTyping: moveTyping, moveCategories: moveCategories) }
     // MARK: Hunting scope

@@ -12,6 +12,12 @@ struct EffortValues: Equatable {
 		values = Array(repeating: 0, count: Stat.allCases.count)
 	}
 
+	init(values: [Int]) {
+		self.init()
+		guard values.count == self.values.count else { return }
+		self.values = EffortValues.clamped(values)
+	}
+
 	init(encoded: String?) {
 		self.init()
 		guard let parts = encoded?.split(separator: ",").map({ Int($0) }), parts.count == values.count, !parts.contains(nil) else { return }
@@ -64,6 +70,10 @@ struct EffortValues: Equatable {
 		let ceiling = min(EffortValues.maximumPerStat, current + remaining)
 		copy.values[stat.rawValue] = min(max(current + amount, 0), ceiling)
 		return copy
+	}
+
+	func adding(_ gain: EffortValues) -> EffortValues {
+		return Stat.allCases.reduce(self) { evs, stat in evs.adding(gain[stat], to: stat) }
 	}
 
 	func setting(_ value: Int, for stat: Stat) -> EffortValues {

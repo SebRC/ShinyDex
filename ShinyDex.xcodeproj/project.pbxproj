@@ -209,6 +209,7 @@
 		AE6FE9E9D54A70372B1972EA /* MoveCatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = B853AF9F01AE795B90454306 /* MoveCatch.swift */; };
 		AEDC7800315A8A7F85486725 /* PokemonDTOs.swift in Sources */ = {isa = PBXBuildFile; fileRef = A69E983F49E0EE5739EB6551 /* PokemonDTOs.swift */; };
 		AF6A215EEA4125B8584B86D7 /* PhaseTimelineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84632A60B3AAC40CC10A4204 /* PhaseTimelineTests.swift */; };
+		B32000000000000000000E02 /* EffortTrainingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32000000000000000000E01 /* EffortTrainingTests.swift */; };
 		B10C0A0000000000000000A1 /* CatchStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10C0A0000000000000000A2 /* CatchStats.swift */; };
 		B10C0A0000000000000000B1 /* StatsVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10C0A0000000000000000B2 /* StatsVC.swift */; };
 		B10C0A0000000000000000C1 /* CatchStatsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10C0A0000000000000000C2 /* CatchStatsTests.swift */; };
@@ -460,8 +461,14 @@
 		B28400000000000000002702 /* TeamMemberPickerTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28400000000000000002701 /* TeamMemberPickerTVC.swift */; };
 		B28400000000000000002802 /* TeamTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28400000000000000002801 /* TeamTests.swift */; };
 		B28500000000000000000A02 /* TrainingPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28500000000000000000A01 /* TrainingPlan.swift */; };
+		B32000000000000000000B02 /* EffortTrainingSpots.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32000000000000000000B01 /* EffortTrainingSpots.swift */; };
+		B32000000000000000000A02 /* EffortYields.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32000000000000000000A01 /* EffortYields.swift */; };
+		B32000000000000000000F02 /* EffortBattle.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32000000000000000000F01 /* EffortBattle.swift */; };
 		B28500000000000000000B02 /* GetTrainingPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28500000000000000000B01 /* GetTrainingPlan.swift */; };
+		B32000000000000000000C02 /* GetEffortTraining.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32000000000000000000C01 /* GetEffortTraining.swift */; };
+		B32000000000000000000F04 /* EffortBattleSetup.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32000000000000000000F03 /* EffortBattleSetup.swift */; };
 		B28500000000000000000C02 /* TrainingPlannerVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28500000000000000000C01 /* TrainingPlannerVC.swift */; };
+		B32000000000000000000D02 /* EffortTrainingTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32000000000000000000D01 /* EffortTrainingTVC.swift */; };
 		B28500000000000000000D02 /* TrainingPlanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28500000000000000000D01 /* TrainingPlanTests.swift */; };
 		B28600000000000000000A02 /* HuntSuggester.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28600000000000000000A01 /* HuntSuggester.swift */; };
 		B28600000000000000000B02 /* FindHuntSuggestions.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28600000000000000000B01 /* FindHuntSuggestions.swift */; };
@@ -651,6 +658,7 @@
 		F363BCF9D47D0C696C09E5C8 /* ToastView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FD625845E4AACABFF6A1B98 /* ToastView.swift */; };
 		F3A706FAA8ED1524DE05A392 /* PhaseTimeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEAFF9F2F4FB94C7ED32DBEB /* PhaseTimeline.swift */; };
 		F639140FB9BA5CE416049FD7 /* GetCatchWhereabouts.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFC2E8B83FEE2F7A3B755044 /* GetCatchWhereabouts.swift */; };
+		B32000000000000000000F06 /* CatchHomeGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32000000000000000000F05 /* CatchHomeGame.swift */; };
 		F76B2EB70B7DCF1A4CB2C281 /* CoreDataStack.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9352F4490F50198D78E2EA23 /* CoreDataStack.swift */; };
 		FA0FEB2EFCC708447BE8E5E3 /* GetPokedex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32FF33EC46495387BCA5DB6F /* GetPokedex.swift */; };
 		FBCB8E6CB459DA42CF2FA7AB /* LivesHereGroundArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = E50927F92F501428AEBD314E /* LivesHereGroundArt.swift */; };
@@ -772,6 +780,7 @@
 		832943F8492A89E3B3A4977E /* CatchRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatchRules.swift; sourceTree = "<group>"; };
 		840CFD474B98C04E23A50454 /* GetHunts.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GetHunts.swift; sourceTree = "<group>"; };
 		84632A60B3AAC40CC10A4204 /* PhaseTimelineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhaseTimelineTests.swift; sourceTree = "<group>"; };
+		B32000000000000000000E01 /* EffortTrainingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EffortTrainingTests.swift; sourceTree = "<group>"; };
 		846C54DC045682F012780CE0 /* PhaseCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhaseCell.swift; sourceTree = "<group>"; };
 		8E44ECA8AA2B4B1EEFC62F01 /* SaveFileTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveFileTVC.swift; sourceTree = "<group>"; };
 		8E683F8307A3C372FA0F24CA /* CatchRulesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatchRulesTests.swift; sourceTree = "<group>"; };
@@ -1138,8 +1147,14 @@
 		B28400000000000000002701 /* TeamMemberPickerTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamMemberPickerTVC.swift; sourceTree = "<group>"; };
 		B28400000000000000002801 /* TeamTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamTests.swift; sourceTree = "<group>"; };
 		B28500000000000000000A01 /* TrainingPlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingPlan.swift; sourceTree = "<group>"; };
+		B32000000000000000000B01 /* EffortTrainingSpots.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EffortTrainingSpots.swift; sourceTree = "<group>"; };
+		B32000000000000000000A01 /* EffortYields.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EffortYields.swift; sourceTree = "<group>"; };
+		B32000000000000000000F01 /* EffortBattle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EffortBattle.swift; sourceTree = "<group>"; };
 		B28500000000000000000B01 /* GetTrainingPlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetTrainingPlan.swift; sourceTree = "<group>"; };
+		B32000000000000000000C01 /* GetEffortTraining.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetEffortTraining.swift; sourceTree = "<group>"; };
+		B32000000000000000000F03 /* EffortBattleSetup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EffortBattleSetup.swift; sourceTree = "<group>"; };
 		B28500000000000000000C01 /* TrainingPlannerVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingPlannerVC.swift; sourceTree = "<group>"; };
+		B32000000000000000000D01 /* EffortTrainingTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EffortTrainingTVC.swift; sourceTree = "<group>"; };
 		B28500000000000000000D01 /* TrainingPlanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingPlanTests.swift; sourceTree = "<group>"; };
 		B28600000000000000000019 /* ShinyDex 19.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 19.xcdatamodel"; sourceTree = "<group>"; };
 		B28600000000000000000A01 /* HuntSuggester.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HuntSuggester.swift; sourceTree = "<group>"; };
@@ -1352,6 +1367,7 @@
 		FE694C66BBFA0608E20E1FEC /* LocationLinkProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LocationLinkProvider.swift; sourceTree = "<group>"; };
 		FE89EE1A173635698DF9EF99 /* SaveFileDTOs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveFileDTOs.swift; sourceTree = "<group>"; };
 		FFC2E8B83FEE2F7A3B755044 /* GetCatchWhereabouts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetCatchWhereabouts.swift; sourceTree = "<group>"; };
+		B32000000000000000000F05 /* CatchHomeGame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatchHomeGame.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1546,6 +1562,7 @@
 				B27600000000000000000005 /* StatLeaderCell.swift */,
 				B27600000000000000000007 /* StatRankingTVC.swift */,
 				B28500000000000000000C01 /* TrainingPlannerVC.swift */,
+				B32000000000000000000D01 /* EffortTrainingTVC.swift */,
 			);
 			path = Battlers;
 			sourceTree = "<group>";
@@ -1854,6 +1871,7 @@
 				B853AF9F01AE795B90454306 /* MoveCatch.swift */,
 				64B319A783038BF9EAC1339A /* SetCatchOrigin.swift */,
 				FFC2E8B83FEE2F7A3B755044 /* GetCatchWhereabouts.swift */,
+				B32000000000000000000F05 /* CatchHomeGame.swift */,
 				C6AE6CD839EA0E39DCB34285 /* DeleteSaveFile.swift */,
 				2B7FB4396D24DEB1A6EB26CC /* UpdateSaveFile.swift */,
 				30700000000000000000F001 /* SetSaveFileFavourite.swift */,
@@ -2053,6 +2071,7 @@
 				CDC1885D18ECCC5CC4E5826C /* WildEncounterMixTests.swift */,
 				81CB2BE1FE3B32A1091681A8 /* ShinyExpectationTests.swift */,
 				84632A60B3AAC40CC10A4204 /* PhaseTimelineTests.swift */,
+				B32000000000000000000E01 /* EffortTrainingTests.swift */,
 				B1A5309A0000000000000003 /* PhaseBurstTests.swift */,
 				B1A5311A0000000000000001 /* ScopedCatchListTests.swift */,
 				B29500000000000000C10001 /* SafariZoneTests.swift */,
@@ -2271,6 +2290,9 @@
 				B21200000000000000002400 /* CombinedStats.swift */,
 				B2120000000000000000000C /* BattlerAssessment.swift */,
 				B28500000000000000000A01 /* TrainingPlan.swift */,
+				B32000000000000000000B01 /* EffortTrainingSpots.swift */,
+				B32000000000000000000A01 /* EffortYields.swift */,
+				B32000000000000000000F01 /* EffortBattle.swift */,
 				B27600000000000000000001 /* StatLeaderboard.swift */,
 				B27300000000000000000001 /* ReadinessPart.swift */,
 				B2120000000000000000000A /* AttackingStyle.swift */,
@@ -2288,6 +2310,8 @@
 			children = (
 				B21200000000000000000017 /* RankBattlers.swift */,
 				B28500000000000000000B01 /* GetTrainingPlan.swift */,
+				B32000000000000000000C01 /* GetEffortTraining.swift */,
+				B32000000000000000000F03 /* EffortBattleSetup.swift */,
 				B27600000000000000000003 /* RankByStat.swift */,
 				B21200000000000000000015 /* BattlerDTOs.swift */,
 			);
@@ -3048,6 +3072,7 @@
 				6685447A19A68356CFF7F5E0 /* WildEncounterMixTests.swift in Sources */,
 				E70B52605F3215667BC6CEAF /* ShinyExpectationTests.swift in Sources */,
 				AF6A215EEA4125B8584B86D7 /* PhaseTimelineTests.swift in Sources */,
+				B32000000000000000000E02 /* EffortTrainingTests.swift in Sources */,
 				B1A5309A0000000000000004 /* PhaseBurstTests.swift in Sources */,
 				B1A5311A0000000000000002 /* ScopedCatchListTests.swift in Sources */,
 				B29500000000000000C10002 /* SafariZoneTests.swift in Sources */,
@@ -3115,6 +3140,8 @@
 				B28400000000000000002402 /* PokemonType+Display.swift in Sources */,
 				B21200000000000000000018 /* RankBattlers.swift in Sources */,
 				B28500000000000000000B02 /* GetTrainingPlan.swift in Sources */,
+				B32000000000000000000C02 /* GetEffortTraining.swift in Sources */,
+				B32000000000000000000F04 /* EffortBattleSetup.swift in Sources */,
 				B27600000000000000000004 /* RankByStat.swift in Sources */,
 				B21200000000000000000016 /* BattlerDTOs.swift in Sources */,
 				B21200000000000000000013 /* MoveCategoriesLoader.swift in Sources */,
@@ -3124,6 +3151,9 @@
 				B28400000000000000002102 /* MoveTyping.swift in Sources */,
 				B2120000000000000000000D /* BattlerAssessment.swift in Sources */,
 				B28500000000000000000A02 /* TrainingPlan.swift in Sources */,
+				B32000000000000000000B02 /* EffortTrainingSpots.swift in Sources */,
+				B32000000000000000000A02 /* EffortYields.swift in Sources */,
+				B32000000000000000000F02 /* EffortBattle.swift in Sources */,
 				B27600000000000000000002 /* StatLeaderboard.swift in Sources */,
 				B27300000000000000000002 /* ReadinessPart.swift in Sources */,
 				B2120000000000000000000B /* AttackingStyle.swift in Sources */,
@@ -3175,6 +3205,7 @@
 				AE6FE9E9D54A70372B1972EA /* MoveCatch.swift in Sources */,
 				BFA621DCED6D5A7FA929C787 /* SetCatchOrigin.swift in Sources */,
 				F639140FB9BA5CE416049FD7 /* GetCatchWhereabouts.swift in Sources */,
+				B32000000000000000000F06 /* CatchHomeGame.swift in Sources */,
 				E430DA93494BB3C2AD610258 /* DeleteSaveFile.swift in Sources */,
 				2C97DCBBE481DF87DD1637F9 /* UpdateSaveFile.swift in Sources */,
 				30700000000000000000B001 /* SetSaveFileFavourite.swift in Sources */,
@@ -3420,6 +3451,7 @@
 				B28700000000000000000C02 /* CatchReportVC.swift in Sources */,
 				B27300000000000000000004 /* BattleReadinessVC.swift in Sources */,
 				B28500000000000000000C02 /* TrainingPlannerVC.swift in Sources */,
+				B32000000000000000000D02 /* EffortTrainingTVC.swift in Sources */,
 				B27800000000000000000402 /* OddsCurveVC.swift in Sources */,
 				B320000000000000000003A1 /* EvolutionTreeVC.swift in Sources */,
 				B10C0A000000000000005101 /* NaturePickerVC.swift in Sources */,

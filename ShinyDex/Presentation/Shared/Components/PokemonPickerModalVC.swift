@@ -24,6 +24,9 @@ struct PokemonPickerConfiguration {
     static let catchRate = PokemonPickerConfiguration(title: "Choose Pokémon", selectionTitle: "Choosing", confirmTitle: "Choose", discardTitle: "Discard Pick",
                                                       nameLabel: nil, defaultName: "", namesAfterFirstPick: false, excludesHuntedPokemon: false, selectionLimit: 1)
 
+    static let effortOpponent = PokemonPickerConfiguration(title: "Battling", selectionTitle: "Battling", confirmTitle: "Choose", discardTitle: "Discard Pick",
+                                                           nameLabel: nil, defaultName: "", namesAfterFirstPick: false, excludesHuntedPokemon: false, selectionLimit: 1)
+
     static let logPhase = PokemonPickerConfiguration(title: "Which shiny?", selectionTitle: "Found", confirmTitle: "Next", discardTitle: "Discard Pick",
                                                      nameLabel: nil, defaultName: "", namesAfterFirstPick: false, excludesHuntedPokemon: false, selectionLimit: 1)
 

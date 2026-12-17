@@ -20,6 +20,18 @@ class CatchStatsVC: UIViewController {
         }
     }
 
+    fileprivate enum EntryStyle: Int, CaseIterable {
+        case battle
+        case perTap
+
+        var title: String {
+            switch self {
+            case .battle: return "Battle"
+            case .perTap: return "Per tap"
+            }
+        }
+    }
+
     fileprivate static let evSteps = [1, 2, 3, 4, 8, 10]
     fileprivate static let roundButtonSize: CGFloat = 36
     fileprivate static let disabledAlpha: CGFloat = 0.4
@@ -44,6 +56,16 @@ class CatchStatsVC: UIViewController {
     fileprivate let totalBar = UIProgressView(progressViewStyle: .default)
     fileprivate let stepSection = UIStackView()
     fileprivate let stepControl = UISegmentedControl(items: CatchStatsVC.evSteps.map { "+\($0)" })
+    fileprivate let entryControl = UISegmentedControl(items: EntryStyle.allCases.map { $0.title })
+    fileprivate let tapPanel = UIStackView()
+    fileprivate let battlePanel = UIStackView()
+    fileprivate let battleRows = UIStackView()
+    fileprivate let pokerusSwitch = UISwitch()
+    fileprivate let defeatedButton = UIButton.make(.primary, title: "Defeated")
+    fileprivate let battleHintLabel = UILabel(style: .caption1, color: Color.textQuaternary, lines: 0)
+    fileprivate let whereToTrainButton = UIButton.make(.tinted, title: "Where to train", symbolName: "map")
+    fileprivate var battleSetup: EffortBattleSetup?
+    fileprivate var entryStyle: EntryStyle?
     fileprivate let ivList = UIStackView()
     fileprivate let evList = UIStackView()
     fileprivate let footnoteLabel = UILabel(style: .caption1, color: Color.textQuaternary, lines: 0)
@@ -164,20 +186,57 @@ class CatchStatsVC: UIViewController {
 
     fileprivate func makeStepSection() -> UIView {
         let caption = UILabel(style: .footnote, weight: .semibold, color: Color.textTertiary)
-        caption.text = "EACH TAP ADDS"
+        caption.text = "ADD EVS BY"
+        styleSegmentedControl(entryControl)
+        entryControl.accessibilityLabel = "Add EVs by"
+        entryControl.addTarget(self, action: #selector(entryStyleChanged), for: .valueChanged)
+        [makeTapPanel(), makeBattlePanel()].forEach { $0.isHidden = true }
+        whereToTrainButton.accessibilityHint = "Shows which Pokémon give EVs and the best places to battle them."
+        whereToTrainButton.addTarget(self, action: #selector(whereToTrainPressed), for: .touchUpInside)
+        [caption, entryControl, tapPanel, battlePanel, whereToTrainButton].forEach(stepSection.addArrangedSubview)
+        stepSection.axis = .vertical
+        stepSection.spacing = Spacing.extraSmall
+        stepSection.setCustomSpacing(Spacing.medium, after: entryControl)
+        stepSection.setCustomSpacing(Spacing.medium, after: tapPanel)
+        stepSection.setCustomSpacing(Spacing.medium, after: battlePanel)
+        return stepSection
+    }
+
+    fileprivate func styleSegmentedControl(_ control: UISegmentedControl) {
+        control.selectedSegmentTintColor = Color.accent
+        control.backgroundColor = Color.surface
+        control.setTitleTextAttributes([.foregroundColor: Color.onAccent, .font: UIFont.make(.subheadline, weight: .bold, monospacedDigits: true)], for: .selected)
+        control.setTitleTextAttributes([.foregroundColor: Color.textSecondary, .font: UIFont.make(.subheadline, weight: .medium, monospacedDigits: true)], for: .normal)
+        control.heightAnchor.constraint(greaterThanOrEqualToConstant: 34).isActive = true
+    }
+
+    fileprivate func makeBattlePanel() -> UIView {
+        battleRows.axis = .vertical
+        battleRows.spacing = Spacing.small
+        let card = UIView()
+        card.backgroundColor = Color.surface
+        card.layer.cornerRadius = CornerRadius.standard
+        card.addAutoLayoutSubviews(battleRows)
+        battleRows.pinEdges(to: card, insets: UIEdgeInsets(top: Spacing.small, left: Spacing.large, bottom: Spacing.small, right: Spacing.small))
+        pokerusSwitch.onTintColor = Color.accent
+        pokerusSwitch.addTarget(self, action: #selector(pokerusChanged), for: .valueChanged)
+        defeatedButton.addTarget(self, action: #selector(defeatedPressed), for: .touchUpInside)
+        [card, defeatedButton, battleHintLabel].forEach(battlePanel.addArrangedSubview)
+        battlePanel.axis = .vertical
+        battlePanel.spacing = Spacing.small
+        return battlePanel
+    }
+
+    fileprivate func makeTapPanel() -> UIView {
         stepControl.selectedSegmentIndex = 0
-        stepControl.selectedSegmentTintColor = Color.accent
-        stepControl.backgroundColor = Color.surface
-        stepControl.setTitleTextAttributes([.foregroundColor: Color.onAccent, .font: UIFont.make(.subheadline, weight: .bold, monospacedDigits: true)], for: .selected)
-        stepControl.setTitleTextAttributes([.foregroundColor: Color.textSecondary, .font: UIFont.make(.subheadline, weight: .medium, monospacedDigits: true)], for: .normal)
-        stepControl.heightAnchor.constraint(greaterThanOrEqualToConstant: 34).isActive = true
+        styleSegmentedControl(stepControl)
         stepControl.accessibilityLabel = "EVs per tap"
         let hint = UILabel(style: .caption1, color: Color.textQuaternary, lines: 0)
         hint.text = "1–3 per knockout · 8 with a Power item · 10 per vitamin"
-        [caption, stepControl, hint].forEach(stepSection.addArrangedSubview)
-        stepSection.axis = .vertical
-        stepSection.spacing = Spacing.extraSmall
-        return stepSection
+        [stepControl, hint].forEach(tapPanel.addArrangedSubview)
+        tapPanel.axis = .vertical
+        tapPanel.spacing = Spacing.extraSmall
+        return tapPanel
     }
 
     fileprivate func makeEditorCard() -> UIView {
@@ -321,6 +380,131 @@ class CatchStatsVC: UIViewController {
         }
     }
 
+    // MARK: Battles
+
+    fileprivate func refreshBattle() {
+        battleSetup = container.getEffortBattleSetup.handle(GetEffortBattleSetupQuery(catchId: catchId))
+        guard let setup = battleSetup else { return }
+        let style = entryStyle ?? (setup.opponent == nil ? .perTap : .battle)
+        entryStyle = style
+        entryControl.selectedSegmentIndex = style.rawValue
+        tapPanel.isHidden = style != .perTap
+        battlePanel.isHidden = style != .battle
+        battleRows.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        battleRows.addArrangedSubview(MenuCard.makeStack(rows: [makeOpponentRow(setup), makeItemRow(setup)]))
+        battleRows.addArrangedSubview(makePokerusRow(setup))
+        let gain = CatchStatsVC.formatGain(setup.gain)
+        defeatedButton.setStyledTitle(setup.opponent.map { "Defeated \($0.name)" + (gain.isEmpty ? "" : " · +\(gain)") } ?? "Choose who you're battling", typeStyle: .body)
+        let canAdd = setup.opponent != nil && !setup.gain.isEmpty && stats?.evs.adding(setup.gain) != stats?.evs
+        defeatedButton.isEnabled = canAdd
+        defeatedButton.alpha = canAdd ? 1 : CatchStatsVC.disabledAlpha
+        whereToTrainButton.isHidden = !setup.givesEffortValues
+        battleHintLabel.text = setup.givesEffortValues
+            ? "Pokérus and the Macho Brace each double the EVs, and a Power item adds \(setup.powerItemBonus) to its stat."
+            : "Pokémon in \(setup.game.displayName) don't give EVs, so battles add nothing here."
+    }
+
+    fileprivate func makeOpponentRow(_ setup: EffortBattleSetup) -> MenuCard.Row {
+        let choose = UIAction(title: "Choose Pokémon…", image: UIImage(systemName: "magnifyingglass")) { [weak self] _ in self?.chooseOpponent() }
+        let clear = UIAction(title: "Clear", image: UIImage(systemName: "xmark"), attributes: .destructive) { [weak self] _ in self?.saveBattle(opponentNumber: .some(nil)) }
+        let value = setup.opponent.map { opponent in
+            let yield = CatchStatsVC.formatGain(opponent.yield)
+            return yield.isEmpty ? opponent.name : "\(opponent.name) · \(yield)"
+        } ?? "None"
+        return MenuCard.Row(title: "Battling", value: value, menu: UIMenu(children: [choose, clear]), primaryAction: setup.opponent == nil ? choose : nil)
+    }
+
+    fileprivate func makeItemRow(_ setup: EffortBattleSetup) -> MenuCard.Row {
+        let actions = setup.items.map { item in
+            MenuCard.makeAction(title: item.title, subtitle: item.boostedStat?.name, isSelected: item == setup.item) { [weak self] in self?.saveBattle(item: item) }
+        }
+        return MenuCard.Row(title: "Held item", value: setup.item.title, menu: UIMenu(children: actions))
+    }
+
+    fileprivate func makePokerusRow(_ setup: EffortBattleSetup) -> UIView {
+        let label = UILabel(style: .body)
+        label.text = "Pokérus"
+        pokerusSwitch.isOn = setup.hasPokerus
+        pokerusSwitch.accessibilityLabel = "Pokérus"
+        let row = UIStackView(arrangedSubviews: [label, pokerusSwitch])
+        row.alignment = .center
+        row.isLayoutMarginsRelativeArrangement = true
+        row.directionalLayoutMargins = NSDirectionalEdgeInsets(top: Spacing.extraSmall, leading: 0, bottom: Spacing.extraSmall, trailing: Spacing.small)
+        return row
+    }
+
+    fileprivate func chooseOpponent() {
+        var configuration = PokemonPickerConfiguration.effortOpponent
+        configuration.obtainableFor = battleSetup?.game
+        let picker = PokemonPickerModalVC(container: container, configuration: configuration) { [weak self] _, picked in
+            guard let pokemon = picked.first else { return }
+            self?.saveBattle(opponentNumber: pokemon.number)
+        }
+        present(picker.wrapInSheet(), animated: true)
+    }
+
+    fileprivate func saveBattle(opponentNumber: Int?? = .none, item: EffortItem? = nil, hasPokerus: Bool? = nil) {
+        guard let setup = battleSetup else { return }
+        let opponent: Int?
+        switch opponentNumber {
+        case .some(let chosen): opponent = chosen
+        case .none: opponent = setup.opponent?.number
+        }
+        container.saveEffortBattleSetup.handle(SaveEffortBattleSetupCommand(catchId: catchId, opponentNumber: opponent, item: item ?? setup.item,
+                                                                             hasPokerus: hasPokerus ?? setup.hasPokerus))
+        Haptics.tap()
+        refresh()
+    }
+
+    @objc fileprivate func pokerusChanged() {
+        saveBattle(hasPokerus: pokerusSwitch.isOn)
+    }
+
+    @objc fileprivate func defeatedPressed() {
+        guard container.logEffortBattle.handle(LogEffortBattleCommand(catchId: catchId)) else {
+            Haptics.playWarning()
+            return
+        }
+        Haptics.tap()
+        refresh()
+        AchievementAnnouncer.announceNewUnlocks(using: container)
+    }
+
+    @objc fileprivate func whereToTrainPressed() {
+        guard let setup = battleSetup else { return }
+        let training = EffortTrainingTVC(container: container, stat: findStatToTrain(with: setup), game: setup.game)
+        navigationController?.pushViewController(training, animated: true)
+    }
+
+    fileprivate func findStatToTrain(with setup: EffortBattleSetup) -> Stat {
+        if let opponent = setup.opponent, let opponentStat = Stat.allCases.max(by: { opponent.yield[$0] < opponent.yield[$1] }), opponent.yield[opponentStat] > 0 {
+            return opponentStat
+        }
+        let plan = container.getTrainingPlan.handle(GetTrainingPlanQuery(catchId: catchId))
+        let mostRemaining = plan?.stats.filter { $0.remaining > 0 }.max { $0.remaining < $1.remaining }
+        return mostRemaining?.stat ?? .hp
+    }
+
+    @objc fileprivate func entryStyleChanged() {
+        entryStyle = EntryStyle(rawValue: entryControl.selectedSegmentIndex)
+        Haptics.tap()
+        refresh()
+    }
+
+    fileprivate static func formatPlanProgress(_ plan: TrainingPlanDetails) -> String {
+        let name = plan.spread == .custom ? "your plan" : "your \(plan.spread.title.lowercased()) plan"
+        if plan.isComplete {
+            return "Matches \(name)"
+        }
+        guard plan.remaining > 0 else { return "\(plan.excess) to remove for \(name)" }
+        let left = "\(plan.remaining) left in \(name)"
+        return plan.excess > 0 ? "\(left) · \(plan.excess) to remove" : left
+    }
+
+    fileprivate static func formatGain(_ gain: EffortValues) -> String {
+        return Stat.allCases.filter { gain[$0] > 0 }.map { "\(gain[$0]) \($0.shortName)" }.joined(separator: ", ")
+    }
+
     // MARK: Saving
 
     fileprivate func save(_ change: UpdateCatchCommand.Change) {
@@ -366,7 +550,9 @@ class CatchStatsVC: UIViewController {
         footnoteLabel.text = mode.footnote
         switch mode {
         case .ivs: refreshIVs(stats.ivs)
-        case .evs: refreshEVs(stats.evs)
+        case .evs:
+            refreshEVs(stats.evs)
+            refreshBattle()
         }
         summaryCaptionLabel.superview?.accessibilityLabel = [summaryCaptionLabel.text, summaryValueLabel.text, summaryDetailLabel.text].compactMap { $0 }.joined(separator: ", ")
     }
@@ -444,13 +630,15 @@ class CatchStatsVC: UIViewController {
     }
 
     fileprivate func refreshEVs(_ evs: EffortValues) {
+        let plan = container.getTrainingPlan.handle(GetTrainingPlanQuery(catchId: catchId)).flatMap { $0.isSaved ? $0 : nil }
         summaryCaptionLabel.text = "TOTAL EVS"
         summaryValueLabel.text = "\(evs.total) / \(EffortValues.maximumTotal)"
         summaryDetailLabel.attributedText = nil
-        summaryDetailLabel.text = evs.remaining == 0 ? "Fully trained" : "\(evs.remaining) left to assign"
+        summaryDetailLabel.text = plan.map(CatchStatsVC.formatPlanProgress) ?? (evs.remaining == 0 ? "Fully trained" : "\(evs.remaining) left to assign")
         totalBar.progress = Float(evs.total) / Float(EffortValues.maximumTotal)
         for row in evRows {
-            row.update(value: evs[row.stat], wasted: evs.countWasted(in: row.stat), canIncrease: evs[row.stat] < EffortValues.maximumPerStat && evs.remaining > 0)
+            row.update(value: evs[row.stat], wasted: evs.countWasted(in: row.stat), canIncrease: evs[row.stat] < EffortValues.maximumPerStat && evs.remaining > 0,
+                       plan: plan?.stats.first { $0.stat == row.stat })
         }
         resetButton.isEnabled = !evs.isEmpty
     }
@@ -555,12 +743,38 @@ fileprivate final class EVStatRow: StatEditorRow {
         fatalError("init(coder:) has not been implemented")
     }
 
-    func update(value: Int, wasted: Int, canIncrease: Bool) {
-        valueButton.setTitle(wasted > 0 ? "\(value) · \(wasted) wasted" : "\(value) / \(EffortValues.maximumUsefulPerStat)", for: .normal)
-        valueButton.setTitleColor(Color.textPrimary, for: .normal)
-        valueButton.accessibilityLabel = "\(stat.name), \(value) EVs" + (wasted > 0 ? ", \(wasted) wasted" : "")
-        bar.progress = Float(min(value, EffortValues.maximumUsefulPerStat)) / Float(EffortValues.maximumUsefulPerStat)
-        bar.progressTintColor = value >= EffortValues.maximumUsefulPerStat ? Color.accent : Color.success
+    func update(value: Int, wasted: Int, canIncrease: Bool, plan: TrainingStatPlan?) {
         updateButtons(canDecrease: value > 0, canIncrease: canIncrease)
+        guard let plan = plan else {
+            valueButton.setTitle(wasted > 0 ? "\(value) · \(wasted) wasted" : "\(value) / \(EffortValues.maximumUsefulPerStat)", for: .normal)
+            valueButton.setTitleColor(Color.textPrimary, for: .normal)
+            valueButton.accessibilityLabel = "\(stat.name), \(value) EVs" + (wasted > 0 ? ", \(wasted) wasted" : "")
+            bar.progress = Float(min(value, EffortValues.maximumUsefulPerStat)) / Float(EffortValues.maximumUsefulPerStat)
+            bar.progressTintColor = value >= EffortValues.maximumUsefulPerStat ? Color.accent : Color.success
+            return
+        }
+        let isReached = plan.remaining == 0 && plan.excess == 0 && plan.target > 0
+        let color = plan.excess > 0 ? Color.danger : isReached ? Color.success : Color.textPrimary
+        valueButton.setTitle("\(value) / \(plan.target)", for: .normal)
+        valueButton.setTitleColor(color, for: .normal)
+        let status = plan.excess > 0 ? "\(plan.excess) over the target" : plan.remaining > 0 ? "\(plan.remaining) to go" : "target reached"
+        valueButton.accessibilityLabel = "\(stat.name), \(value) of \(plan.target) EVs, \(status)"
+        bar.progress = plan.excess > 0 ? 1 : plan.target == 0 ? 0 : Float(min(value, plan.target)) / Float(plan.target)
+        bar.progressTintColor = plan.excess > 0 ? Color.danger : isReached ? Color.success : Color.accent
+    }
+}
+
+extension EffortItem {
+    var title: String {
+        switch self {
+        case .none: return "None"
+        case .machoBrace: return "Macho Brace"
+        case .powerWeight: return "Power Weight"
+        case .powerBracer: return "Power Bracer"
+        case .powerBelt: return "Power Belt"
+        case .powerLens: return "Power Lens"
+        case .powerBand: return "Power Band"
+        case .powerAnklet: return "Power Anklet"
+        }
     }
 }
