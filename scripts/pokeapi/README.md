@@ -21,6 +21,6 @@ Learnsets are listed per game, combining a game's DLC with the base game, and gr
 
 Genders list the species that are always genderless, male or female; every other species can be either male or female.
 
-Base stats are listed per species in HP, Attack, Defense, Sp. Atk, Sp. Def, Speed order. Forms are only listed when their base stats differ from the species'.
+Base stats and the EVs a species gives when defeated are listed per species in HP, Attack, Defense, Sp. Atk, Sp. Def, Speed order. Forms are only listed when their base stats differ from the species'.
 
 Catch data lists each species' catch rate, types and weight in hectograms, and whether it's in an evolution line that uses a Moon Stone. Forms are only listed when their types or weight differ from the species'.

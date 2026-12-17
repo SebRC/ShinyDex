@@ -5,6 +5,7 @@ enum MenuCard {
         let title: String
         let value: String
         let menu: UIMenu
+        var primaryAction: UIAction? = nil
     }
 
     static func make(rows: [Row]) -> UIView {
@@ -50,8 +51,13 @@ enum MenuCard {
         attributedTitle.font = UIFont.make(.body, weight: .regular)
         configuration.attributedTitle = attributedTitle
         let button = UIButton(configuration: configuration)
-        button.menu = row.menu
-        button.showsMenuAsPrimaryAction = true
+        if let primaryAction = row.primaryAction {
+            button.addAction(primaryAction, for: .primaryActionTriggered)
+        }
+        else {
+            button.menu = row.menu
+            button.showsMenuAsPrimaryAction = true
+        }
         button.contentHorizontalAlignment = .trailing
         button.accessibilityLabel = row.title
         button.accessibilityValue = row.value

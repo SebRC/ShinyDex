@@ -123,4 +123,38 @@ final class TrainingPlanTests: XCTestCase {
         XCTAssertEqual(attack.plannedValue, 162)
         XCTAssertEqual(handler.handle(GetTrainingPlanQuery(catchId: CatchID(rawValue: caught.id), spread: .wall))?.spread, .wall)
     }
+
+    func test_ownPlan_startsFromTheChosenSpread_keepsItsTargets_andIsRemembered() {
+        let catches = InMemoryCatchRepository()
+        let caught = Catch(id: UUID(), number: 0, caughtBall: "poke", game: .Scarlet, huntMethod: .Encounters, encounters: 0, isShinyCharmActive: false, caughtDate: nil,
+                           isFailed: false, evs: makeEVs([0, 100, 0, 0, 0, 0]), evolvedFrom: nil, nature: .hardy, ivs: makeIVs([31, 31, 31, 31, 31, 31]), formId: nil, moves: [1])
+        catches.insert(caught)
+        let store = InMemoryKeyValueStore()
+        let catchId = CatchID(rawValue: caught.id)
+        let handler = GetTrainingPlanHandler(catchRepository: catches,
+                                             baseStats: PokemonBaseStats(statsByNumber: [0: SpeciesBaseStats(standard: fastHitter, statsByFormId: [:])]),
+                                             moveCategories: MoveCategories(categoriesById: [1: .physical]), keyValueStore: store)
+        let save = SaveTrainingPlanHandler(keyValueStore: store)
+        XCTAssertEqual(handler.handle(GetTrainingPlanQuery(catchId: catchId))?.isSaved, false)
+
+        save.handle(SaveTrainingPlanCommand(catchId: catchId, spread: .wall))
+        let wall = handler.handle(GetTrainingPlanQuery(catchId: catchId))!
+        save.handle(SaveTrainingPlanCommand(catchId: catchId, spread: .custom, startingTargets: wall.targets))
+        let started = handler.handle(GetTrainingPlanQuery(catchId: catchId))!
+        XCTAssertTrue(started.isSaved)
+        XCTAssertEqual(started.spread, .custom)
+        XCTAssertEqual(started.targets, wall.targets)
+        XCTAssertEqual(wall.spread, .wall)
+
+        save.handle(SaveTrainingPlanCommand(catchId: catchId, spread: .custom, customTargets: makeEVs([0, 300, 0, 0, 0, 0])))
+        let own = handler.handle(GetTrainingPlanQuery(catchId: catchId))!
+        XCTAssertEqual(own.targets, makeEVs([0, 252, 0, 0, 0, 0]))
+        XCTAssertEqual(own.stats[Stat.attack.rawValue].remaining, 152)
+        XCTAssertEqual(own.stats[Stat.hp.rawValue].targetCeiling, 252)
+        XCTAssertEqual(own.remaining, 152)
+
+        save.handle(SaveTrainingPlanCommand(catchId: catchId, spread: .fastAttacker))
+        save.handle(SaveTrainingPlanCommand(catchId: catchId, spread: .custom, startingTargets: makeEVs([4, 252, 0, 0, 0, 252])))
+        XCTAssertEqual(handler.handle(GetTrainingPlanQuery(catchId: catchId))?.targets, makeEVs([0, 252, 0, 0, 0, 0]))
+    }
 }

@@ -62,6 +62,10 @@ struct PokemonLocations {
         return locationsByGame[game]?[number] ?? []
     }
 
+    func findAllLocations(in game: Games) -> [(number: Int, location: EncounterLocation)] {
+        return (locationsByGame[game] ?? [:]).flatMap { number, locations in locations.map { (number, $0) } }
+    }
+
     func findNeighbours(of location: EncounterLocation, for number: Int, in game: Games) -> [(number: Int, location: EncounterLocation)] {
         let condition = EncounterCondition(location.condition)
         return (locationsByGame[game] ?? [:]).flatMap { other, otherLocations in

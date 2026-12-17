@@ -1,9 +1,10 @@
 import Foundation
 
-enum TrainingSpread: CaseIterable {
+enum TrainingSpread: String, CaseIterable {
     case fastAttacker
     case bulkyAttacker
     case wall
+    case custom
 
     static let slowBaseSpeed = 50
     static let clearLeadMargin = 20
@@ -43,11 +44,19 @@ struct TrainingPlan: Equatable {
         return remaining == 0 && excess == 0
     }
 
-    init(spread: TrainingSpread, current: EffortValues, style: AttackingStyle, nature: Nature? = nil, base: BaseStats?) {
+    init(spread: TrainingSpread, current: EffortValues, style: AttackingStyle, nature: Nature? = nil, base: BaseStats?, customTargets: EffortValues = EffortValues()) {
         self.spread = spread
-        let targets = TrainingPlan.makeTargets(for: spread, style: style, nature: nature, base: base)
+        let targets = spread == .custom ? customTargets : TrainingPlan.makeTargets(for: spread, style: style, nature: nature, base: base)
         self.targets = targets
         stats = Stat.allCases.map { StatPlan(stat: $0, current: current[$0], target: targets[$0]) }
+    }
+
+    static func settingTarget(_ value: Int, for stat: Stat, in targets: EffortValues) -> EffortValues {
+        return targets.setting(min(value, EffortValues.maximumUsefulPerStat), for: stat)
+    }
+
+    static func findTargetCeiling(for stat: Stat, in targets: EffortValues) -> Int {
+        return min(EffortValues.maximumUsefulPerStat, targets[stat] + targets.remaining)
     }
 
     static func suggestSpread(style: AttackingStyle, nature: Nature? = nil, base: BaseStats?, isTrickRoomBattler: Bool) -> TrainingSpread {
@@ -108,6 +117,8 @@ struct TrainingPlan: Equatable {
             let bulkier = findBulkierDefense(base: base)
             let other: Stat = bulkier == .defense ? .specialDefense : .defense
             targets = targets.setting(full, for: .hp).setting(full, for: bulkier).setting(leftover, for: other)
+        case .custom:
+            break
         }
         return targets
     }

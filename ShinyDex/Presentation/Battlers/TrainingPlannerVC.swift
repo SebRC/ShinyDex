@@ -6,7 +6,7 @@ final class TrainingPlannerVC: UIViewController {
     fileprivate let level: BattleLevel
     fileprivate let stack = UIStackView()
     fileprivate let spreadControl = UISegmentedControl(items: TrainingSpread.allCases.map { $0.shortTitle })
-    fileprivate var spread: TrainingSpread?
+    fileprivate var plan: TrainingPlanDetails?
 
     init(container: AppContainer, catchId: CatchID, level: BattleLevel) {
         self.container = container
@@ -48,7 +48,8 @@ final class TrainingPlannerVC: UIViewController {
 
     fileprivate func rebuild() {
         stack.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        guard let plan = container.getTrainingPlan.handle(GetTrainingPlanQuery(catchId: catchId, spread: spread, level: level)) else { return }
+        guard let plan = container.getTrainingPlan.handle(GetTrainingPlanQuery(catchId: catchId, level: level)) else { return }
+        self.plan = plan
         spreadControl.selectedSegmentIndex = TrainingSpread.allCases.firstIndex(of: plan.spread) ?? 0
         stack.addArrangedSubview(spreadControl)
         stack.setCustomSpacing(Spacing.small, after: spreadControl)
@@ -61,6 +62,32 @@ final class TrainingPlannerVC: UIViewController {
         let footnote = UILabel(style: .caption1, color: Color.textQuaternary, lines: 0)
         footnote.text = makeFootnote(plan)
         stack.addArrangedSubview(footnote)
+        stack.setCustomSpacing(Spacing.large, after: footnote)
+        stack.addArrangedSubview(SectionHeaderLabel(text: "Where to train"))
+        stack.addArrangedSubview(makeWhereToTrainCard(plan))
+    }
+
+    fileprivate func makeWhereToTrainCard(_ plan: TrainingPlanDetails) -> UIView {
+        let trainedStats = plan.stats.filter { $0.target > 0 }.sorted { $0.remaining > $1.remaining }
+        let rows = trainedStats.map { statPlan -> UIView in
+            let detail = statPlan.remaining > 0 ? "\(statPlan.remaining) left" : "Done"
+            let row = WhereToTrainRow(title: statPlan.stat.name, detail: detail)
+            row.addAction(UIAction { [weak self] _ in self?.showWhereToTrain(statPlan.stat, in: plan.game) }, for: .touchUpInside)
+            return row
+        }
+        let list = UIStackView(arrangedSubviews: rows)
+        list.axis = .vertical
+        let card = UIView()
+        card.backgroundColor = Color.surface
+        card.layer.cornerRadius = CornerRadius.standard
+        card.clipsToBounds = true
+        card.addAutoLayoutSubviews(list)
+        list.pinEdges(to: card)
+        return card
+    }
+
+    fileprivate func showWhereToTrain(_ stat: Stat, in game: Games) {
+        navigationController?.pushViewController(EffortTrainingTVC(container: container, stat: stat, game: game), animated: true)
     }
 
     fileprivate func makeSpreadNote(_ plan: TrainingPlanDetails) -> UIView {
@@ -89,7 +116,14 @@ final class TrainingPlannerVC: UIViewController {
     }
 
     fileprivate func makeStatsCard(_ plan: TrainingPlanDetails) -> UIView {
-        let rows = UIStackView(arrangedSubviews: plan.stats.map { TrainingStatRow(plan: $0, level: plan.level) })
+        let isEditable = plan.spread == .custom
+        let rows = UIStackView(arrangedSubviews: plan.stats.map { statPlan -> UIView in
+            let row = TrainingStatRow(plan: statPlan, level: plan.level, isEditable: isEditable)
+            if isEditable {
+                row.addAction(UIAction { [weak self] _ in self?.promptTarget(for: statPlan) }, for: .touchUpInside)
+            }
+            return row
+        })
         rows.axis = .vertical
         rows.spacing = Spacing.medium
         let card = UIView()
@@ -108,14 +142,70 @@ final class TrainingPlannerVC: UIViewController {
         return notes.joined(separator: " ")
     }
 
+    fileprivate func promptTarget(for statPlan: TrainingStatPlan) {
+        guard let plan = plan else { return }
+        let ceiling = statPlan.targetCeiling
+        presentTextInput(title: "\(statPlan.stat.name) target",
+                         message: "Enter a number from 0 to \(ceiling).",
+                         text: "\(statPlan.target)",
+                         placeholder: "EVs",
+                         keyboardType: .numberPad,
+                         isValid: { Int($0).map { (0...ceiling).contains($0) } ?? false }) { [weak self] value in
+            guard let self = self, let number = Int(value) else { return }
+            self.container.saveTrainingPlan.handle(SaveTrainingPlanCommand(catchId: self.catchId, spread: .custom, customTargets: plan.targets.setting(number, for: statPlan.stat)))
+            self.rebuild()
+        }
+    }
+
     @objc fileprivate func spreadChanged() {
-        spread = TrainingSpread.allCases[spreadControl.selectedSegmentIndex]
+        container.saveTrainingPlan.handle(SaveTrainingPlanCommand(catchId: catchId, spread: TrainingSpread.allCases[spreadControl.selectedSegmentIndex],
+                                                                  startingTargets: plan?.targets))
         rebuild()
     }
 }
 
-fileprivate final class TrainingStatRow: UIView {
-    init(plan: TrainingStatPlan, level: BattleLevel) {
+fileprivate final class WhereToTrainRow: UIControl {
+    override var isHighlighted: Bool {
+        didSet { backgroundColor = isHighlighted ? Color.surfaceRaised : .clear }
+    }
+
+    init(title: String, detail: String) {
+        super.init(frame: .zero)
+        let titleLabel = UILabel(style: .body)
+        titleLabel.text = title
+        let detailLabel = UILabel(style: .body, color: Color.textTertiary)
+        detailLabel.text = detail
+        detailLabel.setContentHuggingPriority(.required, for: .horizontal)
+        let chevron = UIImageView(image: UIImage(systemName: "chevron.right"))
+        chevron.tintColor = Color.textQuaternary
+        chevron.preferredSymbolConfiguration = UIImage.SymbolConfiguration(font: UIFont.make(.footnote, weight: .semibold))
+        chevron.setContentHuggingPriority(.required, for: .horizontal)
+        let row = UIStackView(arrangedSubviews: [titleLabel, detailLabel, chevron])
+        row.spacing = Spacing.small
+        row.alignment = .center
+        row.isUserInteractionEnabled = false
+        addAutoLayoutSubviews(row)
+        row.pinEdges(to: self, insets: UIEdgeInsets(top: Spacing.medium, left: Spacing.medium, bottom: Spacing.medium, right: Spacing.medium))
+        isAccessibilityElement = true
+        accessibilityTraits = .button
+        accessibilityLabel = "Where to train \(title)"
+        accessibilityValue = detail
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+}
+
+fileprivate final class TrainingStatRow: UIControl {
+    fileprivate let isEditable: Bool
+
+    override var isHighlighted: Bool {
+        didSet { alpha = isEditable && isHighlighted ? 0.5 : 1 }
+    }
+
+    init(plan: TrainingStatPlan, level: BattleLevel, isEditable: Bool) {
+        self.isEditable = isEditable
         super.init(frame: .zero)
         let isDone = plan.remaining == 0 && plan.excess == 0
         let nameLabel = UILabel(style: .subheadline, weight: .semibold)
@@ -156,6 +246,7 @@ fileprivate final class TrainingStatRow: UIView {
         let content = UIStackView(arrangedSubviews: [header, bar])
         content.axis = .vertical
         content.spacing = Spacing.small
+        content.isUserInteractionEnabled = false
         addAutoLayoutSubviews(content)
         content.pinEdges(to: self)
         bar.heightAnchor.constraint(equalToConstant: 6).isActive = true
@@ -163,6 +254,10 @@ fileprivate final class TrainingStatRow: UIView {
         isAccessibilityElement = true
         accessibilityLabel = [plan.stat.name, "\(plan.current) of \(plan.target) EVs", TrainingStatRow.formatStatus(plan), TrainingStatRow.formatValues(plan)]
             .compactMap { $0 }.joined(separator: ", ")
+        if isEditable {
+            accessibilityTraits = .button
+            accessibilityHint = "Sets the target."
+        }
     }
 
     required init?(coder: NSCoder) {
@@ -201,6 +296,7 @@ extension TrainingSpread {
         case .fastAttacker: return "Fast attacker"
         case .bulkyAttacker: return "Bulky attacker"
         case .wall: return "Wall"
+        case .custom: return "Your own"
         }
     }
 
@@ -209,6 +305,7 @@ extension TrainingSpread {
         case .fastAttacker: return "Fast"
         case .bulkyAttacker: return "Bulky"
         case .wall: return "Wall"
+        case .custom: return "Own"
         }
     }
 
@@ -217,6 +314,7 @@ extension TrainingSpread {
         case .fastAttacker: return "Maxes its attacking stat and Speed to hit hard and move first."
         case .bulkyAttacker: return "Maxes HP and its attacking stat, for slow hitters and Trick Room."
         case .wall: return "Maxes HP and its stronger defense to take hits."
+        case .custom: return "Your own targets. Tap a stat to set its target."
         }
     }
 }
