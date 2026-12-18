@@ -22,7 +22,7 @@ final class DeviceCopyTests: XCTestCase {
         return try ExportBackupHandler(pokemonRepository: pokemon, catchRepository: catches, huntRepository: InMemoryHuntRepository(), journeyRepository: InMemoryJourneyRepository(),
                                        bingoBoardRepository: InMemoryBingoBoardRepository(), moveRepository: InMemoryMoveRepository(), ledgerRepository: InMemoryEncounterLedgerRepository(),
                                        yearlyGoalRepository: InMemoryYearlyGoalRepository(), dailyEncountersRepository: InMemoryDailyEncountersRepository(), teamRepository: InMemoryTeamRepository(),
-                                       saveFileRepository: InMemorySaveFileRepository(), catchPlacementRepository: InMemoryCatchPlacementRepository(), photoRepository: InMemoryPhotoRepository(),
+                                       saveFileRepository: InMemorySaveFileRepository(), catchPlacementRepository: InMemoryCatchPlacementRepository(), photoRepository: InMemoryPhotoRepository(), unownChallengeRepository: InMemoryUnownChallengeRepository(),
                                        appliedRoundEventsRepository: InMemoryAppliedRoundEventsRepository(), keyValueStore: InMemoryKeyValueStore())
             .handle(ExportBackupQuery()).data
     }

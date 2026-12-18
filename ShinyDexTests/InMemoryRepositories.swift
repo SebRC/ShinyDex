@@ -337,6 +337,22 @@ final class InMemoryPhotoRepository: PhotoRepository {
     }
 }
 
+final class InMemoryUnownChallengeRepository: UnownChallengeRepository {
+    private var challengesById = [UUID: UnownChallenge]()
+
+    func getAll() -> [UnownChallenge] {
+        return challengesById.values.sorted { $0.createdDate < $1.createdDate }
+    }
+
+    func save(_ challenge: UnownChallenge) {
+        challengesById[challenge.id] = challenge
+    }
+
+    func delete(id: UUID) {
+        challengesById[id] = nil
+    }
+}
+
 final class InMemoryTeamRepository: TeamRepository {
     private(set) var stored = [Team]()
 

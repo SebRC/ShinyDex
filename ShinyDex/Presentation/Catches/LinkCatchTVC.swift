@@ -5,6 +5,8 @@ struct LinkCatchTarget {
 	let pokemonName: String?
 	let linkedCatchId: CatchID?
 	let collectionName: String
+	var linkingRule: String? = nil
+	var nothingToLinkMessage: String? = nil
 }
 
 class LinkCatchTVC: UITableViewController {
@@ -37,9 +39,9 @@ class LinkCatchTVC: UITableViewController {
 		tableView.separatorColor = Color.separator
 		tableView.register(CatchCell.self, forCellReuseIdentifier: CatchCell.reuseIdentifier)
 		if (catches.isEmpty) {
-			let message = role == .target
+			let message = target.nothingToLinkMessage ?? (role == .target
 				? "You haven't caught a shiny \(entryName) yet. Log one from its tracker, then link it here."
-				: "Add the shiny you found to your collection first, marking it as got away if it fled. Then link it here."
+				: "Add the shiny you found to your collection first, marking it as got away if it fled. Then link it here.")
 			tableView.backgroundView = EmptyStateView(symbolName: "sparkles", title: "Nothing to link", message: message)
 		}
 	}
@@ -60,6 +62,7 @@ class LinkCatchTVC: UITableViewController {
 
 	override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
 		guard !catches.isEmpty else { return nil }
+		if let linkingRule = target.linkingRule { return linkingRule }
 		return role == .target
 			? "Includes catches from \(entryName)'s evolution line. Each catch can be linked once per \(target.collectionName)."
 			: "A phase is a shiny of another species, including ones that got away. Each catch can be linked once per \(target.collectionName)."

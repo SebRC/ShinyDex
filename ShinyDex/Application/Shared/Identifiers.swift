@@ -32,6 +32,10 @@ struct MilestoneID: Hashable {
     let rawValue: String
 }
 
+struct UnownChallengeID: Hashable {
+    let rawValue: UUID
+}
+
 struct PhotoID: Hashable {
     let rawValue: UUID
 }

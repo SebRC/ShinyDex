@@ -46,6 +46,8 @@ final class BackupPersistenceTests: XCTestCase {
         container.encounterLedgerRepository.save(EncounterLedger(total: 2000, trackedSince: Date(timeIntervalSince1970: 1_600_000_000)))
         container.setYearlyGoal.handle(SetYearlyGoalCommand(year: 2026, target: 40))
         container.dailyEncountersRepository.save(DailyEncounters(day: EncounterDay(year: 2026, month: 11, day: 20), count: 33, countsByPokemon: [2: 33]))
+        let challenge = UnownChallenge(createdDate: Date(timeIntervalSince1970: 1_700_000_000), letter: .exclamation, unownCatchId: keptCatch.id, targetNumber: 3)
+        container.unownChallengeRepository.save(challenge)
         let backupData = try container.exportBackup.handle(ExportBackupQuery()).data
 
         _ = logCatch(3, ball: "dive", in: container)
@@ -61,6 +63,9 @@ final class BackupPersistenceTests: XCTestCase {
         container.setYearlyGoal.handle(SetYearlyGoalCommand(year: 2026, target: nil))
         container.setYearlyGoal.handle(SetYearlyGoalCommand(year: 2027, target: 5))
         container.dailyEncountersRepository.save(DailyEncounters(day: EncounterDay(year: 2026, month: 11, day: 21), count: 8))
+
+        container.unownChallengeRepository.save(UnownChallenge(id: challenge.id, createdDate: challenge.createdDate))
+        container.unownChallengeRepository.save(UnownChallenge(createdDate: Date()))
 
         try container.restoreBackup.handle(RestoreBackupCommand(data: backupData))
         try store.reopen()
@@ -79,6 +84,7 @@ final class BackupPersistenceTests: XCTestCase {
         XCTAssertEqual(reopened.pokemonRepository.get(number: 3)?.caughtDescription, "Not Caught")
         XCTAssertEqual(reopened.encounterLedgerRepository.get()?.total, 2000)
         XCTAssertEqual(reopened.encounterLedgerRepository.get()?.trackedSince, Date(timeIntervalSince1970: 1_600_000_000))
+        XCTAssertEqual(reopened.unownChallengeRepository.getAll(), [challenge])
         XCTAssertEqual(reopened.yearlyGoalRepository.getAll(), [YearlyGoal(year: 2026, target: 40)])
         XCTAssertEqual(reopened.dailyEncountersRepository.getAll(), [DailyEncounters(day: EncounterDay(year: 2026, month: 11, day: 20), count: 33, countsByPokemon: [2: 33])])
     }

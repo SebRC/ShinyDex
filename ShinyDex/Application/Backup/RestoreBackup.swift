@@ -33,7 +33,8 @@ final class RestoreBackupHandler {
             teams: document.makeTeams(),
             saveFiles: document.makeSaveFiles(),
             catchPlacements: document.makeCatchPlacements(),
-            photos: document.makePhotos())
+            photos: document.makePhotos(),
+            unownChallenges: document.makeUnownChallenges())
         try backupRepository.replaceAll(with: backup)
         document.settings?.replaceSettings(in: keyValueStore)
         if let appliedRoundEvents = document.makeAppliedRoundEvents() {

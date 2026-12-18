@@ -16,7 +16,7 @@ class BingoBoardsTVC: UITableViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "Shiny Bingo"
-        navigationItem.largeTitleDisplayMode = .always
+        navigationItem.largeTitleDisplayMode = .never
         let addButton = UIBarButtonItem(barButtonSystemItem: .add, target: self, action: #selector(addPressed))
         addButton.accessibilityLabel = "New bingo board"
         navigationItem.rightBarButtonItem = addButton
