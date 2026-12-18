@@ -30,4 +30,16 @@ final class UserDefaultsStore: KeyValueStore {
     func setString(_ string: String?, forKey key: String) {
         userDefaults.set(string, forKey: key)
     }
+
+    func getAllSettings() -> [String: SettingValue] {
+        return userDefaults.dictionaryRepresentation().compactMapValues(UserDefaultsStore.makeSettingValue)
+    }
+
+    private static func makeSettingValue(from value: Any) -> SettingValue? {
+        if let text = value as? String {
+            return .text(text)
+        }
+        guard let number = value as? NSNumber, CFGetTypeID(number) == CFBooleanGetTypeID() else { return nil }
+        return .flag(number.boolValue)
+    }
 }

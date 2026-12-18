@@ -22,7 +22,8 @@ final class DeviceCopyTests: XCTestCase {
         return try ExportBackupHandler(pokemonRepository: pokemon, catchRepository: catches, huntRepository: InMemoryHuntRepository(), journeyRepository: InMemoryJourneyRepository(),
                                        bingoBoardRepository: InMemoryBingoBoardRepository(), moveRepository: InMemoryMoveRepository(), ledgerRepository: InMemoryEncounterLedgerRepository(),
                                        yearlyGoalRepository: InMemoryYearlyGoalRepository(), dailyEncountersRepository: InMemoryDailyEncountersRepository(), teamRepository: InMemoryTeamRepository(),
-                                       saveFileRepository: InMemorySaveFileRepository(), catchPlacementRepository: InMemoryCatchPlacementRepository(), photoRepository: InMemoryPhotoRepository())
+                                       saveFileRepository: InMemorySaveFileRepository(), catchPlacementRepository: InMemoryCatchPlacementRepository(), photoRepository: InMemoryPhotoRepository(),
+                                       appliedRoundEventsRepository: InMemoryAppliedRoundEventsRepository(), keyValueStore: InMemoryKeyValueStore())
             .handle(ExportBackupQuery()).data
     }
 
@@ -116,7 +117,7 @@ final class DeviceCopyTests: XCTestCase {
     func testCopyRestoresDataAndRemembersTheDevice() throws {
         addCatch(makeCatch(number: 3))
         let data = try exportBackup()
-        let copy = CopyDataFromDeviceHandler(restoreBackup: RestoreBackupHandler(backupRepository: backups, pokemonRepository: pokemon),
+        let copy = CopyDataFromDeviceHandler(restoreBackup: RestoreBackupHandler(backupRepository: backups, pokemonRepository: pokemon, appliedRoundEventsRepository: InMemoryAppliedRoundEventsRepository(), keyValueStore: keyValueStore),
                                              keyValueStore: keyValueStore, makeCurrentDate: { self.copyDate })
 
         try copy.handle(CopyDataFromDeviceCommand(deviceName: mac.name, data: data))
@@ -128,7 +129,7 @@ final class DeviceCopyTests: XCTestCase {
 
     func testFailedCopyKeepsTheLastCopyStatus() {
         backups.failsToRestore = true
-        let copy = CopyDataFromDeviceHandler(restoreBackup: RestoreBackupHandler(backupRepository: backups, pokemonRepository: pokemon), keyValueStore: keyValueStore)
+        let copy = CopyDataFromDeviceHandler(restoreBackup: RestoreBackupHandler(backupRepository: backups, pokemonRepository: pokemon, appliedRoundEventsRepository: InMemoryAppliedRoundEventsRepository(), keyValueStore: keyValueStore), keyValueStore: keyValueStore)
 
         XCTAssertThrowsError(try copy.handle(CopyDataFromDeviceCommand(deviceName: mac.name, data: try exportBackup())))
         XCTAssertEqual(GetDeviceCopyStatusHandler(keyValueStore: keyValueStore).handle(GetDeviceCopyStatusQuery()),

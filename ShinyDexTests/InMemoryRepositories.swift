@@ -266,6 +266,10 @@ final class InMemoryKeyValueStore: KeyValueStore {
     func setString(_ string: String?, forKey key: String) {
         strings[key] = string
     }
+
+    func getAllSettings() -> [String: SettingValue] {
+        return values.mapValues(SettingValue.flag).merging(strings.mapValues(SettingValue.text)) { _, text in text }
+    }
 }
 
 final class InMemoryBackupFolder: BackupFolder {

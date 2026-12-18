@@ -26,6 +26,8 @@ final class BackupHandlerTests: XCTestCase {
     private var saveFiles: InMemorySaveFileRepository!
     private var placements: InMemoryCatchPlacementRepository!
     private var backups: RecordingBackupRepository!
+    private var settings: InMemoryKeyValueStore!
+    private var appliedRounds: InMemoryAppliedRoundEventsRepository!
     private let exportDate = DateComponents(calendar: Calendar(identifier: .gregorian), timeZone: TimeZone(identifier: "UTC"), year: 2026, month: 11, day: 20, hour: 9, minute: 15, second: 30).date!
 
     override func setUp() {
@@ -43,17 +45,131 @@ final class BackupHandlerTests: XCTestCase {
         placements = InMemoryCatchPlacementRepository()
         days = InMemoryDailyEncountersRepository()
         backups = RecordingBackupRepository()
+        settings = InMemoryKeyValueStore()
+        appliedRounds = InMemoryAppliedRoundEventsRepository()
+    }
+
+    private func switchToOtherDevice() {
+        settings = InMemoryKeyValueStore()
+        appliedRounds = InMemoryAppliedRoundEventsRepository()
+    }
+
+    // MARK: Settings
+
+    func testCopiesEverySettingThatBelongsToTheCollection() throws {
+        let catchId = CatchID(rawValue: UUID())
+        let journeyId = JourneyID(rawValue: UUID())
+        let texts = [
+            TrainingPlanKeys.makeSpreadKey(for: catchId), TrainingPlanKeys.makeCustomTargetsKey(for: catchId),
+            EffortBattleKeys.makeOpponentKey(for: catchId), EffortBattleKeys.makeItemKey(for: catchId),
+            CatchPlaybackKeys.scenery, CatchPlaybackKeys.weather, CatchPlaybackKeys.makeSceneryKey(for: 25), CatchPlaybackKeys.makeStyleKey(for: 25),
+            CatchPlaybackKeys.makeEncounterAreaKey(for: catchId), CatchPlaybackKeys.makeTechniqueKey(for: catchId),
+            JourneyPlaybackKeys.makeGameKey(for: journeyId), JourneyPlaybackKeys.makeSceneryKey(for: journeyId), JourneyPlaybackKeys.makeWeatherKey(for: journeyId),
+            HuntingScopeKeys.mode, HuntingScopeKeys.generation, SafariZoneKeys.plan, CatchRateKeys.preferredBall
+        ]
+        let flags = [
+            EffortBattleKeys.makePokerusKey(for: catchId), CatchPlaybackKeys.excludesPhases,
+            JourneyPlaybackKeys.isPlayerFemale, JourneyPlaybackKeys.hasChangedSettings,
+            JourneyPlaybackKeys.makeHidesCrownKey(for: journeyId), JourneyPlaybackKeys.makeExcludesPhasesKey(for: journeyId),
+            HuntingScopeKeys.isFullOddsOnly, HuntSuggestionKeys.usesBestOdds,
+            ClaimNewAchievementsHandler.hasClaimedExistingKey, ClaimNewAchievementsHandler.makeClaimKey(for: .firstSparkle, tier: 1)
+        ]
+        texts.forEach { settings.setString("value of \($0)", forKey: $0) }
+        flags.forEach { settings.set(true, forKey: $0) }
+        let data = try export().data
+        switchToOtherDevice()
+
+        try restore(data)
+
+        texts.forEach { XCTAssertEqual(settings.getString(forKey: $0), "value of \($0)") }
+        flags.forEach { XCTAssertTrue(settings.getBool(forKey: $0), $0) }
+    }
+
+    func testKeepsDeviceSettingsOutOfTheBackup() throws {
+        settings.setString("Mac mini", forKey: DeviceCopyKeys.lastCopyDeviceName)
+        settings.set(true, forKey: AutomaticBackupKeys.lastBackupFailed)
+        settings.set(true, forKey: PrepareDataHandler.catchBackfillCompletedKey)
+        let data = try export().data
+        switchToOtherDevice()
+
+        try restore(data)
+
+        XCTAssertTrue(settings.getAllSettings().isEmpty)
+    }
+
+    func testRestoreClearsSettingsTheBackupDoesNotHave() throws {
+        let data = try export().data
+        let spreadKey = TrainingPlanKeys.makeSpreadKey(for: CatchID(rawValue: UUID()))
+        settings.setString("wall", forKey: spreadKey)
+        settings.set(true, forKey: HuntingScopeKeys.isFullOddsOnly)
+        settings.setString("Mac mini", forKey: DeviceCopyKeys.lastCopyDeviceName)
+
+        try restore(data)
+
+        XCTAssertNil(settings.getString(forKey: spreadKey))
+        XCTAssertFalse(settings.getBool(forKey: HuntingScopeKeys.isFullOddsOnly))
+        XCTAssertEqual(settings.getString(forKey: DeviceCopyKeys.lastCopyDeviceName), "Mac mini")
+    }
+
+    func testBackupFromBeforeSettingsWereIncludedKeepsCurrentOnes() throws {
+        var document = try BackupDocument.decode(from: try export().data)
+        document.settings = nil
+        document.appliedRoundEvents = nil
+        settings.setString("plan", forKey: SafariZoneKeys.plan)
+        let applied = AppliedRoundEvents(events: [AppliedRoundEvent(id: UUID(), appliedDate: exportDate)])
+        appliedRounds.save(applied)
+
+        try restore(try document.encode())
+
+        XCTAssertEqual(settings.getString(forKey: SafariZoneKeys.plan), "plan")
+        XCTAssertEqual(appliedRounds.get(), applied)
+    }
+
+    func testFailedRestoreKeepsCurrentSettings() throws {
+        let data = try export().data
+        settings.setString("plan", forKey: SafariZoneKeys.plan)
+        backups.failsToRestore = true
+
+        XCTAssertThrowsError(try restore(data))
+
+        XCTAssertEqual(settings.getString(forKey: SafariZoneKeys.plan), "plan")
+    }
+
+    func testCopiesAppliedSaveSyncRoundsSoTheyAreNotCountedTwice() throws {
+        let applied = AppliedRoundEvents(events: [AppliedRoundEvent(id: UUID(), appliedDate: exportDate)])
+        appliedRounds.save(applied)
+        let data = try export().data
+        switchToOtherDevice()
+
+        try restore(data)
+
+        XCTAssertEqual(appliedRounds.get(), applied)
+    }
+
+    func testUserDefaultsSettingsKeepFlagsAndTextsApart() throws {
+        let suiteName = "BackupHandlerTests"
+        let userDefaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { userDefaults.removePersistentDomain(forName: suiteName) }
+        let store = UserDefaultsStore(userDefaults: userDefaults)
+        store.set(true, forKey: "flag")
+        store.setString("1", forKey: "text")
+        store.set(exportDate, forKey: "date")
+
+        XCTAssertEqual(store.getAllSettings()["flag"], .flag(true))
+        XCTAssertEqual(store.getAllSettings()["text"], .text("1"))
+        XCTAssertNil(store.getAllSettings()["date"])
     }
 
     private func export() throws -> BackupFile {
         return try ExportBackupHandler(pokemonRepository: pokemon, catchRepository: catches, huntRepository: hunts, journeyRepository: journeys,
                                        bingoBoardRepository: bingoBoards, moveRepository: moves, ledgerRepository: ledgers,
-                                       yearlyGoalRepository: goals, dailyEncountersRepository: days, teamRepository: teams, saveFileRepository: saveFiles, catchPlacementRepository: placements, photoRepository: photos, makeCurrentDate: { self.exportDate })
+                                       yearlyGoalRepository: goals, dailyEncountersRepository: days, teamRepository: teams, saveFileRepository: saveFiles, catchPlacementRepository: placements, photoRepository: photos,
+                                       appliedRoundEventsRepository: appliedRounds, keyValueStore: settings, makeCurrentDate: { self.exportDate })
             .handle(ExportBackupQuery())
     }
 
     private func restore(_ data: Data) throws {
-        try RestoreBackupHandler(backupRepository: backups, pokemonRepository: pokemon).handle(RestoreBackupCommand(data: data))
+        try RestoreBackupHandler(backupRepository: backups, pokemonRepository: pokemon, appliedRoundEventsRepository: appliedRounds, keyValueStore: settings).handle(RestoreBackupCommand(data: data))
     }
 
     private func makeFullCatch() -> Catch {
@@ -381,7 +497,7 @@ final class BackupHandlerTests: XCTestCase {
         caught.encounterTotalAtFind = 5000
         caught.phases = [CatchPhase(catchId: phase.id, foundAt: 300)]
         var document = BackupDocument(pokemon: [], catches: [phase, caught], hunts: [], journeys: [], bingoBoards: [], activeMoves: nil, encounterLedger: nil,
-                                      yearlyGoals: [], dailyEncounters: [], createdDate: exportDate)
+                                      yearlyGoals: [], dailyEncounters: [], settings: BackedUpSettings(), appliedRoundEvents: AppliedRoundEvents(), createdDate: exportDate)
 
         XCTAssertEqual(try BackupDocument.decode(from: document.encode()).makeCatches().last?.encounters, 1000)
 

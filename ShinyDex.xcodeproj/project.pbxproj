@@ -601,6 +601,7 @@
 		BAC0B0000000000000000006 /* BackupDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAC0B0000000000000000005 /* BackupDocument.swift */; };
 		BAC0B0000000000000000008 /* BackupDTOs.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAC0B0000000000000000007 /* BackupDTOs.swift */; };
 		BAC0B000000000000000000A /* ExportBackup.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAC0B0000000000000000009 /* ExportBackup.swift */; };
+		B32100000000000000000A02 /* BackedUpSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32100000000000000000A01 /* BackedUpSettings.swift */; };
 		BAC0B000000000000000000C /* GetBackupSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAC0B000000000000000000B /* GetBackupSummary.swift */; };
 		BAC0B000000000000000000E /* RestoreBackup.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAC0B000000000000000000D /* RestoreBackup.swift */; };
 		BAC0B0000000000000000010 /* CoreDataBackupRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAC0B000000000000000000F /* CoreDataBackupRepository.swift */; };
@@ -1296,6 +1297,7 @@
 		BAC0B0000000000000000005 /* BackupDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupDocument.swift; sourceTree = "<group>"; };
 		BAC0B0000000000000000007 /* BackupDTOs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupDTOs.swift; sourceTree = "<group>"; };
 		BAC0B0000000000000000009 /* ExportBackup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportBackup.swift; sourceTree = "<group>"; };
+		B32100000000000000000A01 /* BackedUpSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackedUpSettings.swift; sourceTree = "<group>"; };
 		BAC0B000000000000000000B /* GetBackupSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetBackupSummary.swift; sourceTree = "<group>"; };
 		BAC0B000000000000000000D /* RestoreBackup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestoreBackup.swift; sourceTree = "<group>"; };
 		BAC0B000000000000000000F /* CoreDataBackupRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreDataBackupRepository.swift; sourceTree = "<group>"; };
@@ -2511,6 +2513,7 @@
 				BAC0B0000000000000000005 /* BackupDocument.swift */,
 				BAC0B0000000000000000007 /* BackupDTOs.swift */,
 				BAC0B0000000000000000009 /* ExportBackup.swift */,
+				B32100000000000000000A01 /* BackedUpSettings.swift */,
 				BAC0B000000000000000000B /* GetBackupSummary.swift */,
 				BAC0B000000000000000000D /* RestoreBackup.swift */,
 			);
@@ -3335,6 +3338,7 @@
 				BAC0B0000000000000000006 /* BackupDocument.swift in Sources */,
 				BAC0B0000000000000000008 /* BackupDTOs.swift in Sources */,
 				BAC0B000000000000000000A /* ExportBackup.swift in Sources */,
+				B32100000000000000000A02 /* BackedUpSettings.swift in Sources */,
 				BAC0B000000000000000000C /* GetBackupSummary.swift in Sources */,
 				BAC0B000000000000000000E /* RestoreBackup.swift in Sources */,
 				BAC0B0000000000000000010 /* CoreDataBackupRepository.swift in Sources */,

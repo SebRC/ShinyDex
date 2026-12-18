@@ -277,13 +277,13 @@ final class AppContainer {
 
     // MARK: Backup
 
-    var exportBackup: ExportBackupHandler { ExportBackupHandler(pokemonRepository: pokemonRepository, catchRepository: catchRepository, huntRepository: huntRepository, journeyRepository: journeyRepository, bingoBoardRepository: bingoBoardRepository, moveRepository: moveRepository, ledgerRepository: encounterLedgerRepository, yearlyGoalRepository: yearlyGoalRepository, dailyEncountersRepository: dailyEncountersRepository, teamRepository: teamRepository, saveFileRepository: saveFileRepository, catchPlacementRepository: catchPlacementRepository, photoRepository: photoRepository) }
+    var exportBackup: ExportBackupHandler { ExportBackupHandler(pokemonRepository: pokemonRepository, catchRepository: catchRepository, huntRepository: huntRepository, journeyRepository: journeyRepository, bingoBoardRepository: bingoBoardRepository, moveRepository: moveRepository, ledgerRepository: encounterLedgerRepository, yearlyGoalRepository: yearlyGoalRepository, dailyEncountersRepository: dailyEncountersRepository, teamRepository: teamRepository, saveFileRepository: saveFileRepository, catchPlacementRepository: catchPlacementRepository, photoRepository: photoRepository, appliedRoundEventsRepository: appliedRoundEventsRepository, keyValueStore: keyValueStore) }
     var getBackupSummary: GetBackupSummaryHandler { GetBackupSummaryHandler() }
     var runAutomaticBackup: RunAutomaticBackupHandler { RunAutomaticBackupHandler(exportBackup: exportBackup, backupFolder: backupFolder, keyValueStore: keyValueStore) }
     var getAutomaticBackupStatus: GetAutomaticBackupStatusHandler { GetAutomaticBackupStatusHandler(backupFolder: backupFolder, keyValueStore: keyValueStore) }
     var chooseBackupFolder: ChooseBackupFolderHandler { ChooseBackupFolderHandler(backupFolder: backupFolder, keyValueStore: keyValueStore) }
     var turnOffAutomaticBackups: TurnOffAutomaticBackupsHandler { TurnOffAutomaticBackupsHandler(backupFolder: backupFolder, keyValueStore: keyValueStore) }
-    var restoreBackup: RestoreBackupHandler { RestoreBackupHandler(backupRepository: backupRepository, pokemonRepository: pokemonRepository) }
+    var restoreBackup: RestoreBackupHandler { RestoreBackupHandler(backupRepository: backupRepository, pokemonRepository: pokemonRepository, appliedRoundEventsRepository: appliedRoundEventsRepository, keyValueStore: keyValueStore) }
 
     // MARK: Device copy
 

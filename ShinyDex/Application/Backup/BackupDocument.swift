@@ -177,6 +177,11 @@ struct BackupDocument: Codable {
         let members: [PhotoMemberRecord]
     }
 
+    struct AppliedRoundEventRecord: Codable {
+        let id: UUID
+        let appliedDate: Date
+    }
+
     private struct FormatHeader: Decodable {
         let formatVersion: Int
     }
@@ -197,6 +202,8 @@ struct BackupDocument: Codable {
     var catchPlacements: [CatchPlacementRecord]? = nil
     var photos: [PhotoRecord]? = nil
     var catchesCountOnlyTheirFinalPhase: Bool? = nil
+    var settings: BackedUpSettings? = nil
+    var appliedRoundEvents: [AppliedRoundEventRecord]? = nil
 
     func encode() throws -> Data {
         let encoder = JSONEncoder()
@@ -240,10 +247,12 @@ extension BingoBoardSize: Codable {}
 extension BackupDocument {
     init(pokemon: [Pokemon], catches: [Catch], hunts: [Hunt], journeys: [Journey], bingoBoards: [BingoBoard], activeMoves: ActiveMoves?,
          encounterLedger: EncounterLedger?, yearlyGoals: [YearlyGoal], dailyEncounters: [DailyEncounters], teams: [Team] = [], saveFiles: [SaveFile] = [],
-         catchPlacements: [CatchPlacement] = [], photos: [Photo] = [], createdDate: Date) {
+         catchPlacements: [CatchPlacement] = [], photos: [Photo] = [], settings: BackedUpSettings, appliedRoundEvents: AppliedRoundEvents, createdDate: Date) {
         formatVersion = BackupDocument.currentFormatVersion
         catchesCountOnlyTheirFinalPhase = true
         self.createdDate = createdDate
+        self.settings = settings
+        self.appliedRoundEvents = appliedRoundEvents.events.map { AppliedRoundEventRecord(id: $0.id, appliedDate: $0.appliedDate) }
         self.pokemon = pokemon.map {
             PokemonRecord(number: $0.number, encounters: $0.encounters, chain: $0.chain, isBeingHunted: $0.isBeingHunted, generation: $0.generation, isShinyCharmActive: $0.isShinyCharmActive,
                           shinyOdds: $0.shinyOdds, huntMethod: $0.huntMethod, increment: $0.increment, game: $0.game,
@@ -392,6 +401,10 @@ extension BackupDocument {
 
     func makeTeams() -> [Team]? {
         return teams.map { records in records.map { Team(id: $0.id, name: $0.name, memberIds: $0.memberIds, createdDate: $0.createdDate) } }
+    }
+
+    func makeAppliedRoundEvents() -> AppliedRoundEvents? {
+        return appliedRoundEvents.map { records in AppliedRoundEvents(events: records.map { AppliedRoundEvent(id: $0.id, appliedDate: $0.appliedDate) }) }
     }
 
     func makeYearlyGoals() -> [YearlyGoal]? {
