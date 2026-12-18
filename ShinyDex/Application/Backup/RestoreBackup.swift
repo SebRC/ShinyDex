@@ -7,10 +7,14 @@ struct RestoreBackupCommand {
 final class RestoreBackupHandler {
     private let backupRepository: BackupRepository
     private let pokemonRepository: PokemonRepository
+    private let appliedRoundEventsRepository: AppliedRoundEventsRepository
+    private let keyValueStore: KeyValueStore
 
-    init(backupRepository: BackupRepository, pokemonRepository: PokemonRepository) {
+    init(backupRepository: BackupRepository, pokemonRepository: PokemonRepository, appliedRoundEventsRepository: AppliedRoundEventsRepository, keyValueStore: KeyValueStore) {
         self.backupRepository = backupRepository
         self.pokemonRepository = pokemonRepository
+        self.appliedRoundEventsRepository = appliedRoundEventsRepository
+        self.keyValueStore = keyValueStore
     }
 
     func handle(_ command: RestoreBackupCommand) throws {
@@ -31,6 +35,10 @@ final class RestoreBackupHandler {
             catchPlacements: document.makeCatchPlacements(),
             photos: document.makePhotos())
         try backupRepository.replaceAll(with: backup)
+        document.settings?.replaceSettings(in: keyValueStore)
+        if let appliedRoundEvents = document.makeAppliedRoundEvents() {
+            appliedRoundEventsRepository.save(appliedRoundEvents)
+        }
     }
 
     private func makeChangedPokemon(from records: [BackupDocument.PokemonRecord], catches: [Catch]) -> [Pokemon] {
