@@ -54,6 +54,9 @@ final class CoreDataBackupRepository: BackupRepository {
         if let photos = backup.photos {
             stagePhotos(photos, in: context)
         }
+        if let unownChallenges = backup.unownChallenges {
+            stageUnownChallenges(unownChallenges, in: context)
+        }
         if let dailyEncounters = backup.dailyEncounters {
             CoreDataDailyEncountersRepository(managedContext: context).replaceAll(with: dailyEncounters)
         }
@@ -121,6 +124,13 @@ final class CoreDataBackupRepository: BackupRepository {
         let restoredIds = Set(photos.map { $0.id })
         repository.getAll().filter { !restoredIds.contains($0.id) }.forEach { repository.delete(id: $0.id) }
         photos.forEach(repository.save)
+    }
+
+    private func stageUnownChallenges(_ challenges: [UnownChallenge], in context: NSManagedObjectContext) {
+        let repository = CoreDataUnownChallengeRepository(managedContext: context)
+        let restoredIds = Set(challenges.map { $0.id })
+        repository.getAll().filter { !restoredIds.contains($0.id) }.forEach { repository.delete(id: $0.id) }
+        challenges.forEach(repository.save)
     }
 
     private func stageTeams(_ teams: [Team], in context: NSManagedObjectContext) {

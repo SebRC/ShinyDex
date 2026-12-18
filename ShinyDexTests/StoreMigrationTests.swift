@@ -118,8 +118,12 @@ final class StoreMigrationTests: XCTestCase {
         try assertUpgradeKeepsData(fromVersion: "ShinyDex 26")
     }
 
-    func test_reopeningVersion27_keepsAllData() throws {
+    func test_upgradeFromVersion27_keepsAllData() throws {
         try assertUpgradeKeepsData(fromVersion: "ShinyDex 27")
+    }
+
+    func test_reopeningVersion28_keepsAllData() throws {
+        try assertUpgradeKeepsData(fromVersion: "ShinyDex 28")
     }
 
     private func assertUpgradeKeepsData(fromVersion version: String, file: StaticString = #filePath, line: UInt = #line) throws {
@@ -145,6 +149,7 @@ final class StoreMigrationTests: XCTestCase {
         if oldModel.entitiesByName["BingoBoardEntity"] != nil {
             assertBingoBoard(in: context, file: file, line: line)
         }
+        assertUnownChallenges(in: context, oldModel: oldModel, file: file, line: line)
         assertProgress(in: context, oldModel: oldModel, file: file, line: line)
         if let saveFileEntity = oldModel.entitiesByName["SaveFileEntity"] {
             assertSaveFile(in: context, oldEntity: saveFileEntity, file: file, line: line)
@@ -200,6 +205,9 @@ final class StoreMigrationTests: XCTestCase {
         ])
         insert("YearlyGoalEntity", into: context, values: [
             "year": 2026, "target": 25,
+        ])
+        insert("UnownChallengeEntity", into: context, values: [
+            "id": catchId, "createdDate": journeyCreatedDate, "letter": "exclamation", "unownCatchId": catchId, "targetNumber": 279, "targetCatchId": catchId,
         ])
         insert("SaveFileEntity", into: context, values: [
             "id": saveFileId, "game": Games.Heartgold.rawValue, "label": "Main", "trainerName": "Lyra", "trainerId": 4321,
@@ -310,6 +318,13 @@ final class StoreMigrationTests: XCTestCase {
         XCTAssertEqual(caught.moves, oldAttributes["moves"] != nil ? [94, 248] : [], file: file, line: line)
         XCTAssertEqual(caught.level, oldAttributes["level"] != nil ? 37 : nil, file: file, line: line)
         XCTAssertEqual(caught.encounterTotalAtFind, oldAttributes["encounterTotalAtFind"] != nil ? 4000 : nil, file: file, line: line)
+    }
+
+    private func assertUnownChallenges(in context: NSManagedObjectContext, oldModel: NSManagedObjectModel, file: StaticString, line: UInt) {
+        let stored = oldModel.entitiesByName["UnownChallengeEntity"] != nil
+            ? [UnownChallenge(id: catchId, createdDate: journeyCreatedDate, letter: .exclamation, unownCatchId: catchId, targetNumber: 279, targetCatchId: catchId)]
+            : []
+        XCTAssertEqual(CoreDataUnownChallengeRepository(managedContext: context).getAll(), stored, file: file, line: line)
     }
 
     private func assertProgress(in context: NSManagedObjectContext, oldModel: NSManagedObjectModel, file: StaticString, line: UInt) {

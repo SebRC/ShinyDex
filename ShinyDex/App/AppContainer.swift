@@ -38,6 +38,7 @@ final class AppContainer {
     let encounterLedgerRepository: EncounterLedgerRepository
     let yearlyGoalRepository: YearlyGoalRepository
     let teamRepository: TeamRepository
+    let unownChallengeRepository: UnownChallengeRepository
     let saveFileRepository: SaveFileRepository
     let catchPlacementRepository: CatchPlacementRepository
     let photoRepository: PhotoRepository
@@ -75,6 +76,7 @@ final class AppContainer {
         encounterLedgerRepository = CoreDataEncounterLedgerRepository(managedContext: context)
         yearlyGoalRepository = CoreDataYearlyGoalRepository(managedContext: context)
         teamRepository = CoreDataTeamRepository(managedContext: context)
+        unownChallengeRepository = CoreDataUnownChallengeRepository(managedContext: context)
         saveFileRepository = CoreDataSaveFileRepository(managedContext: context)
         catchPlacementRepository = CoreDataCatchPlacementRepository(managedContext: context)
         photoRepository = CoreDataPhotoRepository(managedContext: context)
@@ -267,6 +269,18 @@ final class AppContainer {
     var updateBingoBoard: UpdateBingoBoardHandler { UpdateBingoBoardHandler(bingoBoardRepository: bingoBoardRepository) }
     var deleteBingoBoard: DeleteBingoBoardHandler { DeleteBingoBoardHandler(bingoBoardRepository: bingoBoardRepository) }
 
+    // MARK: Unown challenge
+
+    var unownChallengeReader: UnownChallengeReader { UnownChallengeReader(challengeRepository: unownChallengeRepository, catchRepository: catchRepository, pokemonRepository: pokemonRepository, evolutions: evolutions, forms: forms) }
+    var getUnownChallenges: GetUnownChallengesHandler { GetUnownChallengesHandler(reader: unownChallengeReader) }
+    var getUnownChallenge: GetUnownChallengeHandler { GetUnownChallengeHandler(reader: unownChallengeReader) }
+    var getLinkableUnownChallengeCatches: GetLinkableUnownChallengeCatchesHandler { GetLinkableUnownChallengeCatchesHandler(reader: unownChallengeReader) }
+    var getUnownTargetCandidates: GetUnownTargetCandidatesHandler { GetUnownTargetCandidatesHandler(pokemonRepository: pokemonRepository, catchRepository: catchRepository, availability: gameAvailability, scopeReader: huntingScopeReader) }
+    var startUnownChallenge: StartUnownChallengeHandler { StartUnownChallengeHandler(challengeRepository: unownChallengeRepository) }
+    var updateUnownChallenge: UpdateUnownChallengeHandler { UpdateUnownChallengeHandler(challengeRepository: unownChallengeRepository, updateCatch: updateCatch) }
+    var deleteUnownChallenge: DeleteUnownChallengeHandler { DeleteUnownChallengeHandler(challengeRepository: unownChallengeRepository) }
+    var startUnownChallengeHunt: StartUnownChallengeHuntHandler { StartUnownChallengeHuntHandler(huntRepository: huntRepository, pokemonRepository: pokemonRepository, createHunt: createHunt, addPokemonToHunt: addPokemonToHunt) }
+
     // MARK: Moves
 
     var getActiveMoves: GetActiveMovesHandler { GetActiveMovesHandler(moveRepository: moveRepository) }
@@ -277,7 +291,7 @@ final class AppContainer {
 
     // MARK: Backup
 
-    var exportBackup: ExportBackupHandler { ExportBackupHandler(pokemonRepository: pokemonRepository, catchRepository: catchRepository, huntRepository: huntRepository, journeyRepository: journeyRepository, bingoBoardRepository: bingoBoardRepository, moveRepository: moveRepository, ledgerRepository: encounterLedgerRepository, yearlyGoalRepository: yearlyGoalRepository, dailyEncountersRepository: dailyEncountersRepository, teamRepository: teamRepository, saveFileRepository: saveFileRepository, catchPlacementRepository: catchPlacementRepository, photoRepository: photoRepository, appliedRoundEventsRepository: appliedRoundEventsRepository, keyValueStore: keyValueStore) }
+    var exportBackup: ExportBackupHandler { ExportBackupHandler(pokemonRepository: pokemonRepository, catchRepository: catchRepository, huntRepository: huntRepository, journeyRepository: journeyRepository, bingoBoardRepository: bingoBoardRepository, moveRepository: moveRepository, ledgerRepository: encounterLedgerRepository, yearlyGoalRepository: yearlyGoalRepository, dailyEncountersRepository: dailyEncountersRepository, teamRepository: teamRepository, saveFileRepository: saveFileRepository, catchPlacementRepository: catchPlacementRepository, photoRepository: photoRepository, unownChallengeRepository: unownChallengeRepository, appliedRoundEventsRepository: appliedRoundEventsRepository, keyValueStore: keyValueStore) }
     var getBackupSummary: GetBackupSummaryHandler { GetBackupSummaryHandler() }
     var runAutomaticBackup: RunAutomaticBackupHandler { RunAutomaticBackupHandler(exportBackup: exportBackup, backupFolder: backupFolder, keyValueStore: keyValueStore) }
     var getAutomaticBackupStatus: GetAutomaticBackupStatusHandler { GetAutomaticBackupStatusHandler(backupFolder: backupFolder, keyValueStore: keyValueStore) }

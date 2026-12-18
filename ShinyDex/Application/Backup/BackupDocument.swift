@@ -177,6 +177,15 @@ struct BackupDocument: Codable {
         let members: [PhotoMemberRecord]
     }
 
+    struct UnownChallengeRecord: Codable {
+        let id: UUID
+        let createdDate: Date
+        let letter: String?
+        let unownCatchId: UUID?
+        let targetNumber: Int?
+        let targetCatchId: UUID?
+    }
+
     struct AppliedRoundEventRecord: Codable {
         let id: UUID
         let appliedDate: Date
@@ -201,6 +210,7 @@ struct BackupDocument: Codable {
     var saveFiles: [SaveFileRecord]? = nil
     var catchPlacements: [CatchPlacementRecord]? = nil
     var photos: [PhotoRecord]? = nil
+    var unownChallenges: [UnownChallengeRecord]? = nil
     var catchesCountOnlyTheirFinalPhase: Bool? = nil
     var settings: BackedUpSettings? = nil
     var appliedRoundEvents: [AppliedRoundEventRecord]? = nil
@@ -247,7 +257,7 @@ extension BingoBoardSize: Codable {}
 extension BackupDocument {
     init(pokemon: [Pokemon], catches: [Catch], hunts: [Hunt], journeys: [Journey], bingoBoards: [BingoBoard], activeMoves: ActiveMoves?,
          encounterLedger: EncounterLedger?, yearlyGoals: [YearlyGoal], dailyEncounters: [DailyEncounters], teams: [Team] = [], saveFiles: [SaveFile] = [],
-         catchPlacements: [CatchPlacement] = [], photos: [Photo] = [], settings: BackedUpSettings, appliedRoundEvents: AppliedRoundEvents, createdDate: Date) {
+         catchPlacements: [CatchPlacement] = [], photos: [Photo] = [], unownChallenges: [UnownChallenge] = [], settings: BackedUpSettings, appliedRoundEvents: AppliedRoundEvents, createdDate: Date) {
         formatVersion = BackupDocument.currentFormatVersion
         catchesCountOnlyTheirFinalPhase = true
         self.createdDate = createdDate
@@ -288,6 +298,9 @@ extension BackupDocument {
         self.photos = photos.map { photo in
             PhotoRecord(id: photo.id, spotId: photo.spotId, takenDate: photo.takenDate, player: photo.playerTile.map { PhotoTileRecord(column: $0.column, row: $0.row) },
                         members: photo.members.map { PhotoMemberRecord(catchId: $0.catchId, tile: PhotoTileRecord(column: $0.tile.column, row: $0.tile.row)) })
+        }
+        self.unownChallenges = unownChallenges.map {
+            UnownChallengeRecord(id: $0.id, createdDate: $0.createdDate, letter: $0.letter?.id, unownCatchId: $0.unownCatchId, targetNumber: $0.targetNumber, targetCatchId: $0.targetCatchId)
         }
         self.saveFiles = saveFiles.map {
             SaveFileRecord(id: $0.id, game: $0.game.rawValue, label: $0.label, trainerName: $0.trainerName, trainerId: $0.trainerId, language: $0.language?.rawValue,
@@ -401,6 +414,14 @@ extension BackupDocument {
 
     func makeTeams() -> [Team]? {
         return teams.map { records in records.map { Team(id: $0.id, name: $0.name, memberIds: $0.memberIds, createdDate: $0.createdDate) } }
+    }
+
+    func makeUnownChallenges() -> [UnownChallenge]? {
+        return unownChallenges.map { records in
+            records.map {
+                UnownChallenge(id: $0.id, createdDate: $0.createdDate, letter: $0.letter.flatMap(UnownLetter.init(id:)), unownCatchId: $0.unownCatchId, targetNumber: $0.targetNumber, targetCatchId: $0.targetCatchId)
+            }
+        }
     }
 
     func makeAppliedRoundEvents() -> AppliedRoundEvents? {

@@ -550,6 +550,22 @@ final class PersistenceRoundTripTests: XCTestCase {
         XCTAssertEqual(CoreDataTeamRepository(managedContext: store.context).getAll(), [])
     }
 
+    func test_unownChallenge_survivesSaveUpdateAndDelete() throws {
+        let created = Date(timeIntervalSince1970: 1_700_000_000)
+        let started = UnownChallenge(createdDate: created, letter: .letter("A"))
+        let finished = UnownChallenge(id: started.id, createdDate: created, letter: .question, unownCatchId: UUID(), targetNumber: 0, targetCatchId: UUID())
+        let other = UnownChallenge(createdDate: created.addingTimeInterval(60))
+        let repository = CoreDataUnownChallengeRepository(managedContext: store.context)
+        [started, finished, other].forEach(repository.save)
+
+        try store.reopen()
+        XCTAssertEqual(CoreDataUnownChallengeRepository(managedContext: store.context).getAll(), [finished, other])
+
+        CoreDataUnownChallengeRepository(managedContext: store.context).delete(id: finished.id)
+        try store.reopen()
+        XCTAssertEqual(CoreDataUnownChallengeRepository(managedContext: store.context).getAll(), [other])
+    }
+
     func test_photo_survivesSaveRearrangeAndDelete() throws {
         let taken = Date(timeIntervalSince1970: 1_700_000_000)
         let members = [PhotoMember(catchId: UUID(), tile: PhotoTile(column: 2, row: 0)), PhotoMember(catchId: UUID(), tile: PhotoTile(column: -1, row: -2))]

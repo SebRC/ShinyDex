@@ -3,7 +3,6 @@ import UIKit
 class MenuTVC: UITableViewController {
     fileprivate static let huntSymbolName = "scope"
     fileprivate static let collectionSymbolName = "sparkles"
-    fileprivate static let iconSize = CGSize(width: 56, height: 56)
 
     fileprivate enum Destination {
         case pokedex(generation: Int)
@@ -12,7 +11,6 @@ class MenuTVC: UITableViewController {
         case ppCounter
         case stats
         case journeys
-        case bingo
         case oddsSimulator
         case battlers
         case achievements
@@ -20,19 +18,22 @@ class MenuTVC: UITableViewController {
         case safariZone
         case gameCollection
         case photoAlbum
+        case challenges
     }
 
     fileprivate enum MenuSection {
         case onThisDay
         case hunting
-        case pokedex
         case collection
+        case pokedex
+        case progress
         case tools
     }
 
     fileprivate static let huntsIndex = 10
-    fileprivate static let huntSpriteCount = 3
-    fileprivate static let collectionIndices = [11, 13, 18, 14, 15, 22, 21]
+    fileprivate static let huntingIndices = [huntsIndex, 14, 23]
+    fileprivate static let collectionIndices = [11, 21, 22]
+    fileprivate static let progressIndices = [13, 18]
     fileprivate static let toolIndices = [17, 19, 16, 12, 20]
 
     let textResolver = TextResolver()
@@ -44,6 +45,7 @@ class MenuTVC: UITableViewController {
     fileprivate var currentHunt: HuntSummary?
     fileprivate var gameCollection = GameCollection(favourites: [], ownedGames: [])
     fileprivate var photoCount = 0
+    fileprivate var challengesProgress: ChallengesProgress?
     fileprivate var sections = [MenuSection]()
 
     init(container: AppContainer) {
@@ -84,7 +86,8 @@ class MenuTVC: UITableViewController {
         currentHunt = container.getHunts.handle(GetHuntsQuery()).first { !$0.members.isEmpty }
         gameCollection = container.getGameCollection.handle(GetGameCollectionQuery())
         photoCount = container.getPhotos.handle(GetPhotosQuery()).photos.count
-        sections = (onThisDay.isEmpty ? [] : [.onThisDay]) + [.hunting, .pokedex, .collection, .tools]
+        challengesProgress = summary.map(container.readChallengesProgress)
+        sections = (onThisDay.isEmpty ? [] : [.onThisDay]) + [.hunting, .collection, .pokedex, .progress, .tools]
         tableView.reloadData()
     }
 
@@ -95,7 +98,6 @@ class MenuTVC: UITableViewController {
         case 12: return .ppCounter
         case 13: return .stats
         case 14: return .journeys
-        case 15: return .bingo
         case 16: return .oddsSimulator
         case 17: return .battlers
         case 18: return .achievements
@@ -103,14 +105,16 @@ class MenuTVC: UITableViewController {
         case 20: return .safariZone
         case 21: return .gameCollection
         case 22: return .photoAlbum
+        case 23: return .challenges
         default: return .pokedex(generation: index)
         }
     }
 
     fileprivate func findMenuIndices(in section: MenuSection) -> [Int] {
         switch section {
-        case .hunting: return [MenuTVC.huntsIndex]
+        case .hunting: return MenuTVC.huntingIndices
         case .collection: return MenuTVC.collectionIndices
+        case .progress: return MenuTVC.progressIndices
         default: return []
         }
     }
@@ -125,7 +129,7 @@ class MenuTVC: UITableViewController {
         switch sections[section] {
         case .pokedex, .tools: return 1
         case .onThisDay: return onThisDay.count
-        case .hunting, .collection: return findMenuIndices(in: sections[section]).count
+        case .hunting, .collection, .progress: return findMenuIndices(in: sections[section]).count
         }
     }
 
@@ -144,6 +148,7 @@ class MenuTVC: UITableViewController {
             let total = progress.reduce(0) { $0 + $1.total }
             return "Pokédex · \(caught.grouped)/\(total.grouped)"
         case .collection: return "Collection"
+        case .progress: return "Progress"
         case .tools: return "Tools"
         }
     }
@@ -180,15 +185,15 @@ class MenuTVC: UITableViewController {
                 self.open(self.getDestination(for: MenuTVC.toolIndices[index]))
             }
             return cell
-        case .hunting, .collection:
+        case .hunting, .collection, .progress:
             let cell = tableView.dequeueReusableCell(withIdentifier: MenuCell.reuseIdentifier, for: indexPath) as! MenuCell
             let index = findMenuIndices(in: sections[indexPath.section])[indexPath.row]
             if index == MenuTVC.huntsIndex, let hunt = currentHunt {
-                cell.configure(title: textResolver.getGenTitle(gen: index), subtitle: makeHuntsSubtitle(for: hunt), image: makeHuntImage(for: hunt), progress: nil, usesWideImage: true)
+                cell.configure(title: textResolver.getGenTitle(gen: index), subtitle: makeHuntsSubtitle(for: hunt), image: makeHuntImage(for: hunt))
                 return cell
             }
-            let image = UIImage.makeSymbol(MenuTVC.findSymbolName(for: index), pointSize: 20, weight: .medium)?.padded(to: MenuTVC.iconSize)
-            cell.configure(title: textResolver.getGenTitle(gen: index), subtitle: getSubtitle(for: index), image: image, progress: nil)
+            let image = UIImage.makeSymbol(MenuTVC.findSymbolName(for: index), pointSize: 20, weight: .medium)?.padded(to: MenuCell.iconSize)
+            cell.configure(title: textResolver.getGenTitle(gen: index), subtitle: getSubtitle(for: index), image: image)
             return cell
         }
     }
@@ -200,20 +205,7 @@ class MenuTVC: UITableViewController {
     }
 
     fileprivate func makeHuntImage(for hunt: HuntSummary) -> UIImage? {
-        let sprites = hunt.members.prefix(MenuTVC.huntSpriteCount).compactMap { PokemonSprites.makeImage(pokemonName: $0.name) }
-        guard !sprites.isEmpty else { return nil }
-        let canvas = MenuCell.regionImageSize
-        let spriteSide = canvas.height
-        let step = sprites.count > 1 ? min(spriteSide * 0.8, (canvas.width - spriteSide) / CGFloat(sprites.count - 1)) : 0
-        let totalWidth = spriteSide + step * CGFloat(sprites.count - 1)
-        let format = UIGraphicsImageRendererFormat.default()
-        return UIGraphicsImageRenderer(size: canvas, format: format).image { context in
-            context.cgContext.interpolationQuality = .none
-            for (index, sprite) in sprites.enumerated() {
-                let origin = CGPoint(x: (canvas.width - totalWidth) / 2 + step * CGFloat(index), y: 0)
-                sprite.draw(in: CGRect(origin: origin, size: CGSize(width: spriteSide, height: spriteSide)))
-            }
-        }
+        return hunt.members.lazy.compactMap { PokemonSprites.makeImage(pokemonName: $0.name) }.first
     }
 
     fileprivate func makeRegions() -> [RegionStripCell.Region] {
@@ -260,6 +252,8 @@ class MenuTVC: UITableViewController {
         case 22:
             guard photoCount > 0 else { return "Photos of your party around Johto, Kanto and Sinnoh" }
             return photoCount == 1 ? "1 photo" : "\(photoCount) photos"
+        case 23:
+            return challengesProgress?.overallText ?? ""
         case 18:
             guard let achievements = achievements else { return "" }
             return "\(achievements.unlockedCount) of \(achievements.achievements.count) unlocked"
@@ -270,14 +264,6 @@ class MenuTVC: UITableViewController {
             guard summary.journeyCount > 0 else { return "Lists of shinies to catch" }
             let journeyText = summary.journeyCount == 1 ? "1 journey" : "\(summary.journeyCount) journeys"
             return summary.completeJourneyCount == 0 ? journeyText : "\(journeyText) · \(summary.completeJourneyCount) complete"
-        case 15:
-            guard summary.bingoBoardCount > 0 else { return "3×3, 4×4 and 5×5 shiny bingo boards" }
-            let boardText = summary.bingoBoardCount == 1 ? "1 board" : "\(summary.bingoBoardCount) boards"
-            switch summary.bingoLineCount {
-            case 0: return boardText
-            case 1: return "\(boardText) · 1 bingo"
-            default: return "\(boardText) · \(summary.bingoLineCount) bingos"
-            }
         default:
             guard let progress = summary.regionProgress[index] else { return "" }
             let region = index == 8 ? "Legends: Arceus" : "Generation \(index < 8 ? index + 1 : index)"
@@ -298,7 +284,7 @@ class MenuTVC: UITableViewController {
         case .onThisDay:
             guard let detail = CatchDetailTVC(container: container, catchId: onThisDay[indexPath.row].caught.id) else { return }
             navigationController?.pushViewController(detail, animated: true)
-        case .hunting, .collection:
+        case .hunting, .collection, .progress:
             open(getDestination(for: findMenuIndices(in: sections[indexPath.section])[indexPath.row]))
         case .pokedex, .tools:
             break
@@ -320,8 +306,6 @@ class MenuTVC: UITableViewController {
             viewController = StatsVC(container: container)
         case .journeys:
             viewController = JourneysTVC(container: container)
-        case .bingo:
-            viewController = BingoBoardsTVC(container: container)
         case .oddsSimulator:
             viewController = OddsSimulatorVC(container: container)
         case .battlers:
@@ -336,6 +320,8 @@ class MenuTVC: UITableViewController {
             viewController = GameCollectionTVC(container: container)
         case .photoAlbum:
             viewController = PhotoAlbumTVC(container: container)
+        case .challenges:
+            viewController = ChallengesTVC(container: container)
         }
         navigationController?.pushViewController(viewController, animated: true)
     }
@@ -347,7 +333,6 @@ class MenuTVC: UITableViewController {
         case 12: return "bolt.fill"
         case 13: return "chart.bar.fill"
         case 14: return "map.fill"
-        case 15: return "square.grid.3x3.fill"
         case 16: return "percent"
         case 17: return "trophy.fill"
         case 18: return "medal.fill"
@@ -355,6 +340,7 @@ class MenuTVC: UITableViewController {
         case 20: return "binoculars.fill"
         case 21: return "gamecontroller.fill"
         case 22: return "camera.fill"
+        case 23: return "flag.checkered"
         default: return "questionmark"
         }
     }

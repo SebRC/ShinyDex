@@ -14,4 +14,5 @@ struct Backup {
     var saveFiles: [SaveFile]? = nil
     var catchPlacements: [CatchPlacement]? = nil
     var photos: [Photo]? = nil
+    var unownChallenges: [UnownChallenge]? = nil
 }

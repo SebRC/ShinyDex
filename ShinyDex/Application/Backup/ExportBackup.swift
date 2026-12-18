@@ -18,6 +18,7 @@ final class ExportBackupHandler {
     private let saveFileRepository: SaveFileRepository
     private let catchPlacementRepository: CatchPlacementRepository
     private let photoRepository: PhotoRepository
+    private let unownChallengeRepository: UnownChallengeRepository
     private let appliedRoundEventsRepository: AppliedRoundEventsRepository
     private let keyValueStore: KeyValueStore
     private let makeCurrentDate: () -> Date
@@ -26,7 +27,7 @@ final class ExportBackupHandler {
          bingoBoardRepository: BingoBoardRepository, moveRepository: MoveRepository, ledgerRepository: EncounterLedgerRepository,
          yearlyGoalRepository: YearlyGoalRepository, dailyEncountersRepository: DailyEncountersRepository, teamRepository: TeamRepository,
          saveFileRepository: SaveFileRepository, catchPlacementRepository: CatchPlacementRepository, photoRepository: PhotoRepository,
-         appliedRoundEventsRepository: AppliedRoundEventsRepository, keyValueStore: KeyValueStore, makeCurrentDate: @escaping () -> Date = Date.init) {
+         unownChallengeRepository: UnownChallengeRepository, appliedRoundEventsRepository: AppliedRoundEventsRepository, keyValueStore: KeyValueStore, makeCurrentDate: @escaping () -> Date = Date.init) {
         self.pokemonRepository = pokemonRepository
         self.catchRepository = catchRepository
         self.huntRepository = huntRepository
@@ -40,6 +41,7 @@ final class ExportBackupHandler {
         self.saveFileRepository = saveFileRepository
         self.catchPlacementRepository = catchPlacementRepository
         self.photoRepository = photoRepository
+        self.unownChallengeRepository = unownChallengeRepository
         self.appliedRoundEventsRepository = appliedRoundEventsRepository
         self.keyValueStore = keyValueStore
         self.makeCurrentDate = makeCurrentDate
@@ -61,6 +63,7 @@ final class ExportBackupHandler {
             saveFiles: saveFileRepository.getAll(),
             catchPlacements: catchPlacementRepository.getAll(),
             photos: photoRepository.getAll(),
+            unownChallenges: unownChallengeRepository.getAll(),
             settings: BackedUpSettings.read(from: keyValueStore),
             appliedRoundEvents: appliedRoundEventsRepository.get(),
             createdDate: createdDate)

@@ -7,6 +7,28 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B3220000C0DE000000000029 /* UnownChallengeHandlerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3220000C0DE000000000028 /* UnownChallengeHandlerTests.swift */; };
+		B3220000C0DE00000000002F /* ChallengesProgressTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3220000C0DE00000000002E /* ChallengesProgressTests.swift */; };
+		B3220000C0DE000000000027 /* UnownChallengeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3220000C0DE000000000026 /* UnownChallengeTests.swift */; };
+		B3220000C0DE000000000025 /* CoreDataUnownChallengeRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3220000C0DE000000000024 /* CoreDataUnownChallengeRepository.swift */; };
+		B3220000C0DE000000000022 /* UnownTargetPickerTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3220000C0DE000000000021 /* UnownTargetPickerTVC.swift */; };
+		B3220000C0DE00000000002B /* ChallengesTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3220000C0DE00000000002A /* ChallengesTVC.swift */; };
+		B3220000C0DE00000000002D /* ChallengesProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3220000C0DE00000000002C /* ChallengesProgress.swift */; };
+		B3220000C0DE000000000020 /* UnownChallengesTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3220000C0DE00000000001F /* UnownChallengesTVC.swift */; };
+		B3220000C0DE00000000001E /* UnownChallengeVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3220000C0DE00000000001D /* UnownChallengeVC.swift */; };
+		B3220000C0DE00000000001C /* UnownChallengeStepView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3220000C0DE00000000001B /* UnownChallengeStepView.swift */; };
+		B3220000C0DE00000000001A /* UnownChallenge+Display.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3220000C0DE000000000019 /* UnownChallenge+Display.swift */; };
+		B3220000C0DE000000000017 /* UpdateUnownChallenge.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3220000C0DE000000000016 /* UpdateUnownChallenge.swift */; };
+		B3220000C0DE000000000015 /* UnownChallengeDTOs.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3220000C0DE000000000014 /* UnownChallengeDTOs.swift */; };
+		B3220000C0DE000000000013 /* StartUnownChallengeHunt.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3220000C0DE000000000012 /* StartUnownChallengeHunt.swift */; };
+		B3220000C0DE000000000011 /* StartUnownChallenge.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3220000C0DE000000000010 /* StartUnownChallenge.swift */; };
+		B3220000C0DE00000000000F /* GetUnownTargetCandidates.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3220000C0DE00000000000E /* GetUnownTargetCandidates.swift */; };
+		B3220000C0DE00000000000D /* GetUnownChallenges.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3220000C0DE00000000000C /* GetUnownChallenges.swift */; };
+		B3220000C0DE00000000000B /* GetLinkableUnownChallengeCatches.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3220000C0DE00000000000A /* GetLinkableUnownChallengeCatches.swift */; };
+		B3220000C0DE000000000009 /* DeleteUnownChallenge.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3220000C0DE000000000008 /* DeleteUnownChallenge.swift */; };
+		B3220000C0DE000000000006 /* UnownLetter.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3220000C0DE000000000005 /* UnownLetter.swift */; };
+		B3220000C0DE000000000004 /* UnownChallengeRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3220000C0DE000000000003 /* UnownChallengeRepository.swift */; };
+		B3220000C0DE000000000002 /* UnownChallenge.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3220000C0DE000000000001 /* UnownChallenge.swift */; };
 		01A3F60057C8E3CBA6856AA8 /* UpdateJourney.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCE9B03F6882C7267B8C10EC /* UpdateJourney.swift */; };
 		0336C0532DA23F33348B8D65 /* UpdateCatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = E74AFFB6D94D4431D6196AA1 /* UpdateCatch.swift */; };
 		0395710FF730A29D3FB81F2E /* HuntingScopeReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABA304593E9BC40311E36F50 /* HuntingScopeReader.swift */; };
@@ -678,6 +700,28 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		B3220000C0DE000000000028 /* UnownChallengeHandlerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnownChallengeHandlerTests.swift; sourceTree = "<group>"; };
+		B3220000C0DE00000000002E /* ChallengesProgressTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChallengesProgressTests.swift; sourceTree = "<group>"; };
+		B3220000C0DE000000000026 /* UnownChallengeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnownChallengeTests.swift; sourceTree = "<group>"; };
+		B3220000C0DE000000000024 /* CoreDataUnownChallengeRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreDataUnownChallengeRepository.swift; sourceTree = "<group>"; };
+		B3220000C0DE000000000021 /* UnownTargetPickerTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnownTargetPickerTVC.swift; sourceTree = "<group>"; };
+		B3220000C0DE00000000002A /* ChallengesTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChallengesTVC.swift; sourceTree = "<group>"; };
+		B3220000C0DE00000000002C /* ChallengesProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChallengesProgress.swift; sourceTree = "<group>"; };
+		B3220000C0DE00000000001F /* UnownChallengesTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnownChallengesTVC.swift; sourceTree = "<group>"; };
+		B3220000C0DE00000000001D /* UnownChallengeVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnownChallengeVC.swift; sourceTree = "<group>"; };
+		B3220000C0DE00000000001B /* UnownChallengeStepView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnownChallengeStepView.swift; sourceTree = "<group>"; };
+		B3220000C0DE000000000019 /* UnownChallenge+Display.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UnownChallenge+Display.swift"; sourceTree = "<group>"; };
+		B3220000C0DE000000000016 /* UpdateUnownChallenge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateUnownChallenge.swift; sourceTree = "<group>"; };
+		B3220000C0DE000000000014 /* UnownChallengeDTOs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnownChallengeDTOs.swift; sourceTree = "<group>"; };
+		B3220000C0DE000000000012 /* StartUnownChallengeHunt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartUnownChallengeHunt.swift; sourceTree = "<group>"; };
+		B3220000C0DE000000000010 /* StartUnownChallenge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartUnownChallenge.swift; sourceTree = "<group>"; };
+		B3220000C0DE00000000000E /* GetUnownTargetCandidates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetUnownTargetCandidates.swift; sourceTree = "<group>"; };
+		B3220000C0DE00000000000C /* GetUnownChallenges.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetUnownChallenges.swift; sourceTree = "<group>"; };
+		B3220000C0DE00000000000A /* GetLinkableUnownChallengeCatches.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetLinkableUnownChallengeCatches.swift; sourceTree = "<group>"; };
+		B3220000C0DE000000000008 /* DeleteUnownChallenge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteUnownChallenge.swift; sourceTree = "<group>"; };
+		B3220000C0DE000000000005 /* UnownLetter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnownLetter.swift; sourceTree = "<group>"; };
+		B3220000C0DE000000000003 /* UnownChallengeRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnownChallengeRepository.swift; sourceTree = "<group>"; };
+		B3220000C0DE000000000001 /* UnownChallenge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnownChallenge.swift; sourceTree = "<group>"; };
 		021ACBC44BBD8E25EC0FF10D /* GetJourneyDetails.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GetJourneyDetails.swift; sourceTree = "<group>"; };
 		051120BA7C1BAC6FC8EA1D01 /* BingoPlaybackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BingoPlaybackView.swift; sourceTree = "<group>"; };
 		09772FFE3883C7BA821B1414 /* SetLivesHereSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetLivesHereSettings.swift; sourceTree = "<group>"; };
@@ -1194,6 +1238,7 @@
 		B29200000000000000000025 /* ShinyDex 25.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 25.xcdatamodel"; sourceTree = "<group>"; };
 		B29200000000000000000026 /* ShinyDex 26.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 26.xcdatamodel"; sourceTree = "<group>"; };
 		B29200000000000000000027 /* ShinyDex 27.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 27.xcdatamodel"; sourceTree = "<group>"; };
+		B29200000000000000000028 /* ShinyDex 28.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "ShinyDex 28.xcdatamodel"; sourceTree = "<group>"; };
 		B2930000000000000000A101 /* PlaybackShinyBurstView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackShinyBurstView.swift; sourceTree = "<group>"; };
 		B2930000000000000000A201 /* PlaybackBadgeLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackBadgeLabel.swift; sourceTree = "<group>"; };
 		B2930000000000000000A301 /* PixelStar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PixelStar.swift; sourceTree = "<group>"; };
@@ -1392,6 +1437,52 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		B3220000C0DE000000000030 /* Challenges */ = {
+			isa = PBXGroup;
+			children = (
+				B3220000C0DE00000000002C /* ChallengesProgress.swift */,
+				B3220000C0DE00000000002A /* ChallengesTVC.swift */,
+			);
+			path = Challenges;
+			sourceTree = "<group>";
+		};
+		B3220000C0DE000000000023 /* UnownChallenge */ = {
+			isa = PBXGroup;
+			children = (
+				B3220000C0DE000000000019 /* UnownChallenge+Display.swift */,
+				B3220000C0DE00000000001B /* UnownChallengeStepView.swift */,
+				B3220000C0DE00000000001D /* UnownChallengeVC.swift */,
+				B3220000C0DE00000000001F /* UnownChallengesTVC.swift */,
+				B3220000C0DE000000000021 /* UnownTargetPickerTVC.swift */,
+			);
+			path = UnownChallenge;
+			sourceTree = "<group>";
+		};
+		B3220000C0DE000000000018 /* UnownChallenge */ = {
+			isa = PBXGroup;
+			children = (
+				B3220000C0DE000000000008 /* DeleteUnownChallenge.swift */,
+				B3220000C0DE00000000000A /* GetLinkableUnownChallengeCatches.swift */,
+				B3220000C0DE00000000000C /* GetUnownChallenges.swift */,
+				B3220000C0DE00000000000E /* GetUnownTargetCandidates.swift */,
+				B3220000C0DE000000000010 /* StartUnownChallenge.swift */,
+				B3220000C0DE000000000012 /* StartUnownChallengeHunt.swift */,
+				B3220000C0DE000000000014 /* UnownChallengeDTOs.swift */,
+				B3220000C0DE000000000016 /* UpdateUnownChallenge.swift */,
+			);
+			path = UnownChallenge;
+			sourceTree = "<group>";
+		};
+		B3220000C0DE000000000007 /* UnownChallenge */ = {
+			isa = PBXGroup;
+			children = (
+				B3220000C0DE000000000001 /* UnownChallenge.swift */,
+				B3220000C0DE000000000003 /* UnownChallengeRepository.swift */,
+				B3220000C0DE000000000005 /* UnownLetter.swift */,
+			);
+			path = UnownChallenge;
+			sourceTree = "<group>";
+		};
 		00517A33A652DAE852C53E16 /* Components */ = {
 			isa = PBXGroup;
 			children = (
@@ -1475,6 +1566,8 @@
 		1D5C7AB0C05A4B87A6A4D5EB /* Presentation */ = {
 			isa = PBXGroup;
 			children = (
+				B3220000C0DE000000000030 /* Challenges */,
+				B3220000C0DE000000000023 /* UnownChallenge */,
 				B31800000000000000000016 /* DeviceCopy */,
 				213BEBC6EF0FC4EAB8A07672 /* Achievements */,
 				A1BFB7ECDD596395AA1E9832 /* Backup */,
@@ -1723,6 +1816,7 @@
 		631E177776843970596D5BF0 /* Application */ = {
 			isa = PBXGroup;
 			children = (
+				B3220000C0DE000000000018 /* UnownChallenge */,
 				B31800000000000000000005 /* DeviceCopy */,
 				29C79FE1184FC75B39627887 /* Scope */,
 				7C3113DF9F8740340A9A0079 /* Collection */,
@@ -1991,6 +2085,9 @@
 		961B5C4D2652837E00918D91 /* ShinyDexTests */ = {
 			isa = PBXGroup;
 			children = (
+				B3220000C0DE000000000028 /* UnownChallengeHandlerTests.swift */,
+				B3220000C0DE00000000002E /* ChallengesProgressTests.swift */,
+				B3220000C0DE000000000026 /* UnownChallengeTests.swift */,
 				B31800000000000000000019 /* DeviceCopyTests.swift */,
 				CFF984E8026AE2B09CB1C40D /* HuntingScopeTests.swift */,
 				5DA2907F5177EA6B523D248E /* SaveFileTests.swift */,
@@ -2178,6 +2275,7 @@
 		B10C0A00000000000000310C /* Persistence */ = {
 			isa = PBXGroup;
 			children = (
+				B3220000C0DE000000000024 /* CoreDataUnownChallengeRepository.swift */,
 				63E4CF3F06531A4F2753F2F2 /* CoreDataSaveFileRepository.swift */,
 				B18700000000000000000005 /* CoreDataDailyEncountersRepository.swift */,
 				B17700000000000000000013 /* CoreDataYearlyGoalRepository.swift */,
@@ -2731,6 +2829,7 @@
 		F70DB0D9C3FE608FEF6A6DCB /* Domain */ = {
 			isa = PBXGroup;
 			children = (
+				B3220000C0DE000000000007 /* UnownChallenge */,
 				F6D5F565A606743620AE4E88 /* Scope */,
 				60A0C48247E89D9DB5B2CD5E /* Collection */,
 				B29500000000000000D00000 /* SafariZone */,
@@ -3059,6 +3158,9 @@
 				78498EAC7E99506E50B6E20F /* PokemonFixture.swift in Sources */,
 				CC77B8FF7BB25D84E0630439 /* InMemoryRepositories.swift in Sources */,
 				B28400000000000000002802 /* TeamTests.swift in Sources */,
+				B3220000C0DE000000000029 /* UnownChallengeHandlerTests.swift in Sources */,
+				B3220000C0DE00000000002F /* ChallengesProgressTests.swift in Sources */,
+				B3220000C0DE000000000027 /* UnownChallengeTests.swift in Sources */,
 				B3220000000000000000002C /* PhotoTests.swift in Sources */,
 				E4AB32BE3750365DC61B2548 /* SaveFileTests.swift in Sources */,
 				DC7FFB88EA55820E07F0EA13 /* LivesHereSettingsTests.swift in Sources */,
@@ -3303,6 +3405,25 @@
 				B3220000000000000000001E /* CoreDataPhotoRepository.swift in Sources */,
 				B17700000000000000000012 /* CoreDataEncounterLedgerRepository.swift in Sources */,
 				B17700000000000000000010 /* SetYearlyGoal.swift in Sources */,
+				B3220000C0DE000000000025 /* CoreDataUnownChallengeRepository.swift in Sources */,
+				B3220000C0DE000000000022 /* UnownTargetPickerTVC.swift in Sources */,
+				B3220000C0DE00000000002B /* ChallengesTVC.swift in Sources */,
+				B3220000C0DE00000000002D /* ChallengesProgress.swift in Sources */,
+				B3220000C0DE000000000020 /* UnownChallengesTVC.swift in Sources */,
+				B3220000C0DE00000000001E /* UnownChallengeVC.swift in Sources */,
+				B3220000C0DE00000000001C /* UnownChallengeStepView.swift in Sources */,
+				B3220000C0DE00000000001A /* UnownChallenge+Display.swift in Sources */,
+				B3220000C0DE000000000017 /* UpdateUnownChallenge.swift in Sources */,
+				B3220000C0DE000000000015 /* UnownChallengeDTOs.swift in Sources */,
+				B3220000C0DE000000000013 /* StartUnownChallengeHunt.swift in Sources */,
+				B3220000C0DE000000000011 /* StartUnownChallenge.swift in Sources */,
+				B3220000C0DE00000000000F /* GetUnownTargetCandidates.swift in Sources */,
+				B3220000C0DE00000000000D /* GetUnownChallenges.swift in Sources */,
+				B3220000C0DE00000000000B /* GetLinkableUnownChallengeCatches.swift in Sources */,
+				B3220000C0DE000000000009 /* DeleteUnownChallenge.swift in Sources */,
+				B3220000C0DE000000000006 /* UnownLetter.swift in Sources */,
+				B3220000C0DE000000000004 /* UnownChallengeRepository.swift in Sources */,
+				B3220000C0DE000000000002 /* UnownChallenge.swift in Sources */,
 				B1770000000000000000000E /* YearlyGoalProgress.swift in Sources */,
 				B28300000000000000000A02 /* YearComparison.swift in Sources */,
 				B1770000000000000000000C /* YearlyGoalRepository.swift in Sources */,
@@ -3926,8 +4047,9 @@
 				B29200000000000000000025 /* ShinyDex 25.xcdatamodel */,
 				B29200000000000000000026 /* ShinyDex 26.xcdatamodel */,
 				B29200000000000000000027 /* ShinyDex 27.xcdatamodel */,
+				B29200000000000000000028 /* ShinyDex 28.xcdatamodel */,
 			);
-			currentVersion = B29200000000000000000027 /* ShinyDex 27.xcdatamodel */;
+			currentVersion = B29200000000000000000028 /* ShinyDex 28.xcdatamodel */;
 			path = ShinyDex.xcdatamodeld;
 			sourceTree = "<group>";
 			versionGroupType = wrapper.xcdatamodel;
