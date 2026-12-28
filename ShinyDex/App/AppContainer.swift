@@ -226,6 +226,7 @@ final class AppContainer {
     // MARK: Catch rates
 
     var getCatchRates: GetCatchRatesHandler { GetCatchRatesHandler(pokemonRepository: pokemonRepository, catchData: catchData, baseStats: baseStats) }
+    var getCatchRateGames: GetCatchRateGamesHandler { GetCatchRateGamesHandler(pokemonRepository: pokemonRepository, getGameChoices: getGameChoices) }
 
     // MARK: Progress
 

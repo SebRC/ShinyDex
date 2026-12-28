@@ -158,10 +158,120 @@ final class CatchRateTests: XCTestCase {
         XCTAssertEqual(caught.rates.first { $0.ball == "repeat" }?.bonus, BallBonus(multiplier: 3.5, condition: .caughtBefore))
     }
 
+    func test_catchRate_followsTheChosenGame() {
+        let dialga = SpeciesCatchProfiles(standard: CatchProfile(catchRate: 3, types: ["steel"], weightInHectograms: 6830),
+                                          profilesByFormId: ["origin": CatchProfile(catchRate: 3, types: ["steel"], weightInHectograms: 8487)],
+                                          catchRatesByGame: [.Pearl: 30])
+        let handler = GetCatchRatesHandler(pokemonRepository: InMemoryPokemonRepository(names: ["Dialga"]), catchData: PokemonCatchData(profilesByNumber: [0: dialga]))
+
+        XCTAssertEqual(handler.handle(GetCatchRatesQuery(number: 0, game: .Pearl))?.catchRate, 30)
+        XCTAssertEqual(handler.handle(GetCatchRatesQuery(number: 0, formId: "origin", game: .Pearl))?.catchRate, 30)
+        XCTAssertEqual(handler.handle(GetCatchRatesQuery(number: 0, game: .ShiningPearl))?.catchRate, 3)
+    }
+
     func test_unsupportedGames_haveNoRates() {
         XCTAssertNil(makeHandler().handle(GetCatchRatesQuery(number: 0, game: .LegendsArceus)))
         XCTAssertNil(makeHandler().handle(GetCatchRatesQuery(number: 0, game: .Gold)))
-        XCTAssertFalse(GetCatchRatesHandler.supportedGames.contains(.LetsGoPikachu))
+    }
+
+    // MARK: Games in scope
+
+    private let saveFiles = InMemorySaveFileRepository()
+    private lazy var scopeReader = HuntingScopeReader(keyValueStore: InMemoryKeyValueStore(), saveFileRepository: saveFiles)
+
+    private func findGames(number: Int? = nil, currentGame: Games? = nil, huntGame: Games? = nil, availability: GameAvailability = GameAvailability()) -> CatchRateGames {
+        let handler = GetCatchRateGamesHandler(pokemonRepository: InMemoryPokemonRepository(names: ["Bulbasaur"]),
+                                               getGameChoices: GetGameChoicesHandler(availability: availability, scopeReader: scopeReader))
+        return handler.handle(GetCatchRateGamesQuery(number: number, currentGame: currentGame, huntGame: huntGame))
+    }
+
+    private func limitScope(to mode: HuntingScope.Mode) {
+        scopeReader.write(HuntingScope(mode: mode, isFullOddsOnly: false))
+    }
+
+    func test_withoutALimit_everySupportedGameIsOffered_startingOnScarlet() {
+        let games = findGames()
+
+        XCTAssertEqual(games.choices.map { $0.game }, Games.allCases.filter(CatchRateCalculator.isSupported))
+        XCTAssertEqual(games.selectedGame, .Scarlet)
+    }
+
+    func test_onlySupportedGamesInScopeAreOffered_startingOnTheNewest() {
+        limitScope(to: .upToGeneration(4))
+
+        let games = findGames()
+
+        XCTAssertEqual(games.choices.map { $0.game }, [.Ruby, .Sapphire, .Emerald, .FireRed, .LeafGreen, .Diamond, .Pearl, .Platinum, .Heartgold, .SoulSilver])
+        XCTAssertEqual(games.selectedGame, .Diamond)
+    }
+
+    func test_ownedGames_limitTheChoices_butNoSaveFilesMeansNoLimit() {
+        limitScope(to: .ownedGames)
+        XCTAssertEqual(findGames().choices.count, Games.allCases.filter(CatchRateCalculator.isSupported).count)
+
+        saveFiles.save(SaveFile(game: .Platinum, createdDate: Date()))
+        saveFiles.save(SaveFile(game: .LegendsArceus, createdDate: Date()))
+        XCTAssertEqual(findGames().choices.map { $0.game }, [.Platinum])
+    }
+
+    func test_fullOddsOnly_doesNotLimitTheGames() {
+        let unlimited = findGames()
+
+        scopeReader.write(HuntingScope(mode: .everything, isFullOddsOnly: true))
+
+        XCTAssertEqual(findGames(), unlimited)
+    }
+
+    func test_changingTheScope_movesToAGameInScope_andKeepsOneThatStillIs() {
+        XCTAssertEqual(findGames(currentGame: .Emerald).selectedGame, .Emerald)
+
+        limitScope(to: .upToGeneration(4))
+
+        XCTAssertEqual(findGames(currentGame: .Scarlet).selectedGame, .Diamond)
+        XCTAssertEqual(findGames(currentGame: .Emerald).selectedGame, .Emerald)
+    }
+
+    func test_huntGameOutsideTheScope_isKept() {
+        limitScope(to: .upToGeneration(4))
+
+        let games = findGames(number: 0, currentGame: .Scarlet, huntGame: .Scarlet)
+
+        XCTAssertEqual(games.selectedGame, .Scarlet)
+        XCTAssertTrue(games.choices.contains { $0.game == .Platinum })
+        XCTAssertEqual(findGames(number: 0, currentGame: .Platinum, huntGame: .Scarlet).selectedGame, .Platinum)
+    }
+
+    func test_unsupportedHuntGame_isReplacedByAGameInScope() {
+        limitScope(to: .upToGeneration(4))
+
+        let games = findGames(number: 0, currentGame: .Crystal, huntGame: .Crystal)
+
+        XCTAssertEqual(games.selectedGame, .Diamond)
+        XCTAssertFalse(games.choices.contains { $0.game == .Crystal })
+    }
+
+    func test_pokemonMissingFromTheCurrentGame_movesToTheNewestGameWhereItCanBeCaught() {
+        let missing = GameAvailability.GameData(catchable: [], tradeOnly: [], isApproximate: false)
+        let tradeOnly = GameAvailability.GameData(catchable: [], tradeOnly: [0], isApproximate: false)
+        let availability = GameAvailability(dataByGame: [.Scarlet: missing, .Violet: tradeOnly])
+
+        XCTAssertEqual(findGames(number: 0, currentGame: .Scarlet, availability: availability).selectedGame, .Sword)
+        XCTAssertEqual(findGames(number: 0, currentGame: .Violet, availability: availability).selectedGame, .Violet)
+    }
+
+    func test_pokemonInNoGameInScope_hasNoGames() {
+        limitScope(to: .ownedGames)
+        saveFiles.save(SaveFile(game: .Platinum, createdDate: Date()))
+        let availability = GameAvailability(dataByGame: [.Platinum: GameAvailability.GameData(catchable: [], tradeOnly: [], isApproximate: false)])
+
+        XCTAssertEqual(findGames(number: 0, currentGame: .Platinum, availability: availability),
+                       CatchRateGames(pokemonName: "Bulbasaur", choices: [], selectedGame: nil))
+    }
+
+    func test_scopeWithoutSupportedGames_hasNoGames() {
+        limitScope(to: .upToGeneration(2))
+
+        XCTAssertEqual(findGames(), CatchRateGames(pokemonName: nil, choices: [], selectedGame: nil))
     }
 
     func test_bundledCatchData() {
@@ -175,6 +285,21 @@ final class CatchRateTests: XCTestCase {
         XCTAssertEqual(data.findProfile(of: 35, formId: nil)?.isInMoonStoneLine, true)
         XCTAssertEqual(data.findProfile(of: 0, formId: nil)?.isInMoonStoneLine, false)
         XCTAssertEqual(data.findProfile(of: 142, formId: nil)?.weightInKilograms, 460)
+    }
+
+    func test_bundledCatchRates_changeBetweenGames() {
+        let data = PokemonCatchDataLoader.load(from: BundleResourceLoader(bundle: Bundle(for: AppDelegate.self)))
+        let findRate = { (number: Int, game: Games) in data.findProfile(of: number, formId: nil, in: game)?.catchRate }
+
+        for dragon in [482, 483] {
+            XCTAssertEqual([Games.Diamond, .Pearl, .Platinum, .SoulSilver, .White2, .X].map { findRate(dragon, $0) }, Array(repeating: 30, count: 6))
+            XCTAssertEqual([Games.OmegaRuby, .UltraMoon, .Sword, .BrilliantDiamond, .Scarlet].map { findRate(dragon, $0) }, Array(repeating: 3, count: 5))
+        }
+        XCTAssertEqual(findRate(381, .Sapphire), 5)
+        XCTAssertEqual(findRate(383, .Emerald), 3)
+        XCTAssertEqual(findRate(383, .OmegaRuby), 45)
+        XCTAssertEqual(findRate(642, .Black), 45)
+        XCTAssertEqual(findRate(0, .Emerald), 45)
     }
 
     func test_preferredBall_isKeptUntilItIsCleared() {

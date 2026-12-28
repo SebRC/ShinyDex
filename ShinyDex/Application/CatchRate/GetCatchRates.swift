@@ -44,14 +44,10 @@ final class GetCatchRatesHandler {
         self.baseStats = baseStats
     }
 
-    static var supportedGames: [Games] {
-        return Games.allCases.filter(CatchRateCalculator.isSupported)
-    }
-
     func handle(_ query: GetCatchRatesQuery) -> CatchRateSheet? {
         guard CatchRateCalculator.isSupported(query.game),
               let pokemon = pokemonRepository.get(number: query.number),
-              let profile = catchData.findProfile(of: query.number, formId: query.formId) else { return nil }
+              let profile = catchData.findProfile(of: query.number, formId: query.formId, in: query.game) else { return nil }
         let base = baseStats.findStats(of: query.number, formId: query.formId)
         let target = CatchTarget(number: query.number, profile: profile, baseSpeed: base?[.speed])
         let situation = query.situation
