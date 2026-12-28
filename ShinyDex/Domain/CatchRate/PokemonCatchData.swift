@@ -1,7 +1,7 @@
 import Foundation
 
 struct CatchProfile: Equatable {
-    let catchRate: Int
+    var catchRate: Int
     let types: [String]
     let weightInHectograms: Int
     var isInMoonStoneLine = false
@@ -14,6 +14,7 @@ struct CatchProfile: Equatable {
 struct SpeciesCatchProfiles: Equatable {
     let standard: CatchProfile
     let profilesByFormId: [String: CatchProfile]
+    var catchRatesByGame = [Games: Int]()
 }
 
 struct PokemonCatchData {
@@ -26,5 +27,11 @@ struct PokemonCatchData {
     func findProfile(of number: Int, formId: String?) -> CatchProfile? {
         guard let species = profilesByNumber[number] else { return nil }
         return formId.flatMap { species.profilesByFormId[$0] } ?? species.standard
+    }
+
+    func findProfile(of number: Int, formId: String?, in game: Games) -> CatchProfile? {
+        guard var profile = findProfile(of: number, formId: formId) else { return nil }
+        profile.catchRate = profilesByNumber[number]?.catchRatesByGame[game] ?? profile.catchRate
+        return profile
     }
 }

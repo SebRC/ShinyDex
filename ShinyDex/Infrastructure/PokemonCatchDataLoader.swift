@@ -13,6 +13,7 @@ enum PokemonCatchDataLoader {
         let weight: Int
         let moonStoneFamily: Bool?
         let forms: [String: Profile]?
+        let catchRatesByGame: [String: Int]?
     }
 
     static func load(from resourceLoader: ResourceLoader) -> PokemonCatchData {
@@ -26,7 +27,10 @@ enum PokemonCatchDataLoader {
             let forms = (entry.forms ?? [:]).mapValues {
                 CatchProfile(catchRate: entry.catchRate, types: $0.types, weightInHectograms: $0.weight, isInMoonStoneLine: isInMoonStoneLine)
             }
-            return (entry.number, SpeciesCatchProfiles(standard: standard, profilesByFormId: forms))
+            let catchRatesByGame = Dictionary(uniqueKeysWithValues: (entry.catchRatesByGame ?? [:]).compactMap { name, catchRate in
+                Games(rawValue: name).map { ($0, catchRate) }
+            })
+            return (entry.number, SpeciesCatchProfiles(standard: standard, profilesByFormId: forms, catchRatesByGame: catchRatesByGame))
         }, uniquingKeysWith: { first, _ in first })
         return PokemonCatchData(profilesByNumber: profilesByNumber)
     }

@@ -42,13 +42,13 @@ final class CatchRateVC: UIViewController, UITableViewDataSource, UITableViewDel
 
     fileprivate static let levelRange = 1...100
     fileprivate static let turnRange = 1...30
-    fileprivate static let defaultGame = Games.Scarlet
 
     fileprivate let container: AppContainer
     fileprivate let opensFromMenu: Bool
     fileprivate var number: Int?
     fileprivate var formId: String?
-    fileprivate var game: Games
+    fileprivate var huntGame: Games?
+    fileprivate var games: CatchRateGames
     fileprivate var situation = CatchSituation()
     fileprivate var sheet: CatchRateSheet?
     fileprivate var ballItems = [BallItem]()
@@ -76,7 +76,8 @@ final class CatchRateVC: UIViewController, UITableViewDataSource, UITableViewDel
         self.number = number
         self.formId = formId
         opensFromMenu = number == nil
-        self.game = game.flatMap { GetCatchRatesHandler.supportedGames.contains($0) ? $0 : nil } ?? CatchRateVC.defaultGame
+        huntGame = game
+        games = container.getCatchRateGames.handle(GetCatchRateGamesQuery(number: number, currentGame: game, huntGame: game))
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -94,6 +95,15 @@ final class CatchRateVC: UIViewController, UITableViewDataSource, UITableViewDel
         formChoices = number.flatMap { container.getPokemonForms.handle(GetPokemonFormsQuery(number: $0)) }
         chosenBall = container.getPreferredCatchBall.handle(GetPreferredCatchBallQuery())
         recalculate(reloadingEverything: true)
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        let previousGames = games
+        selectGame(games.selectedGame)
+        if (games != previousGames) {
+            recalculate(reloadingEverything: true)
+        }
     }
 
     fileprivate func setUpLayout() {
@@ -201,9 +211,18 @@ final class CatchRateVC: UIViewController, UITableViewDataSource, UITableViewDel
 
     // MARK: Data
 
+    fileprivate func selectGame(_ game: Games?) {
+        games = container.getCatchRateGames.handle(GetCatchRateGamesQuery(number: number, currentGame: game, huntGame: huntGame))
+    }
+
+    fileprivate func calculateSheet() -> CatchRateSheet? {
+        guard let number = number, let game = games.selectedGame else { return nil }
+        return container.getCatchRates.handle(GetCatchRatesQuery(number: number, formId: formId, game: game, situation: situation))
+    }
+
     fileprivate func recalculate(reloadingEverything: Bool) {
         let previousSituationRows = situationRows
-        sheet = number.flatMap { container.getCatchRates.handle(GetCatchRatesQuery(number: $0, formId: formId, game: game, situation: situation)) }
+        sheet = calculateSheet()
         ballItems = makeBallItems(from: sheet?.rates ?? [])
         refreshControls()
         refreshResult()
@@ -365,7 +384,16 @@ final class CatchRateVC: UIViewController, UITableViewDataSource, UITableViewDel
     }
 
     func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
-        return Section(rawValue: section) == .pokemon && sheet == nil ? "Choose a Pokémon to see the chance of catching it with each ball." : nil
+        return Section(rawValue: section) == .pokemon && sheet == nil ? makeMissingSheetExplanation() : nil
+    }
+
+    fileprivate func makeMissingSheetExplanation() -> String {
+        guard games.selectedGame == nil else { return "Choose a Pokémon to see the chance of catching it with each ball." }
+        let widening = "You can widen the scope in Settings."
+        guard let pokemonName = games.pokemonName else {
+            return "None of the games in your hunting scope work with the calculator. It covers Ruby and Sapphire onwards, except Let's Go and Legends: Arceus. \(widening)"
+        }
+        return "\(pokemonName) isn't in any game in your hunting scope that the calculator covers. \(widening)"
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
@@ -405,6 +433,12 @@ final class CatchRateVC: UIViewController, UITableViewDataSource, UITableViewDel
                 cell.imageView?.image = PokemonSprites.makeImage(pokemonName: sheet.pokemonName, formId: sheet.formId)?.resized(to: CGSize(width: 44, height: 44))
                 cell.imageView?.layer.magnificationFilter = .nearest
             }
+            else if let pokemonName = games.pokemonName {
+                cell.textLabel?.text = pokemonName
+                cell.textLabel?.font = UIFont.make(.body, weight: .semibold)
+                cell.imageView?.image = PokemonSprites.makeImage(pokemonName: pokemonName, formId: formId)?.resized(to: CGSize(width: 44, height: 44))
+                cell.imageView?.layer.magnificationFilter = .nearest
+            }
             else {
                 cell.textLabel?.text = "Choose a Pokémon"
                 cell.textLabel?.textColor = Color.accent
@@ -414,7 +448,8 @@ final class CatchRateVC: UIViewController, UITableViewDataSource, UITableViewDel
             cell.detailTextLabel?.text = formChoices?.findName(of: formId)
         case .game:
             cell.textLabel?.text = "Game"
-            cell.detailTextLabel?.text = game.displayName
+            cell.detailTextLabel?.text = games.selectedGame?.displayName ?? "None in scope"
+            cell.accessoryType = games.choices.isEmpty ? .none : .disclosureIndicator
         case .ball:
             cell.textLabel?.text = "Your ball"
             cell.detailTextLabel?.text = chosenRate.map { $0.ballName } ?? "Best ball"
@@ -426,7 +461,8 @@ final class CatchRateVC: UIViewController, UITableViewDataSource, UITableViewDel
 
     func tableView(_ tableView: UITableView, shouldHighlightRowAt indexPath: IndexPath) -> Bool {
         switch Section(rawValue: indexPath.section)! {
-        case .pokemon, .balls: return true
+        case .pokemon: return pokemonRows[indexPath.row] != .game || !games.choices.isEmpty
+        case .balls: return true
         case .conditions: return !areConditionsExpanded
         case .situation: return false
         }
@@ -462,6 +498,8 @@ final class CatchRateVC: UIViewController, UITableViewDataSource, UITableViewDel
             guard let self = self, let pokemon = picked.first else { return }
             self.number = pokemon.number
             self.formId = nil
+            self.huntGame = nil
+            self.selectGame(self.games.selectedGame)
             self.formChoices = self.container.getPokemonForms.handle(GetPokemonFormsQuery(number: pokemon.number))
             self.recalculate(reloadingEverything: true)
         }
@@ -496,10 +534,8 @@ final class CatchRateVC: UIViewController, UITableViewDataSource, UITableViewDel
     }
 
     fileprivate func showGamePicker() {
-        let supported = Set(GetCatchRatesHandler.supportedGames)
-        let choices = container.getGameChoices.handle(GetGameChoicesQuery(number: number)).filter { supported.contains($0.game) }
-        let picker = GameSelector.make(choices: choices, selectedGame: game, pokemonName: sheet?.pokemonName, caption: "Catching in") { [weak self] game in
-            self?.game = game
+        let picker = GameSelector.make(choices: games.choices, selectedGame: games.selectedGame, pokemonName: sheet?.pokemonName, caption: "Catching in") { [weak self] game in
+            self?.selectGame(game)
             self?.recalculate(reloadingEverything: true)
         }
         navigationController?.pushViewController(picker, animated: true)
